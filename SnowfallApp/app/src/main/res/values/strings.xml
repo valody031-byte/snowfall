@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Снегопад</string>
+    <string name="wallpaper_description">Летящий снег на рабочем столе</string>
+    <string name="install_button">Включить снегопад</string>
+</resources>
