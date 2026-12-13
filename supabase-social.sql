@@ -201,4 +201,72 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 
+
+-- Chat moderation: one-hour mute for profanity and a five-second send cooldown.
+create table if not exists public.community_chat_mutes (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  muted_until timestamptz not null,
+  reason text not null default 'Ненормативная лексика',
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.community_chat_rate_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_sent_at timestamptz not null
+);
+alter table public.community_chat_mutes enable row level security;
+alter table public.community_chat_rate_limits enable row level security;
+
+create or replace function public.moderate_community_message()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  current_mute timestamptz;
+  swear_pattern text := '(^|[^[:alnum:]_])(бля[[:alpha:]]*|бляд[[:alpha:]]*|хуй[[:alpha:]]*|ху[еёиияю][[:alpha:]]*|пизд[[:alpha:]]*|еб[а-яё]*|ёб[а-яё]*|заеб[а-яё]*|уеб[а-яё]*|сука[[:alpha:]]*|суч[а-яё]*|мудак[а-яё]*|гандон[а-яё]*|залуп[а-яё]*)([^[:alnum:]_]|$)';
+begin
+  select m.muted_until into current_mute
+  from public.community_chat_mutes m
+  where m.user_id = new.user_id;
+
+  if current_mute is not null and current_mute > now() then
+    raise exception 'CHAT_MUTED: мут действует до %', to_char(current_mute at time zone 'UTC', 'YYYY-MM-DD HH24:MI UTC');
+  end if;
+
+  if lower(coalesce(new.body, '')) ~ swear_pattern then
+    insert into public.community_chat_mutes(user_id, muted_until, reason, updated_at)
+    values (new.user_id, now() + interval '1 hour', 'Ненормативная лексика', now())
+    on conflict (user_id) do update
+      set muted_until = excluded.muted_until,
+          reason = excluded.reason,
+          updated_at = now();
+    new.body := '[Сообщение удалено модерацией. Пользователь получил мут на 1 час.]';
+    return new;
+  end if;
+
+  if exists (
+    select 1 from public.community_chat_rate_limits r
+    where r.user_id = new.user_id
+      and r.last_sent_at > now() - interval '5 seconds'
+  ) then
+    raise exception 'CHAT_COOLDOWN: отправлять сообщения можно раз в 5 секунд';
+  end if;
+
+  insert into public.community_chat_rate_limits(user_id, last_sent_at)
+  values (new.user_id, now())
+  on conflict (user_id) do update set last_sent_at = excluded.last_sent_at;
+
+  return new;
+end;
+$;
+
+drop trigger if exists community_messages_moderation on public.community_messages;
+create trigger community_messages_moderation
+before insert on public.community_messages
+for each row execute function public.moderate_community_message();
+
+-- The user requested clearing the entire shared chat history.
+delete from public.community_messages;
+
 select 'community social schema ready' as status;
