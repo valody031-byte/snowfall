@@ -230,7 +230,7 @@ async function sendMessage(event){
  const btn=$('sendButton');btn.disabled=true;
  const {error}=await sb.from('community_messages').insert({user_id:user.id,body});
  btn.disabled=false;
- if(error){console.error(error);toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Проверь подключение сообщества.');return;}
+ if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Проверь подключение сообщества.');return;}
  $('messageInput').value='';$('messageInput').focus();
 }
 function renderPosts(rows){
