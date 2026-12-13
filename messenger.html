@@ -228,7 +228,7 @@ async function sendMessage(event){
  const body=$('messageInput').value.trim();if(!body)return;
  if(body.length>1500){toast('Максимум 1500 символов.');return;}
  const btn=$('sendButton');btn.disabled=true;
- const {error}=await sb.from('community_messages').insert({user_id:user.id,body});
+ const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});
  btn.disabled=false;
  if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Проверь подключение сообщества.');return;}
  $('messageInput').value='';$('messageInput').focus();
