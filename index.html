@@ -49,6 +49,19 @@ footer{padding:32px 0 42px;border-top:1px solid var(--line);color:var(--muted);f
 header,.hero,.section,footer{position:relative;z-index:1}
 @media(max-width:800px){nav{display:none}.menu-btn{display:grid}.hero{grid-template-columns:1fr;padding-top:48px;gap:0}.hero-copy{text-align:center}.lead{margin:auto}.hero-buttons,.hero-note{justify-content:center}.art{height:390px}.orb{width:290px;height:290px}.moon{right:8%;top:20px}.fc1{left:4%}.fc2{right:3%}.games{grid-template-columns:1fr 1fr}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 @media(max-width:540px){.wrap{width:min(100% - 28px,1160px)}header{height:66px}.hero{min-height:auto;padding:45px 0 30px}h1{letter-spacing:-3px;font-size:58px}.lead{font-size:15px}.art{height:330px}.orb{width:245px;height:245px}.mountain{height:130px}.floating-card{padding:11px 13px}.fc1{top:65px}.fc2{bottom:50px}.games{grid-template-columns:1fr}.game-art{height:190px}.section{padding:48px 0}.section-head{margin-bottom:20px}.cta{padding:27px;align-items:flex-start;flex-direction:column}.cta h2{font-size:27px}footer{flex-direction:column}}
+
+/* SNOWATMOSFER visual upgrade */
+:root{--mx:50vw;--my:50vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px circle at var(--mx) var(--my),rgba(255,255,255,.105),rgba(215,241,255,.045) 24%,transparent 62%);mix-blend-mode:screen;transition:background .08s linear}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:radial-gradient(rgba(220,245,255,.8) .7px,transparent .7px);background-size:38px 38px;mask-image:linear-gradient(180deg,transparent,#000 22%,#000 80%,transparent)}
+.game,.feature,.download-panel,.cta{box-shadow:0 12px 45px rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.game:hover,.feature:hover{box-shadow:0 25px 70px rgba(73,174,235,.16),inset 0 1px 0 #ffffff20}
+.btn,.play,.iconbtn{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+.btn:hover,.play:hover,.iconbtn:hover{filter:brightness(1.09);box-shadow:0 8px 26px rgba(111,203,255,.2)}
+.orb{filter:saturate(1.12);box-shadow:inset -22px -25px 55px #03142c,0 0 110px #6acbff55,0 0 190px #3a9fe522}
+.hero:before{content:"";position:absolute;inset:8% -10% 12%;pointer-events:none;background:radial-gradient(ellipse at 70% 48%,rgba(79,170,235,.12),transparent 58%);filter:blur(18px)}
+@media(hover:none),(pointer:coarse){body:before{display:none}}
+
 </style>
 </head>
 <body>
@@ -149,6 +162,10 @@ document.getElementById('gameClose').addEventListener('click',()=>{stopGame();mo
 // Download uses a regular file link so it also works on static hosting.
 document.getElementById('theme').addEventListener('click',()=>{document.body.classList.toggle('light');notify(document.body.classList.contains('light')?'☀ Светлая тема включена':'☾ Тёмная тема включена')});
 document.getElementById('menu').addEventListener('click',()=>{const links=['Игры','Возможности','Сообщество'];notify('Навигация: '+links.join(' · '))});
+
+/* Soft white cursor-follow glow */
+(()=>{let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
+
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:9999;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
 </body>
