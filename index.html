@@ -97,6 +97,14 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 
 #profileOpen{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent}
 #profileModal .auth-box{max-width:390px}
+#profileModal{display:grid;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease}
+#profileModal.open{opacity:1;visibility:visible;pointer-events:auto}
+#profileModal .auth-box{opacity:0;transform:translateY(22px) scale(.96);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+#profileModal.open .auth-box{opacity:1;transform:translateY(0) scale(1)}
+#profileRole{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 13px;border:1px solid #9cdbff55;border-radius:30px;background:#8bd8ff18;color:#d9f4ff;font-size:11px;font-weight:800;letter-spacing:.5px}
+#profileRole.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent;box-shadow:0 5px 20px #78cfff30}
+@media(prefers-reduced-motion:reduce){#profileModal,#profileModal .auth-box{transition:none}}
+
 </style>
 </head>
 <body>
@@ -178,7 +186,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
  <div class="auth-box">
   <div class="auth-head"><h2 id="profileTitle">Мой профиль</h2><button class="auth-close" id="profileClose" aria-label="Закрыть">✕</button></div>
   <div style="width:76px;height:76px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-size:32px;box-shadow:0 8px 30px #78cfff35">👤</div>
-  <div style="text-align:center"><div id="profileName" style="font-size:21px;font-weight:850">Пользователь</div><div id="profileEmail" style="font-size:12px;color:#a9c5dc;margin-top:5px">email</div></div>
+  <div style="text-align:center"><div id="profileName" style="font-size:21px;font-weight:850">Пользователь</div><div id="profileEmail" style="font-size:12px;color:#a9c5dc;margin-top:5px">email</div><div id="profileRole" aria-label="Роль аккаунта">❄ Участник</div></div>
   <div style="margin-top:22px;padding:14px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09"><div style="font-size:10px;color:#9fb9d0;text-transform:uppercase;letter-spacing:1px">Дата регистрации</div><div id="profileCreated" style="font-size:13px;margin-top:6px">—</div></div>
   <button class="btn primary auth-submit" id="profileLogout" type="button">Выйти из аккаунта</button>
  </div>
@@ -284,13 +292,15 @@ function updateAccountUI(){
   document.getElementById('profileName').textContent=user.name||'Пользователь';
   document.getElementById('profileEmail').textContent=email;
   document.getElementById('profileCreated').textContent=user.createdAt?new Date(user.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
+  const role=document.getElementById('profileRole');const isProfileOwner=user.name==='U_UzaviqU_U';role.textContent=isProfileOwner?'✦ Владелец сайта':'❄ Участник';role.classList.toggle('owner',isProfileOwner);
  }else{profileModal.classList.remove('open');}
 }
 document.getElementById('profileOpen').addEventListener('click',()=>{if(localStorage.getItem(SESSION_KEY)){updateAccountUI();profileModal.classList.add('open');}});
-document.getElementById('profileClose').addEventListener('click',()=>profileModal.classList.remove('open'));
-profileModal.addEventListener('click',e=>{if(e.target===profileModal)profileModal.classList.remove('open')});
+function closeProfile(){profileModal.classList.remove('open');}
+document.getElementById('profileClose').addEventListener('click',closeProfile);
+profileModal.addEventListener('click',e=>{if(e.target===profileModal)closeProfile()});
 document.getElementById('profileLogout').addEventListener('click',()=>{
- localStorage.removeItem(SESSION_KEY);profileModal.classList.remove('open');assistantPanel.style.display='none';assistantOpen.style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
+ localStorage.removeItem(SESSION_KEY);closeProfile();assistantPanel.style.display='none';assistantOpen.style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
 });
 updateAccountUI();
 })();
