@@ -522,25 +522,46 @@ const readUsers=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}'
 const toHex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
 async function passwordHash(pass,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return toHex(bits);}
 document.getElementById('authForm').addEventListener('submit',async e=>{
- e.preventDefault();const email=document.getElementById('authEmail').value.trim().toLowerCase();const pass=password.value;
+ e.preventDefault();
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ const pass=password.value;
  const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
  if(!emailPattern.test(email)){notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
  if(tab==='register'){
   if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
   if(pass.length<6){notify('Пароль должен содержать минимум 6 символов');return;}
-  const users=readUsers();if(users[email]){notify('Аккаунт с такой почтой уже существует');return;}
-  const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-  users[email]={name:name.value.trim(),salt,hash:await passwordHash(pass,salt),createdAt:Date.now()};
-  localStorage.setItem(USERS_KEY,JSON.stringify(users));
-  localStorage.setItem(SESSION_KEY,email);
-  passwordError.style.display='none';modal.classList.remove('open');
-  notify('🎉 Регистрация прошла успешно! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');
-  updateAccountUI();
-  resumePendingAppDownload();
+  const users=readUsers();if(users[email]){notify('Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».');return;}
+  try{
+   if(!crypto.subtle)throw new Error('В этом браузере недоступно безопасное шифрование пароля. Открой сайт в Chrome.');
+   const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+   users[email]={name:name.value.trim(),salt,hash:await passwordHash(pass,salt),createdAt:Date.now()};
+   localStorage.setItem(USERS_KEY,JSON.stringify(users));
+   localStorage.setItem(SESSION_KEY,email);
+   passwordError.style.display='none';modal.classList.remove('open');
+   notify('🎉 Регистрация прошла успешно! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');
+   updateAccountUI();resumePendingAppDownload();
+  }catch(err){console.error('Registration error:',err);notify(err&&err.message?err.message:'Не удалось создать аккаунт. Попробуй открыть сайт в Chrome.');}
  }else{
-  const user=readUsers()[email];if(!user){notify('Аккаунт не найден. Сначала зарегистрируйся.');return;}
-  const hash=await passwordHash(pass,user.salt);if(hash!==user.hash){notify('Неверная почта или пароль');return;}
-  localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');notify('С возвращением, '+(user.name||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
+  const user=readUsers()[email];
+  if(!user){notify('Аккаунт не найден в этом браузере. Зарегистрируйся здесь или открой тот браузер, где создавал аккаунт.');return;}
+  try{
+   let valid=false;
+   if(user.salt&&user.hash){
+    valid=(await passwordHash(pass,user.salt))===user.hash;
+   }else if(typeof user.password==='string'){
+    valid=user.password===pass;
+    if(valid){
+     if(!crypto.subtle)throw new Error('В этом браузере недоступно безопасное шифрование пароля. Открой сайт в Chrome.');
+     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+     user.salt=salt;user.hash=await passwordHash(pass,salt);delete user.password;
+     const users=readUsers();users[email]=user;localStorage.setItem(USERS_KEY,JSON.stringify(users));
+    }
+   }
+   if(!valid){notify('Неверная почта или пароль. Проверь данные или зарегистрируйся заново.');return;}
+   localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');
+   notify('С возвращением, '+(user.name||'пользователь')+'!');
+   updateAccountUI();resumePendingAppDownload();
+  }catch(err){console.error('Login error:',err);notify(err&&err.message?err.message:'Не удалось выполнить вход. Попробуй Chrome и обнови страницу.');}
  }
 });
 password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
