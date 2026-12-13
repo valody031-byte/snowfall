@@ -111,11 +111,23 @@ function subscribe(){
  messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe();
  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
 }
-async function enter(u){
+function updateAccountCard(u){
  user=u;
- profileName=(u.user_metadata&&u.user_metadata.display_name)||u.email.split('@')[0]||'Участник';
+ profileName=(u.user_metadata&&u.user_metadata.display_name)||(u.email||'').split('@')[0]||'Участник';
  profileRole=(u.app_metadata&&u.app_metadata.role)||'member';
  $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
+}
+async function refreshAccountRole(){
+ if(!user)return;
+ try{
+  const {data,error}=await sb.auth.refreshSession();
+  if(error)throw error;
+  if(data&&data.user)updateAccountCard(data.user);
+  else {const current=await sb.auth.getUser();if(!current.error&&current.data.user)updateAccountCard(current.data.user);}
+ }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
+}
+async function enter(u){
+ updateAccountCard(u);
  $('needLogin').hidden=true;$('community').hidden=false;
  await Promise.all([loadMessages(),loadPosts()]);subscribe();
 }
@@ -133,6 +145,11 @@ async function init(){
  await enter(authData.user||data.session.user);
 }
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);showLogin();}else if(session&&event==='SIGNED_IN'){setTimeout(()=>init(),0);}});
+// Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
+let roleRefreshBusy=false;
+async function refreshRoleOnReturn(){if(roleRefreshBusy||!user||document.visibilityState==='hidden')return;roleRefreshBusy=true;try{await refreshAccountRole();}finally{roleRefreshBusy=false;}}
+window.addEventListener('focus',refreshRoleOnReturn);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshRoleOnReturn();});
 init();
 })();
 </script>
