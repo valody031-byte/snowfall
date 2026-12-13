@@ -31,7 +31,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 <div class="panel appbar"><div>❄ <b>Мессенджер</b><div class="who">Ты вошёл как <strong id="userName"></strong></div></div><button class="logout" id="switchAccount">Сменить аккаунт</button></div>
 <nav class="panel tabs"><button class="tab active" data-tab="chat">💬 Чат</button><button class="tab" data-tab="feed">✨ Лента</button></nav>
 <section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary" id="sendButton">Отправить</button></form><div class="moderation-note" id="chatStatus">Антимат-фильтр включён · Между сообщениями — 30 секунд.</div></section>
-<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postText">Новый пост</label><textarea id="postText" maxlength="2500" placeholder="Поделись зимним настроением…"></textarea><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать картинку"><button class="primary" id="postButton">Опубликовать ✨</button></div><div class="moderation-note">Текст постов тоже проверяется. Автоматическую проверку содержимого фотографий нужно подключить на сервере.</div></form><div class="posts" id="posts"></div></section>
+<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postImage">Опубликовать фотографию</label><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать фотографию" required><button class="primary" id="postButton">Опубликовать фото 📸</button></div><div class="moderation-note">В ленту можно публиковать только фотографии. До 2 МБ.</div></form><div class="posts" id="posts"></div></section>
 </section><div class="foot">SNOWATMOSFER · Сделано с ❄ · Демо-режим: данные хранятся в этом браузере</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -105,19 +105,24 @@ $('messageForm').addEventListener('submit',e=>{
 function renderFeed(){
  const all=read(FEED),box=$('posts');
  if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}
- box.innerHTML=all.map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.email===email?role:p.role)+'</span><time>'+esc(p.time)+'</time></div>'+(p.text?'<div class="posttext">'+esc(p.text)+'</div>':'')+(p.image?'<img src="'+p.image+'" alt="Изображение поста">':'')+'</article>').join('');
+ box.innerHTML=all.filter(p=>p.image).map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.email===email?role:p.role)+'</span><time>'+esc(p.time)+'</time></div><img src="'+p.image+'" alt="Фотография участника"></article>').join('')||'<div class="empty">📸 Здесь появятся фотографии участников.</div>';
 }
 $('postForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
- const text=$('postText').value.trim(),file=$('postImage').files[0];
+ const file=$('postImage').files[0];
  if(isMuted()){updateModerationUI();return;}
- if(containsBadWords(text)){muteAccount('мат в тексте поста');return;}
- if(!text&&!file){alert('Добавь текст или картинку.');return;}
- if(file&&(!file.type.startsWith('image/')||file.size>2*1024*1024)){alert('Выбери изображение размером до 2 МБ.');return;}
- const save=image=>{const all=read(FEED);all.unshift({name,email,role,text,image,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postText').value='';$('postImage').value='';renderFeed();}catch{alert('Не удалось сохранить пост. Попробуй изображение поменьше.');}};
- if(file){const fr=new FileReader();fr.onload=()=>save(fr.result);fr.onerror=()=>alert('Не удалось прочитать изображение.');fr.readAsDataURL(file);}else save('');
-}
-);
+ if(!file){alert('Сначала выбери фотографию.');return;}
+ if(!file.type.startsWith('image/')||file.size>2*1024*1024){alert('Выбери изображение размером до 2 МБ.');return;}
+ const fr=new FileReader();
+ fr.onload=()=>{
+  const all=read(FEED);
+  all.unshift({name,email,role,image:fr.result,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});
+  try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postImage').value='';renderFeed();}
+  catch{alert('Не удалось сохранить фотографию. Попробуй файл поменьше.');}
+ };
+ fr.onerror=()=>alert('Не удалось прочитать фотографию.');
+ fr.readAsDataURL(file);
+});
 function applyUser(u){
  user=u;
  if(!u){user=null;$('messenger').style.display='none';$('needLogin').hidden=false;return;}
