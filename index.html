@@ -95,6 +95,8 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 @keyframes trailFade{0%{opacity:0;transform:translate(0,8px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--tx),-34px) scale(1.35)}}
 @media(hover:none),(pointer:coarse){.art.magic-hover .mountain{transform:none}}
 
+#profileOpen{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent}
+#profileModal .auth-box{max-width:390px}
 </style>
 </head>
 <body>
@@ -103,7 +105,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 <header>
   <a class="brand" href="#"><span class="brandmark">❄</span> SNOWATMOSFER</a>
   <nav><a href="#games">Игры</a><a href="#features">Возможности</a><a href="#download">Скачать</a><a href="#community">Сообщество</a></nav>
-  <div class="header-actions"><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню">☰</button></div>
+  <div class="header-actions"><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню">☰</button></div>
 </header>
 <main>
 <section class="hero">
@@ -169,6 +171,16 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
    <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
   </form>
   <p class="auth-note">Регистрация сохраняется в этом браузере. Для входа с других устройств понадобится серверная авторизация.</p>
+ </div>
+</div>
+
+<div class="auth-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+ <div class="auth-box">
+  <div class="auth-head"><h2 id="profileTitle">Мой профиль</h2><button class="auth-close" id="profileClose" aria-label="Закрыть">✕</button></div>
+  <div style="width:76px;height:76px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-size:32px;box-shadow:0 8px 30px #78cfff35">👤</div>
+  <div style="text-align:center"><div id="profileName" style="font-size:21px;font-weight:850">Пользователь</div><div id="profileEmail" style="font-size:12px;color:#a9c5dc;margin-top:5px">email</div></div>
+  <div style="margin-top:22px;padding:14px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09"><div style="font-size:10px;color:#9fb9d0;text-transform:uppercase;letter-spacing:1px">Дата регистрации</div><div id="profileCreated" style="font-size:13px;margin-top:6px">—</div></div>
+  <button class="btn primary auth-submit" id="profileLogout" type="button">Выйти из аккаунта</button>
  </div>
 </div>
 
@@ -259,7 +271,27 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
  }
 });
 password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
-function updateAccountUI(){const email=localStorage.getItem(SESSION_KEY);const user=email&&readUsers()[email];const loginButton=document.getElementById('loginOpen');const isOwner=!!user&&user.name==='U_UzaviqU_U';const assistantOpen=document.getElementById('assistantOpen');const assistantPanel=document.getElementById('assistantPanel');assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';if(user){loginButton.textContent='Выйти ('+(user.name||email.split('@')[0])+')';loginButton.onclick=()=>{localStorage.removeItem(SESSION_KEY);loginButton.textContent='Войти';loginButton.onclick=()=>open('login');assistantPanel.style.display='none';assistantOpen.style.display='none';notify('Вы вышли из аккаунта');};}else{loginButton.textContent='Войти';loginButton.onclick=()=>open('login');}}
+const profileModal=document.getElementById('profileModal');
+function updateAccountUI(){
+ const email=localStorage.getItem(SESSION_KEY),user=email&&readUsers()[email];
+ const loginButton=document.getElementById('loginOpen'),registerButton=document.getElementById('registerOpen'),profileButton=document.getElementById('profileOpen');
+ const isOwner=!!user&&user.name==='U_UzaviqU_U',assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
+ loginButton.style.display=user?'none':'inline-flex';
+ registerButton.style.display=user?'none':'inline-flex';
+ profileButton.style.display=user?'inline-flex':'none';
+ assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';
+ if(user){
+  document.getElementById('profileName').textContent=user.name||'Пользователь';
+  document.getElementById('profileEmail').textContent=email;
+  document.getElementById('profileCreated').textContent=user.createdAt?new Date(user.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
+ }else{profileModal.classList.remove('open');}
+}
+document.getElementById('profileOpen').addEventListener('click',()=>{if(localStorage.getItem(SESSION_KEY)){updateAccountUI();profileModal.classList.add('open');}});
+document.getElementById('profileClose').addEventListener('click',()=>profileModal.classList.remove('open'));
+profileModal.addEventListener('click',e=>{if(e.target===profileModal)profileModal.classList.remove('open')});
+document.getElementById('profileLogout').addEventListener('click',()=>{
+ localStorage.removeItem(SESSION_KEY);profileModal.classList.remove('open');assistantPanel.style.display='none';assistantOpen.style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
+});
 updateAccountUI();
 })();
 
