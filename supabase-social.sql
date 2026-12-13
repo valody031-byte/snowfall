@@ -266,8 +266,7 @@ create trigger community_messages_moderation
 before insert on public.community_messages
 for each row execute function public.moderate_community_message();
 
--- The user requested clearing the entire shared chat history.
-delete from public.community_messages;
+-- Chat history is preserved when this setup script is rerun.
 
 select 'community social schema ready' as status;
 
