@@ -2,162 +2,138 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071426">
-<title>Мессенджер — SNOWATMOSFER</title>
+<meta name="description" content="Общее сообщество SNOWATMOSFER: чат и публикации участников.">
+<title>Сообщество — SNOWATMOSFER</title>
 <style>
-:root{color-scheme:dark;--text:#f4f8ff;--muted:#a9bad0;--line:#ffffff20;--panel:#ffffff0c;--blue:#8fd7ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 18% 0%,#173b70 0,transparent 38%),radial-gradient(ellipse at 90% 90%,#12345e 0,transparent 38%),linear-gradient(145deg,#020814,#0b2043 55%,#07152f);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#dff5ff70 .7px,transparent .8px);background-size:38px 38px;opacity:.18}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.wrap{width:min(980px,calc(100% - 28px));margin:auto;position:relative;z-index:2;padding:22px 0 42px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{font-weight:850;letter-spacing:2px}.brand a{color:inherit;text-decoration:none}.back{color:#cdeaff;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:#ffffff0b;font-size:13px}
-.hero{text-align:center;margin:14px 0 26px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:800}.hero h1{font-size:clamp(31px,6vw,48px);line-height:1.1;letter-spacing:-1.8px;margin:9px 0}.hero p{color:var(--muted);margin:0}
-.panel{border:1px solid var(--line);border-radius:22px;background:rgba(12,30,58,.82);backdrop-filter:blur(16px);box-shadow:0 20px 70px #0005}
-.login{max-width:470px;margin:38px auto;padding:26px;text-align:center}.login h2{margin:0 0 8px}.login p{color:var(--muted);font-size:13px}.login a{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:12px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;text-decoration:none;font-weight:800}
-.app{display:none}.appbar{padding:14px 17px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.who{font-size:12px;color:var(--muted)}.who strong{color:#eaf7ff}.logout{border:1px solid var(--line);border-radius:10px;background:#ffffff0b;color:var(--text);padding:8px 11px;font-size:12px}
-.tabs{display:flex;gap:7px;padding:7px;margin-bottom:12px}.tab{flex:1;padding:11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);font-weight:750}.tab.active{background:#8bc5ff20;border-color:#8bc5ff45;color:#eff8ff}
-.view{display:none;padding:18px}.view.active{display:block}.viewhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}.viewhead h2{font-size:20px;margin:0}.hint{font-size:11px;color:var(--muted)}
-.chatlist{height:min(53vh,520px);min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 3px 12px}.msg{max-width:84%;align-self:flex-start;border:1px solid var(--line);background:#ffffff0b;border-radius:15px 15px 15px 5px;padding:10px 13px;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#28609a55;border-color:#80bdff45;border-radius:15px 15px 5px 15px}.meta{display:flex;gap:9px;color:var(--muted);font-size:10px;margin-bottom:4px}.meta b{color:#c9e5ff}.msgtext{white-space:pre-wrap}
-.composer{display:flex;gap:8px;margin-top:12px}input,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}button{font:inherit;cursor:pointer}.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;padding:11px 16px;white-space:nowrap}
-.postform{padding:14px;background:#ffffff08;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}.postform label{display:block;font-size:12px;font-weight:750;margin:0 0 7px}.postform textarea{resize:vertical;min-height:84px;margin-bottom:9px}.postactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.postactions input{flex:1;min-width:180px;padding:8px;font-size:12px}.posts{display:flex;flex-direction:column;gap:12px}.post{padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}.postmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:8px}.posttext{white-space:pre-wrap;overflow-wrap:anywhere}.post img{display:block;max-width:100%;max-height:430px;object-fit:contain;border-radius:12px;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:35px 10px}.foot{text-align:center;color:#7892b5;font-size:11px;margin-top:16px}
-@media(max-width:540px){.wrap{width:calc(100% - 18px);padding-top:14px}.view{padding:13px}.appbar{padding:12px}.composer button{padding:10px}.msg{max-width:94%}.hero{margin-top:8px}}
-.role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:850;letter-spacing:.2px;white-space:nowrap;vertical-align:middle}.role.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a}.role.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f}.role.member{background:#ffffff12;color:#b8cce0;border:1px solid #ffffff20}.moderation-note{font-size:11px;color:#a9bad0;margin:8px 2px 0}.moderation-note.warn{color:#ffd18a}.composer button:disabled,.postactions button:disabled{opacity:.45;cursor:not-allowed}
+:root{color-scheme:dark;--bg:#061326;--panel:rgba(13,31,55,.78);--panel2:rgba(255,255,255,.055);--line:rgba(191,224,255,.13);--text:#f2f8ff;--muted:#91a9c2;--blue:#9bdcff;--cyan:#dff7ff;--shadow:0 24px 80px #0006}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% -5%,#1d4b77 0,transparent 38%),radial-gradient(ellipse at 100% 80%,#18385c 0,transparent 38%),linear-gradient(145deg,#020814,#0a1c35 55%,#061326);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#dff5ff55 .7px,transparent .8px);background-size:38px 38px;opacity:.16}
+button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 36px));margin:auto;position:relative;z-index:1;padding:22px 0 42px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1.8px}.mark{width:37px;height:37px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#e4faff,#75caff);color:#08213a;box-shadow:0 7px 25px #70caff40;font-size:20px}.back,.subtle{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#ffffff09;color:#c9e8ff;font-size:12px;font-weight:700}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:12px 0 25px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:var(--blue)}h1{font-size:clamp(34px,6vw,56px);line-height:1.03;letter-spacing:-2.7px;margin:8px 0 9px}.hero p{color:var(--muted);margin:0;max-width:570px}.online{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #78dfbd35;border-radius:30px;background:#78dfbd0d;color:#b9f4d9;font-size:11px;white-space:nowrap}.dot{width:7px;height:7px;background:#75e5b3;border-radius:50%;box-shadow:0 0 12px #75e5b3}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:23px;background:var(--panel);backdrop-filter:blur(20px);box-shadow:var(--shadow);overflow:hidden}.tabs{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:#ffffff04}.tab{border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);padding:11px 16px;font-weight:800}.tab.active{background:#83cfff19;border-color:#83cfff36;color:#effaff}.view{display:none;padding:18px}.view.active{display:block}.viewhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.viewhead h2{font-size:18px;margin:0;letter-spacing:-.4px}.hint{font-size:11px;color:var(--muted)}
+.chatlist{height:min(62vh,650px);min-height:320px;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:4px 5px 15px;scrollbar-color:#477ba4 transparent;scrollbar-width:thin}.empty{text-align:center;color:var(--muted);padding:55px 12px}.empty .big{display:block;font-size:34px;margin-bottom:10px}.msg{display:flex;gap:10px;max-width:90%;align-self:flex-start;align-items:flex-start}.msg.mine{align-self:flex-end;flex-direction:row-reverse}.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#c8efff,#6baedc);color:#092640;font-weight:900;font-size:13px}.bubble{min-width:0;padding:10px 13px;border:1px solid var(--line);border-radius:5px 16px 16px 16px;background:#ffffff0a;overflow-wrap:anywhere}.mine .bubble{border-radius:16px 5px 16px 16px;background:linear-gradient(145deg,#1d5683aa,#1b3e67aa);border-color:#86cfff35}.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;font-size:10px;color:var(--muted)}.meta b{font-size:11px;color:#e3f4ff}.msgtext{white-space:pre-wrap;line-height:1.55}.time{opacity:.7}.role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:30px;font-size:9px;font-weight:850;white-space:nowrap}.role.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a}.role.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f}.role.member{background:#ffffff12;color:#b8cce0;border:1px solid #ffffff20}
+.composer{display:flex;align-items:end;gap:9px;padding-top:13px;border-top:1px solid var(--line)}.composer textarea{resize:none;min-height:48px;max-height:140px;flex:1;width:100%;border:1px solid var(--line);border-radius:14px;background:#06172dcc;color:var(--text);padding:13px 14px;outline:none}.composer textarea:focus,.field:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}.send{height:48px;border:0;border-radius:14px;padding:0 19px;background:linear-gradient(135deg,#e3f9ff,#82ceff);color:#08213a;font-weight:900;box-shadow:0 9px 24px #70caff25}.send:disabled{opacity:.45;cursor:not-allowed}.status{min-height:18px;padding:7px 2px 0;color:var(--muted);font-size:10px}
+.side{display:flex;flex-direction:column;gap:13px}.sidebox{padding:18px}.sidebox h3{margin:0 0 11px;font-size:13px}.sidebox p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}.usercard{display:flex;gap:11px;align-items:center}.useravatar{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#dff7ff,#82ceff);color:#08213a;font-size:17px;font-weight:900}.userdetails strong{display:block;font-size:13px}.userdetails span{font-size:10px;color:var(--muted)}.rule{display:flex;gap:9px;align-items:flex-start;margin-top:12px;color:#c1d6e8;font-size:11px}.rule i{font-style:normal;color:var(--blue)}
+.feedform{padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff07;margin-bottom:15px}.feedform label{display:block;font-size:11px;font-weight:800;margin-bottom:8px}.feedform input{width:100%;color:var(--muted);font-size:11px}.feedform button{margin-top:11px}.posts{display:flex;flex-direction:column;gap:12px}.post{padding:14px;border:1px solid var(--line);border-radius:17px;background:#ffffff07}.postmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:var(--muted);font-size:10px}.postmeta b{color:#e5f5ff;font-size:11px}.post img{display:block;width:100%;max-height:440px;object-fit:contain;background:#020b16;border-radius:12px}.postcaption{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}.foot{text-align:center;color:#718ca8;font-size:10px;margin-top:18px}.login{max-width:520px;margin:65px auto;padding:32px;text-align:center}.login h2{margin:0 0 8px}.login p{color:var(--muted);font-size:12px}.login a{display:inline-flex;margin-top:14px;padding:12px 17px;border-radius:12px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:850}
+.toast{position:fixed;left:50%;bottom:22px;z-index:20;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 17px;border:1px solid #a9e3ff55;border-radius:13px;background:#102b49;color:#e9f8ff;box-shadow:var(--shadow);transition:.25s;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.chatlist{height:55vh}}
+@media(max-width:560px){.shell{width:calc(100% - 20px);padding-top:13px}.top{margin-bottom:24px}.brand{font-size:12px;letter-spacing:1px}.mark{width:32px;height:32px}.back{font-size:10px;padding:9px}.hero{align-items:flex-start;flex-direction:column;gap:12px}.hero p{font-size:12px}.panel{border-radius:18px}.view{padding:12px}.tabs{padding:6px}.tab{flex:1;padding:10px 6px;font-size:11px}.chatlist{min-height:300px;height:55vh}.msg{max-width:96%}.composer{gap:6px}.composer textarea{font-size:12px;padding:12px}.send{padding:0 13px;font-size:11px}.side{grid-template-columns:1fr}.sidebox{padding:15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><canvas id="snow"></canvas><main class="wrap">
-<div class="top"><div class="brand">❄ <a href="index.html">SNOWATMOSFER</a></div><a class="back" href="index.html">← На главную</a></div>
-<header class="hero"><div class="eyebrow">✦ ЗИМНЕЕ ОБЩЕНИЕ ✦</div><h1>💬 Мессенджер</h1><p>Общайся, делись зимними фотографиями и настроением.</p></header>
-<section class="panel login" id="needLogin" hidden><h2>Сначала войди в аккаунт ❄</h2><p>Мессенджер использует твой аккаунт SNOWATMOSFER. Войди на главной странице, затем открой мессенджер снова.</p><a href="index.html">Перейти ко входу →</a></section>
-<section class="app" id="messenger">
-<div class="panel appbar"><div>❄ <b>Мессенджер</b><div class="who">Ты вошёл как <strong id="userName"></strong></div></div><button class="logout" id="switchAccount">Сменить аккаунт</button></div>
-<nav class="panel tabs"><button class="tab active" data-tab="chat">💬 Чат</button><button class="tab" data-tab="feed">✨ Лента</button></nav>
-<section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary" id="sendButton">Отправить</button></form><div class="moderation-note" id="chatStatus">Антимат-фильтр включён · Между сообщениями — 30 секунд.</div></section>
-<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postImage">Опубликовать фотографию</label><div class="postactions"><input id="postImage" type="file" accept=".png,image/png" aria-label="Выбрать PNG-файл" required><button class="primary" id="postButton">Опубликовать фото 📸</button></div><div class="moderation-note">Можно загружать только файлы PNG. Максимальный размер — 2 МБ.</div></form><div class="posts" id="posts"></div></section>
-</section><div class="foot">SNOWATMOSFER · Сделано с ❄ · Демо-режим: данные хранятся в этом браузере</div></main>
+<body>
+<main class="shell">
+<div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><a class="back" href="index.html">← На главную</a></div>
+<header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Сообщество.</h1><p>Общайся с участниками SNOWATMOSFER. Сообщения и публикации хранятся в облаке и доступны с любого устройства.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
+<section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Сообщество доступно зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
+<section class="layout" id="community" hidden>
+<div class="panel">
+<div class="tabs"><button class="tab active" data-tab="chat">💬 Общий чат</button><button class="tab" data-tab="feed">✨ Фотолента</button></div>
+<section class="view active" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><form class="composer" id="messageForm"><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…" required></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="status" id="chatStatus" role="status">Сообщения синхронизируются между всеми участниками.</div></section>
+<section class="view" id="feed"><div class="viewhead"><h2>Фотолента сообщества</h2><span class="hint">Публикации видны всем</span></div><form class="feedform" id="postForm"><label for="postImage">Поделись фотографией</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
+</div>
+<aside class="side">
+<div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span></div></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
+<div class="panel sidebox"><h3>Правила сообщества</h3><p>Давай поддерживать дружелюбную атмосферу. Не публикуй личные данные, спам, оскорбления и запрещённый контент.</p><div class="rule"><i>✦</i><span>Пиши уважительно и по теме.</span></div><div class="rule"><i>✦</i><span>Не отправляй пароли и приватную информацию.</span></div><div class="rule"><i>✦</i><span>Фото должны быть безопасными для всех.</span></div></div>
+<div class="panel sidebox"><h3>Один общий чат</h3><p>Каждое сообщение сохраняется в облачной базе. Новые сообщения появляются у остальных участников автоматически, без перезагрузки страницы.</p></div>
+</aside>
+</section>
+<div class="foot">SNOWATMOSFER · Сообщество участников · Сделано с ❄</div>
+</main><div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v2',FEED='snowatmosfer_messenger_feed_v1',MUTES='snowatmosfer_mutes_v1',LAST_SEND='snowatmosfer_last_send_v1';
+const $=id=>document.getElementById(id);
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,email='',name='',role='member',cooldownTimer=null,muteTimer=null;
-const MUTE_MS=60*60*1000,COOLDOWN_MS=30*1000;
-// Basic text filter. This is a practical blocklist, not a substitute for server-side moderation.
-const badWords=['бля','бляд','еба','ебл','ебан','нахуй','наху','пизд','ху','муд','сука','сук','гандон','залуп','шлюх','fuck','shit','bitch','cunt','dick','pussy','nigger'];
-function containsBadWords(value){
- const normalized=String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ');
- return badWords.some(w=>new RegExp('(^|[^a-zа-я0-9])'+w+'[a-zа-я0-9]*($|[^a-zа-я0-9])','i').test(normalized) || normalized.replace(/\s/g,'').includes(w));
-}
-function muteUntil(){const data=read(MUTES).find(x=>x.email===email);return data&&Number(data.until)>Date.now()?Number(data.until):0;}
-function isMuted(){return !!muteUntil();}
-function muteAccount(reason){
- const all=read(MUTES).filter(x=>x.email!==email);all.push({email,until:Date.now()+MUTE_MS,reason});
- localStorage.setItem(MUTES,JSON.stringify(all));updateModerationUI();
- alert('Нарушение правил: '+reason+'. Аккаунт временно заблокирован на 1 час.');
-}
-function updateModerationUI(){
- const until=muteUntil(),left=Math.max(0,until-Date.now()),seconds=Math.ceil(left/1000);
- const input=$('messageInput'),send=$('sendButton'),post=$('postButton'),status=$('chatStatus');
- if(input)input.disabled=left>0;
- if(send)send.disabled=left>0;
- if(post)post.disabled=left>0;
- if(status){status.classList.toggle('warn',left>0);status.textContent=left>0?'⛔ Отправка заблокирована ещё на '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' · Причина: нарушение правил.':'Антимат-фильтр включён · Между сообщениями — 30 секунд.';}
- if(muteTimer)clearTimeout(muteTimer);
- if(left>0)muteTimer=setTimeout(updateModerationUI,1000);
-}
-function cooldownLeft(){const last=Number(localStorage.getItem(LAST_SEND+'_'+email)||0);return Math.max(0,COOLDOWN_MS-(Date.now()-last));}
-function updateCooldownUI(){
- const left=cooldownLeft(),btn=$('sendButton'),input=$('messageInput'),status=$('chatStatus');
- if(btn)btn.disabled=left>0||isMuted();
- if(input)input.disabled=left>0||isMuted();
- if(status&&!isMuted()&&left>0){status.classList.add('warn');status.textContent='⏳ Следующее сообщение можно отправить через '+Math.ceil(left/1000)+' сек.';}
- else if(status&&!isMuted()){status.classList.remove('warn');status.textContent='Антимат-фильтр включён · Между сообщениями — 30 секунд.';}
- if(cooldownTimer)clearTimeout(cooldownTimer);
- if(left>0)cooldownTimer=setTimeout(updateCooldownUI,250);
-}
-
 const roleNames={owner:'Владелец',editor:'Редактор',member:'Участник'};
-const roleLabel=r=>roleNames[r]||'Участник';
-function showRole(r){return '<span class="role '+(r==='owner'?'owner':r==='editor'?'editor':'member')+'">'+esc(roleLabel(r))+'</span>';}
-function showApp(){
- $('messenger').style.display='block';$('needLogin').hidden=true;
- $('userName').innerHTML=esc(name)+' '+showRole(role);
-}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
-$('switchAccount').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
-function renderChat(){
- const all=read(CHAT),box=$('messages');
- if(!all.length){box.innerHTML='<div class="empty">🎁 Пока нет сообщений. Начни разговор!</div>';return;}
- box.innerHTML=all.map(m=>'<article class="msg '+(m.email===email?'mine':'')+'"><div class="meta"><b>'+esc(m.name)+'</b>'+showRole(m.email===email?role:m.role)+'<time>'+esc(m.time)+'</time></div><div class="msgtext">'+esc(m.text)+'</div></article>').join('');
+const roleClass=r=>r==='owner'?'owner':r==='editor'?'editor':'member';
+const roleBadge=r=>'<span class="role '+roleClass(r)+'">'+esc(roleNames[r]||'Участник')+'</span>';
+let user=null,profileName='Участник',profileRole='member',messageChannel=null,feedChannel=null;
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
+function showLogin(){ $('community').hidden=true;$('needLogin').hidden=false; }
+function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
+function renderMessages(rows){
+ const box=$('messages');
+ if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
+ box.innerHTML=rows.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'"><div class="avatar">'+esc(initials(m.author_name))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
+ $('messageCount').textContent=rows.length+' сообщений';
  box.scrollTop=box.scrollHeight;
 }
-$('messageForm').addEventListener('submit',e=>{
- e.preventDefault();if(!user)return;
- const text=$('messageInput').value.trim();if(!text)return;
- if(isMuted()){updateModerationUI();return;}
- if(containsBadWords(text)){muteAccount('мат в сообщении');return;}
- if(cooldownLeft()>0){updateCooldownUI();return;}
- const all=read(CHAT);all.push({email,name,role,text,time:new Date().toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});
- try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));localStorage.setItem(LAST_SEND+'_'+email,String(Date.now()));$('messageInput').value='';renderChat();updateCooldownUI();}catch{alert('Не хватает места в хранилище браузера.');}
-});
-function renderFeed(){
- const all=read(FEED),box=$('posts');
- if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}
- box.innerHTML=all.filter(p=>p.image).map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.email===email?role:p.role)+'</span><time>'+esc(p.time)+'</time></div><img src="'+p.image+'" alt="Фотография участника"></article>').join('')||'<div class="empty">📸 Здесь появятся фотографии участников.</div>';
+async function loadMessages(){
+ const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);
+ if(error){console.error(error);$('chatStatus').textContent='Не удалось загрузить чат. Проверь настройку базы данных.';return;}
+ renderMessages(data||[]);
 }
-$('postImage').addEventListener('change',()=>{const f=$('postImage').files[0];if(f&&(!f.name.toLowerCase().endsWith('.png')||f.size>2*1024*1024)){alert('Выбрать можно только PNG-файл до 2 МБ.');$('postImage').value='';}});
-$('postForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!user)return;
- const file=$('postImage').files[0];
- if(isMuted()){updateModerationUI();return;}
- if(!file){alert('Сначала выбери PNG-файл.');return;}
- if(!file.name.toLowerCase().endsWith('.png')||file.size>2*1024*1024){alert('Разрешены только PNG-файлы размером до 2 МБ.');$('postImage').value='';return;}
- // Verify the actual PNG signature; renaming JPG/WEBP/etc. to .png will not bypass this check.
- const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
- const pngSignature=[137,80,78,71,13,10,26,10];
- if(bytes.length!==8||!pngSignature.every((b,i)=>bytes[i]===b)){alert('Это не настоящий PNG-файл. Выбери изображение в формате PNG.');$('postImage').value='';return;}
- const fr=new FileReader();
- fr.onload=()=>{
-  const all=read(FEED);
-  all.unshift({name,email,role,image:fr.result,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});
-  try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postImage').value='';renderFeed();}
-  catch{alert('Не удалось сохранить фотографию. Попробуй файл поменьше.');}
- };
- fr.onerror=()=>alert('Не удалось прочитать фотографию.');
- fr.readAsDataURL(file);
-});
-function applyUser(u){
+async function sendMessage(event){
+ event.preventDefault();if(!user)return;
+ const body=$('messageInput').value.trim();if(!body)return;
+ if(body.length>1500){toast('Максимум 1500 символов.');return;}
+ const btn=$('sendButton');btn.disabled=true;
+ const {error}=await sb.from('community_messages').insert({user_id:user.id,body});
+ btn.disabled=false;
+ if(error){console.error(error);toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Проверь подключение сообщества.');return;}
+ $('messageInput').value='';$('messageInput').focus();
+}
+function renderPosts(rows){
+ const box=$('posts');
+ if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">📷</span>Пока нет публикаций. Поделись первым моментом!</div>';return;}
+ box.innerHTML=rows.map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+'<img src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy"></article>').join('');
+}
+async function loadPosts(){
+ const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,created_at').order('created_at',{ascending:false}).limit(60);
+ if(error){console.error(error);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации. Проверь настройку базы.</div>';return;}
+ renderPosts(data||[]);
+}
+async function publishPost(event){
+ event.preventDefault();if(!user)return;
+ const file=$('postImage').files[0],caption=$('postCaption').value.trim();
+ if(!file){toast('Сначала выбери фотографию.');return;}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('Нужен PNG, JPG или WEBP до 5 МБ.');return;}
+ const button=$('postButton');button.disabled=true;button.textContent='Загружаем…';
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path=user.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+ const upload=await sb.storage.from('community-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+ if(upload.error){console.error(upload.error);toast('Не удалось загрузить фото. Проверь Storage в Supabase.');button.disabled=false;button.textContent='Опубликовать фото ✦';return;}
+ const {data:publicData}=sb.storage.from('community-images').getPublicUrl(path);
+ const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path});
+ if(error){console.error(error);await sb.storage.from('community-images').remove([path]);toast('Фото загружено, но публикация не сохранилась.');}
+ else{$('postForm').reset();toast('Публикация добавлена!');await loadPosts();}
+ button.disabled=false;button.textContent='Опубликовать фото ✦';
+}
+function subscribe(){
+ if(messageChannel)sb.removeChannel(messageChannel);
+ if(feedChannel)sb.removeChannel(feedChannel);
+ messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe();
+ feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
+}
+async function enter(u){
  user=u;
- if(!u){user=null;$('messenger').style.display='none';$('needLogin').hidden=false;return;}
- email=u.email||'';
- name=(u.user_metadata&&u.user_metadata.display_name)||email.split('@')[0]||'Пользователь';
- role=(u.app_metadata&&u.app_metadata.role)||'member';
- showApp();renderChat();renderFeed();updateModerationUI();updateCooldownUI();
+ profileName=(u.user_metadata&&u.user_metadata.display_name)||u.email.split('@')[0]||'Участник';
+ profileRole=(u.app_metadata&&u.app_metadata.role)||'member';
+ $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
+ $('needLogin').hidden=true;$('community').hidden=false;
+ await Promise.all([loadMessages(),loadPosts()]);subscribe();
 }
-async function refreshUser(){
- const {data:{session},error:sessionError}=await sb.auth.getSession();
- if(sessionError)throw sessionError;
- if(!session){applyUser(null);return;}
- // Ask Supabase Auth for the current server-side user metadata, not only the cached JWT.
- const {data,error}=await sb.auth.getUser();
- if(error)throw error;
- applyUser(data.user||session.user);
-}
+document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===button.dataset.tab));}));
+$('messageForm').addEventListener('submit',sendMessage);
+$('postForm').addEventListener('submit',publishPost);
+$('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
+$('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
 async function init(){
- try{await refreshUser();}
- catch(err){console.error('Не удалось получить актуальную роль пользователя:',err);$('needLogin').hidden=false;}
+ const {data,error}=await sb.auth.getSession();
+ if(error){console.error(error);showLogin();return;}
+ if(!data.session){showLogin();return;}
+ const {data:authData,error:authError}=await sb.auth.getUser();
+ if(authError){console.error(authError);showLogin();return;}
+ await enter(authData.user||data.session.user);
 }
-sb.auth.onAuthStateChange((_event,session)=>{
- if(!session){applyUser(null);return;}
- // Defer the network refresh so it does not run inside the auth state callback.
- setTimeout(()=>refreshUser().catch(err=>console.error(err)),0);
-});
-// Snowfall animation
-const c=$('snow'),ctx=c.getContext('2d');let flakes=[];
-function resize(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(100,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*2,s:.4+Math.random()*1.1,w:Math.random()*.6-.3,a:.2+Math.random()*.5}));}
-function frame(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const f of flakes){ctx.beginPath();ctx.fillStyle='rgba(235,247,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=f.w;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth;}}requestAnimationFrame(frame);}
-addEventListener('resize',resize);resize();frame();
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);showLogin();}else if(session&&event==='SIGNED_IN'){setTimeout(()=>init(),0);}});
+init();
 })();
-</script></body></html>
+</script>
+</body></html>
