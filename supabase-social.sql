@@ -20,7 +20,7 @@ begin
     name_part := lower(trim(both '_' from regexp_replace(coalesce(new.display_name, 'user'), '[^a-zA-Z0-9]+', '_', 'g')));
     name_part := left(coalesce(nullif(name_part, ''), 'user'), 18);
     loop
-      candidate := name_part || '_' || (1000 + floor(random() * 9000))::int::text;
+      candidate := name_part || '_' || lpad(floor(random() * 1000000)::bigint::text, 6, '0');
       exit when not exists (select 1 from public.community_profiles p where p.public_id = candidate);
     end loop;
     new.public_id := candidate;
@@ -68,7 +68,7 @@ begin
     name_part := lower(trim(both '_' from regexp_replace(coalesce(p.display_name, 'user'), '[^a-zA-Z0-9]+', '_', 'g')));
     name_part := left(coalesce(nullif(name_part, ''), 'user'), 18);
     loop
-      candidate := name_part || '_' || (1000 + floor(random() * 9000))::int::text;
+      candidate := name_part || '_' || lpad(floor(random() * 1000000)::bigint::text, 6, '0');
       exit when not exists (select 1 from public.community_profiles x where x.public_id = candidate and x.user_id <> p.user_id);
     end loop;
     update public.community_profiles set public_id = candidate where user_id = p.user_id;
