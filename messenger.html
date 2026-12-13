@@ -43,25 +43,60 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 .post img{max-height:520px;object-fit:cover}
 @media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.layout{grid-template-columns:1fr}.socialnav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.socialnav h3,.friendlist,.friendadd{grid-column:1/-1}.friendlist{max-height:190px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side{grid-column:auto;display:grid;grid-template-columns:1fr}.dmstream{height:52vh}.post img{max-height:420px;object-fit:contain}}
+
+/* SNOWATMOSFER feed refresh: readable timeline on desktop and phones */
+.layout{grid-template-columns:220px minmax(0,760px) 245px;justify-content:center;gap:14px}
+#feed.view{padding:clamp(12px,2vw,22px)}
+#feed .viewhead{position:sticky;top:0;z-index:2;padding:9px 0;background:linear-gradient(180deg,#0d1f37 75%,transparent);margin-bottom:10px}
+.posts{display:flex;flex-direction:column;gap:16px;max-width:760px;margin:0 auto}
+.post{width:100%;padding:16px;border-radius:19px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);border-color:#b9e2ff20;gap:10px}
+.postmeta{margin:0 0 2px}
+.post img{width:100%;max-height:680px;object-fit:contain;background:#020b16;border:1px solid #ffffff0b}
+.postcaption{font-size:14px;line-height:1.65;margin:0 0 3px}
+.feedform{border-radius:18px;background:#ffffff08;border-color:#b9e2ff22}
+.feedform .send{margin-top:12px}
+.socialnav{gap:9px}
+.navbtn{min-height:43px;font-size:13px}
+.frienditem{min-height:43px}
+.friendpic{overflow:hidden}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr);justify-content:stretch}}
+@media(max-width:700px){
+ .layout{display:flex;flex-direction:column;gap:10px}
+ .socialnav{width:100%;position:static;display:grid;grid-template-columns:1fr 1fr;padding:10px;gap:7px}
+ .socialnav h3{grid-column:1/-1;margin:5px 3px 0}
+ .socialnav h3:first-child{display:none}
+ #navFeed,#navChats{min-height:44px;text-align:center}
+ .friendadd{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .friendadd button{white-space:nowrap}
+ .friendlist{grid-column:1/-1;display:flex;flex-direction:row;max-height:none;overflow-x:auto;padding-bottom:3px}
+ .frienditem{flex:0 0 auto;min-width:145px;width:auto}
+ .layout>.panel{width:100%}
+ .layout>.side{width:100%}
+ .posts{gap:11px}
+ .post{padding:12px;border-radius:15px}
+ .post img{max-height:68vh}
+ #feed .viewhead{position:static;background:none}
+}
+
 </style>
 </head>
 <body>
 <main class="shell">
 <div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><a class="back" href="index.html">← На главную</a></div>
-<header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Сообщество.</h1><p>Общайся с участниками SNOWATMOSFER. Сообщения и публикации хранятся в облаке и доступны с любого устройства.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
+<header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Сообщество.</h1><p>Публикуй фотографии, находи друзей по постоянному ID и общайся в личных чатах. Интерфейс автоматически подстраивается под телефон и компьютер.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Сообщество доступно зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
 <aside class="panel socialnav" id="socialNav"><h3>НАВИГАЦИЯ</h3><button class="navbtn active" id="navFeed">✦ Лента</button><button class="navbtn" id="navChats">☏ Чаты</button><h3>ДОБАВИТЬ ДРУГА</h3><div class="friendadd"><input id="friendIdInput" maxlength="24" placeholder="Например gei_6967"><button id="addFriendBtn" type="button">Добавить по ID</button></div><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatus"></div></aside>
 <div class="panel">
 <div class="tabs"><button class="tab" data-tab="chat">💬 Общий чат</button><button class="tab active" data-tab="feed">✨ Лента</button></div>
 <section class="view" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><form class="composer" id="messageForm"><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…" required></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="status" id="chatStatus" role="status">Сообщения синхронизируются между всеми участниками.</div></section>
-<section class="view active" id="feed"><div class="viewhead"><h2>Фотолента сообщества</h2><span class="hint">Публикации видны всем</span></div><form class="feedform" id="postForm"><label for="postImage">Поделись фотографией</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
+<section class="view active" id="feed"><div class="viewhead"><h2>Лента сообщества</h2><span class="hint">Новые публикации сверху</span></div><form class="feedform" id="postForm"><label for="postImage">Создать публикацию · выбери фото</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
 <section class="view" id="dmView"><div class="dmhead"><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
 </div>
 <aside class="side">
 <div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span><div class="publicid" id="myPublicId">ID: …</div></div></div><div class="profile-tools"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">Фото профиля · до 3 МБ</span></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
 <div class="panel sidebox"><h3>Правила сообщества</h3><p>Давай поддерживать дружелюбную атмосферу. Не публикуй личные данные, спам, оскорбления и запрещённый контент.</p><div class="rule"><i>✦</i><span>Пиши уважительно и по теме.</span></div><div class="rule"><i>✦</i><span>Не отправляй пароли и приватную информацию.</span></div><div class="rule"><i>✦</i><span>Фото должны быть безопасными для всех.</span></div></div>
-<div class="panel sidebox"><h3>Один общий чат</h3><p>Каждое сообщение сохраняется в облачной базе. Новые сообщения появляются у остальных участников автоматически, без перезагрузки страницы.</p></div>
+<div class="panel sidebox"><h3>Общение SNOWATMOSFER</h3><p>Лента и общий чат доступны всем участникам. Личные чаты открываются через кнопку «Чаты» слева. Сессия аккаунта сохраняется в браузере автоматически.</p></div>
 </aside>
 </section>
 <div class="foot">SNOWATMOSFER · Сообщество участников · Сделано с ❄</div>
@@ -93,13 +128,14 @@ function renderMessages(rows){
  $('messageCount').textContent=visible.length+' сообщений';
  box.scrollTop=box.scrollHeight;
 }
+function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
  const [profile,blocks,requests]=await Promise.all([
   sb.from('community_profiles').select('public_id,display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
   sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
  ]);
- if(profile.data){$('myPublicId').textContent='ID: '+profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
+ if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='Сначала выполни supabase-social.sql в Supabase.';listSocialSetupHint();return;} if(profile.data){$('myPublicId').textContent='ID: '+profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
  blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
  const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
  const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
