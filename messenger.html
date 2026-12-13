@@ -20,6 +20,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 .composer{display:flex;gap:8px;margin-top:12px}input,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}button{font:inherit;cursor:pointer}.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;padding:11px 16px;white-space:nowrap}
 .postform{padding:14px;background:#ffffff08;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}.postform label{display:block;font-size:12px;font-weight:750;margin:0 0 7px}.postform textarea{resize:vertical;min-height:84px;margin-bottom:9px}.postactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.postactions input{flex:1;min-width:180px;padding:8px;font-size:12px}.posts{display:flex;flex-direction:column;gap:12px}.post{padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}.postmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:8px}.posttext{white-space:pre-wrap;overflow-wrap:anywhere}.post img{display:block;max-width:100%;max-height:430px;object-fit:contain;border-radius:12px;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:35px 10px}.foot{text-align:center;color:#7892b5;font-size:11px;margin-top:16px}
 @media(max-width:540px){.wrap{width:calc(100% - 18px);padding-top:14px}.view{padding:13px}.appbar{padding:12px}.composer button{padding:10px}.msg{max-width:94%}.hero{margin-top:8px}}
+.role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:850;letter-spacing:.2px;white-space:nowrap;vertical-align:middle}.role.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a}.role.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f}.role.member{background:#ffffff12;color:#b8cce0;border:1px solid #ffffff20}
 </style>
 </head>
 <body><canvas id="snow"></canvas><main class="wrap">
@@ -32,21 +33,71 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 <section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary">Отправить</button></form></section>
 <section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postText">Новый пост</label><textarea id="postText" maxlength="2500" placeholder="Поделись зимним настроением…"></textarea><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать картинку"><button class="primary">Опубликовать ✨</button></div></form><div class="posts" id="posts"></div></section>
 </section><div class="foot">SNOWATMOSFER · Сделано с ❄ · Демо-режим: данные хранятся в этом браузере</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(()=>{const $=id=>document.getElementById(id),USER='snowatmosfer_session_v1',USERS='snowatmosfer_users_v1',CHAT='snowatmosfer_messenger_chat_v1',FEED='snowatmosfer_messenger_feed_v1';
+(()=>{
+const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v1',FEED='snowatmosfer_messenger_feed_v1';
+const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let email=localStorage.getItem(USER),users={};try{users=JSON.parse(localStorage.getItem(USERS)||'{}')}catch{}
-const account=email&&users[email],name=account&&(account.name||email.split('@')[0]);
-if(!account){$('needLogin').hidden=false;}else{$('messenger').style.display='block';$('userName').textContent=name;}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,email='',name='',role='member';
+const roleNames={owner:'Владелец',editor:'Редактор',member:'Участник'};
+const roleLabel=r=>roleNames[r]||'Участник';
+function showRole(r){return '<span class="role '+(r==='owner'?'owner':r==='editor'?'editor':'member')+'">'+esc(roleLabel(r))+'</span>';}
+function showApp(){
+ $('messenger').style.display='block';$('needLogin').hidden=true;
+ $('userName').innerHTML=esc(name)+' '+showRole(role);
+}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
-$('switchAccount').addEventListener('click',()=>location.href='index.html');
-function renderChat(){const all=read(CHAT),box=$('messages');if(!all.length){box.innerHTML='<div class="empty">🎁 Пока нет сообщений. Начни разговор!</div>';return;}box.innerHTML=all.map(m=>'<article class="msg '+(m.email===email?'mine':'')+'"><div class="meta"><b>'+esc(m.name)+'</b><time>'+esc(m.time)+'</time></div><div class="msgtext">'+esc(m.text)+'</div></article>').join('');box.scrollTop=box.scrollHeight;}
-$('messageForm').addEventListener('submit',e=>{e.preventDefault();if(!account)return;const text=$('messageInput').value.trim();if(!text)return;const all=read(CHAT);all.push({email,name,text,time:new Date().toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));$('messageInput').value='';renderChat();}catch{alert('Не хватает места в хранилище браузера.');}});
-function renderFeed(){const all=read(FEED),box=$('posts');if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}box.innerHTML=all.map(p=>'<article class="post"><div class="postmeta"><b>'+esc(p.name)+'</b><time>'+esc(p.time)+'</time></div>'+(p.text?'<div class="posttext">'+esc(p.text)+'</div>':'')+(p.image?'<img src="'+p.image+'" alt="Изображение поста">':'')+'</article>').join('');}
-$('postForm').addEventListener('submit',e=>{e.preventDefault();const text=$('postText').value.trim(),file=$('postImage').files[0];if(!text&&!file){alert('Добавь текст или картинку.');return;}if(file&&(!file.type.startsWith('image/')||file.size>2*1024*1024)){alert('Выбери изображение размером до 2 МБ.');return;}const save=image=>{const all=read(FEED);all.unshift({name,email,text,image,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postText').value='';$('postImage').value='';renderFeed();}catch{alert('Не удалось сохранить пост. Попробуй изображение поменьше.');}};if(file){const fr=new FileReader();fr.onload=()=>save(fr.result);fr.onerror=()=>alert('Не удалось прочитать изображение.');fr.readAsDataURL(file);}else save('');});
-if(account){renderChat();renderFeed();}
+$('switchAccount').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
+function renderChat(){
+ const all=read(CHAT),box=$('messages');
+ if(!all.length){box.innerHTML='<div class="empty">🎁 Пока нет сообщений. Начни разговор!</div>';return;}
+ box.innerHTML=all.map(m=>'<article class="msg '+(m.email===email?'mine':'')+'"><div class="meta"><b>'+esc(m.name)+'</b>'+showRole(m.role)+'<time>'+esc(m.time)+'</time></div><div class="msgtext">'+esc(m.text)+'</div></article>').join('');
+ box.scrollTop=box.scrollHeight;
+}
+$('messageForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!user)return;
+ const text=$('messageInput').value.trim();if(!text)return;
+ const all=read(CHAT);all.push({email,name,role,text,time:new Date().toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});
+ try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));$('messageInput').value='';renderChat();}catch{alert('Не хватает места в хранилище браузера.');}
+});
+function renderFeed(){
+ const all=read(FEED),box=$('posts');
+ if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}
+ box.innerHTML=all.map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.role)+'</span><time>'+esc(p.time)+'</time></div>'+(p.text?'<div class="posttext">'+esc(p.text)+'</div>':'')+(p.image?'<img src="'+p.image+'" alt="Изображение поста">':'')+'</article>').join('');
+}
+$('postForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!user)return;
+ const text=$('postText').value.trim(),file=$('postImage').files[0];
+ if(!text&&!file){alert('Добавь текст или картинку.');return;}
+ if(file&&(!file.type.startsWith('image/')||file.size>2*1024*1024)){alert('Выбери изображение размером до 2 МБ.');return;}
+ const save=image=>{const all=read(FEED);all.unshift({name,email,role,text,image,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postText').value='';$('postImage').value='';renderFeed();}catch{alert('Не удалось сохранить пост. Попробуй изображение поменьше.');}};
+ if(file){const fr=new FileReader();fr.onload=()=>save(fr.result);fr.onerror=()=>alert('Не удалось прочитать изображение.');fr.readAsDataURL(file);}else save('');
+}
+);
+async function init(){
+ try{
+  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  user=data.session&&data.session.user;
+  if(!user){$('needLogin').hidden=false;return;}
+  email=user.email||'';
+  name=(user.user_metadata&&user.user_metadata.display_name)||email.split('@')[0]||'Пользователь';
+  role=(user.app_metadata&&user.app_metadata.role)||'member';
+  showApp();renderChat();renderFeed();
+ }catch(err){console.error(err);$('needLogin').hidden=false;}
+}
+sb.auth.onAuthStateChange((_event,session)=>{
+ if(session&&session.user){user=session.user;email=user.email||'';name=(user.user_metadata&&user.user_metadata.display_name)||email.split('@')[0]||'Пользователь';role=(user.app_metadata&&user.app_metadata.role)||'member';showApp();renderChat();renderFeed();}
+ else{user=null;$('messenger').style.display='none';$('needLogin').hidden=false;}
+});
+init();
 // Snowfall animation
-const c=$('snow'),ctx=c.getContext('2d');let flakes=[];function resize(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(100,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*2,s:.4+Math.random()*1.1,w:Math.random()*.6-.3,a:.2+Math.random()*.5}));}function frame(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const f of flakes){ctx.beginPath();ctx.fillStyle='rgba(235,247,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=f.w;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth;}}requestAnimationFrame(frame);}addEventListener('resize',resize);resize();frame();
+const c=$('snow'),ctx=c.getContext('2d');let flakes=[];
+function resize(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(100,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*2,s:.4+Math.random()*1.1,w:Math.random()*.6-.3,a:.2+Math.random()*.5}));}
+function frame(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const f of flakes){ctx.beginPath();ctx.fillStyle='rgba(235,247,255,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=f.w;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth;}}requestAnimationFrame(frame);}
+addEventListener('resize',resize);resize();frame();
 })();
 </script></body></html>
