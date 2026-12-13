@@ -107,12 +107,17 @@ function renderFeed(){
  if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}
  box.innerHTML=all.filter(p=>p.image).map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.email===email?role:p.role)+'</span><time>'+esc(p.time)+'</time></div><img src="'+p.image+'" alt="Фотография участника"></article>').join('')||'<div class="empty">📸 Здесь появятся фотографии участников.</div>';
 }
-$('postForm').addEventListener('submit',e=>{
+$('postImage').addEventListener('change',()=>{const f=$('postImage').files[0];if(f&&(!f.name.toLowerCase().endsWith('.png')||f.size>2*1024*1024)){alert('Выбрать можно только PNG-файл до 2 МБ.');$('postImage').value='';}});
+$('postForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!user)return;
  const file=$('postImage').files[0];
  if(isMuted()){updateModerationUI();return;}
  if(!file){alert('Сначала выбери PNG-файл.');return;}
- if(file.type!=='image/png'||!file.name.toLowerCase().endsWith('.png')||file.size>2*1024*1024){alert('Разрешены только PNG-файлы размером до 2 МБ.');return;}
+ if(!file.name.toLowerCase().endsWith('.png')||file.size>2*1024*1024){alert('Разрешены только PNG-файлы размером до 2 МБ.');$('postImage').value='';return;}
+ // Verify the actual PNG signature; renaming JPG/WEBP/etc. to .png will not bypass this check.
+ const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+ const pngSignature=[137,80,78,71,13,10,26,10];
+ if(bytes.length!==8||!pngSignature.every((b,i)=>bytes[i]===b)){alert('Это не настоящий PNG-файл. Выбери изображение в формате PNG.');$('postImage').value='';return;}
  const fr=new FileReader();
  fr.onload=()=>{
   const all=read(FEED);
