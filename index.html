@@ -7,7 +7,7 @@
 <title>SNOWATMOSFER — зимний мир и мини-игры</title>
 <style>
 :root{--bg:#071426;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--text:#f4f8ff;--muted:#a9bad0;--blue:#8fd7ff;--ice:#dff5ff;--accent:#70c8ff;--shadow:0 24px 70px rgba(0,0,0,.32)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#23466e 0%,transparent 48%),linear-gradient(180deg,#071426,#0a1c32 55%,#071426);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#142b48 0%,transparent 43%),radial-gradient(ellipse at 85% 38%,rgba(30,83,126,.13),transparent 42%),linear-gradient(180deg,#020814 0%,#061326 48%,#030a17 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;overflow-x:hidden}
 body.light{--bg:#eaf5fc;--panel:rgba(255,255,255,.62);--line:rgba(26,69,105,.14);--text:#10263d;--muted:#55718b;--shadow:0 24px 70px rgba(41,88,125,.13);background:radial-gradient(ellipse at 50% -20%,#c7eaff 0%,transparent 50%),linear-gradient(180deg,#edf8ff,#dceefa 60%,#f4faff)}
 a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
 header{height:78px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5}
@@ -52,7 +52,7 @@ header,.hero,.section,footer{position:relative;z-index:1}
 
 /* SNOWATMOSFER visual upgrade */
 :root{--mx:50vw;--my:50vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.19),rgba(235,249,255,.075) 30%,transparent 68%);mix-blend-mode:screen;transition:background .08s linear}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(210px circle at var(--mx) var(--my),rgba(255,255,255,.15),rgba(235,249,255,.055) 30%,transparent 68%);mix-blend-mode:screen;transition:background .08s linear}
 body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:radial-gradient(rgba(220,245,255,.8) .7px,transparent .7px);background-size:38px 38px;mask-image:linear-gradient(180deg,transparent,#000 22%,#000 80%,transparent)}
 .game,.feature,.download-panel,.cta{box-shadow:0 12px 45px rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
 .game:hover,.feature:hover{box-shadow:0 25px 70px rgba(73,174,235,.16),inset 0 1px 0 #ffffff20}
@@ -153,7 +153,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
   <form id="authForm">
    <div id="authNameWrap" hidden><label class="auth-field" for="authName">Имя пользователя</label><input class="auth-input" id="authName" name="name" autocomplete="username" placeholder="Как тебя называть?"></div>
    <label class="auth-field" for="authEmail">Электронная почта</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-   <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов">
+   <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов"><div id="confirmPasswordWrap" hidden><label class="auth-field" for="authPasswordConfirm">Повтори пароль</label><input class="auth-input" id="authPasswordConfirm" name="passwordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Введи пароль ещё раз"><p id="passwordError" style="display:none;color:#ff9d9d;font-size:12px;margin:8px 2px 0">Пароли не совпадают. Проверь оба поля.</p></div>
    <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
   </form>
   <p class="auth-note">Это пока интерфейс аккаунта. Для настоящего входа с любого устройства нужно подключить защищённую авторизацию и базу данных.</p>
@@ -161,6 +161,8 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="assistantPanel" style="display:none;position:fixed;right:18px;bottom:76px;z-index:90;width:min(350px,calc(100vw - 28px));padding:18px;border:1px solid #a9e3ff55;border-radius:20px;background:linear-gradient(145deg,#102b49f5,#061326f5);box-shadow:0 24px 80px #000b;color:#f4f8ff"><div style="display:flex;justify-content:space-between;align-items:center"><b>✦ ChatGPT · помощник</b><button id="assistantClose" class="auth-close">✕</button></div><p style="font-size:12px;color:#c5d9eb;line-height:1.55">Привет! Я — помощник внутри SNOWATMOSFER. Чтобы я мог отвечать на любые вопросы с помощью настоящего ИИ, владельцу нужно подключить защищённый сервер и API. Пока доступна демонстрация интерфейса.</p><input id="assistantInput" class="auth-input" placeholder="Напиши сообщение..." style="margin-top:5px"><button id="assistantSend" class="btn primary" style="margin-top:10px;width:100%;justify-content:center">Отправить</button><div id="assistantReply" style="font-size:12px;color:#d9f4ff;margin-top:10px"></div></div>
+<button id="assistantOpen" title="Открыть ChatGPT" style="position:fixed;right:18px;bottom:18px;z-index:89;border:1px solid #b9e8ff66;border-radius:50px;padding:13px 17px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;box-shadow:0 8px 30px #0006">✦ ChatGPT</button>
 <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-label="Игровое окно">
  <div class="game-window"><div class="game-top"><h2 id="gameTitle">SNOWATMOSFER GAME</h2><div class="game-tools"><span>Очки: <b id="gameScore">0</b></span><button id="gameClose" aria-label="Закрыть игру">✕</button></div></div>
   <div class="game-stage"><canvas id="gameCanvas" width="800" height="450"></canvas><div class="game-overlay" id="gameOverlay"><div><h3 id="overlayTitle">Готов играть?</h3><p id="overlayText">Нажми кнопку, чтобы начать.</p><button class="game-start" id="gameStart">Начать игру</button></div></div></div>
@@ -205,18 +207,28 @@ document.getElementById('menu').addEventListener('click',()=>{const links=['Иг
 
 /* Account dialog UI; authentication provider is not connected yet. */
 (()=>{const modal=document.getElementById('authModal');if(!modal)return;let tab='login';
-const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
-function setTab(next){tab=next;const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
+const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
+function setTab(next){tab=next;const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
 function open(next){setTab(next);modal.classList.add('open');}
 document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
 document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
 loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
 document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
-document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();notify('Форма готова. Для реальной авторизации нужно подключить сервер аккаунтов.');});
+document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();if(tab==='register'&&password.value!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}passwordError.style.display='none';notify('Проверка пройдена. Для настоящего входа нужен сервер аккаунтов.');});
+password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
 })();
 
+// ChatGPT-style assistant panel (demo UI; no live AI connection yet).
+const assistantPanel=document.getElementById('assistantPanel');
+document.getElementById('assistantOpen').addEventListener('click',()=>assistantPanel.style.display='block');
+document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
+document.getElementById('assistantSend').addEventListener('click',()=>{const v=document.getElementById('assistantInput').value.trim();document.getElementById('assistantReply').textContent=v?'Демо-режим: для ответа настоящего ChatGPT нужно подключить защищённый AI-сервер.':'Сначала напиши сообщение.';});
+
+// Owner edit mode: client-side convenience only; secure owner permissions require real authentication.
+document.getElementById('ownerEdit').addEventListener('click',()=>{const who=prompt('Введи имя владельца сайта:');if(who!=='U_UzaviqU_U'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
 </script>
-<div style="position:fixed;right:14px;bottom:12px;z-index:9999;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
+<div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
+<button id="ownerEdit" style="position:fixed;left:14px;bottom:14px;z-index:89;padding:10px 14px;border:1px solid #a9e3ff66;border-radius:12px;background:#102b49;color:#eaf8ff;font-weight:750">✎ Редактировать сайт</button>
 </body>
 </html>
