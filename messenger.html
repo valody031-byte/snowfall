@@ -36,7 +36,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v1',FEED='snowatmosfer_messenger_feed_v1',MUTES='snowatmosfer_mutes_v1',LAST_SEND='snowatmosfer_last_send_v1';
+const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v2',FEED='snowatmosfer_messenger_feed_v1',MUTES='snowatmosfer_mutes_v1',LAST_SEND='snowatmosfer_last_send_v1';
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
