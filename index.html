@@ -259,15 +259,17 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
  }
 });
 password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
-function updateAccountUI(){const email=localStorage.getItem(SESSION_KEY);const user=email&&readUsers()[email];const loginButton=document.getElementById('loginOpen');if(user){loginButton.textContent='Выйти ('+(user.name||email.split('@')[0])+')';loginButton.onclick=()=>{localStorage.removeItem(SESSION_KEY);loginButton.textContent='Войти';loginButton.onclick=()=>open('login');notify('Вы вышли из аккаунта');};}else{loginButton.textContent='Войти';loginButton.onclick=()=>open('login');}}
+function updateAccountUI(){const email=localStorage.getItem(SESSION_KEY);const user=email&&readUsers()[email];const loginButton=document.getElementById('loginOpen');const isOwner=!!user&&user.name==='U_UzaviqU_U';const assistantOpen=document.getElementById('assistantOpen');const assistantPanel=document.getElementById('assistantPanel');assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';if(user){loginButton.textContent='Выйти ('+(user.name||email.split('@')[0])+')';loginButton.onclick=()=>{localStorage.removeItem(SESSION_KEY);loginButton.textContent='Войти';loginButton.onclick=()=>open('login');assistantPanel.style.display='none';assistantOpen.style.display='none';notify('Вы вышли из аккаунта');};}else{loginButton.textContent='Войти';loginButton.onclick=()=>open('login');}}
 updateAccountUI();
 })();
 
-// ChatGPT-style assistant panel (demo UI; no live AI connection yet).
+// ChatGPT доступен только владельцу. Реальные ответы подключаются через защищённый серверный endpoint.
 const assistantPanel=document.getElementById('assistantPanel');
-document.getElementById('assistantOpen').addEventListener('click',()=>assistantPanel.style.display='block');
+const assistantOpen=document.getElementById('assistantOpen');
+assistantOpen.style.display='none';
+assistantOpen.addEventListener('click',()=>{const email=localStorage.getItem('snowatmosfer_session_v1');let owner=false;try{const users=JSON.parse(localStorage.getItem('snowatmosfer_users_v1')||'{}');owner=!!(email&&users[email]&&users[email].name==='U_UzaviqU_U')}catch{}if(!owner){notify('ChatGPT доступен только владельцу U_UzaviqU_U');return;}assistantPanel.style.display='block';});
 document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
-document.getElementById('assistantSend').addEventListener('click',()=>{const v=document.getElementById('assistantInput').value.trim();document.getElementById('assistantReply').textContent=v?'Демо-режим: для ответа настоящего ChatGPT нужно подключить защищённый AI-сервер.':'Сначала напиши сообщение.';});
+document.getElementById('assistantSend').addEventListener('click',async()=>{const v=document.getElementById('assistantInput').value.trim();const reply=document.getElementById('assistantReply');if(!v){reply.textContent='Сначала напиши сообщение.';return;}reply.textContent='Для настоящих ответов нужен защищённый сервер с ключом OpenAI API. GitHub Pages не запускает серверный код — подключение API ещё не настроено.';});
 
 // Owner edit mode: client-side convenience only; secure owner permissions require real authentication.
 document.getElementById('ownerEdit').addEventListener('click',()=>{const who=prompt('Введи имя владельца сайта:');if(who!=='U_UzaviqU_U'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
