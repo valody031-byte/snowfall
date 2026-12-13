@@ -449,6 +449,7 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
   <p class="game-help" id="gameHelp">Управление: мышь или клавиатура.</p>
  </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
@@ -487,7 +488,7 @@ function resumePendingAppDownload(){
 }
 document.getElementById('downloadApp').addEventListener('click',e=>{
  let signedIn=false;
- try{const email=localStorage.getItem('snowatmosfer_session_v1');const users=JSON.parse(localStorage.getItem('snowatmosfer_users_v1')||'{}');signedIn=!!(email&&users[email]);}catch{}
+ try{signedIn=!!(window.snowatmosferSession&&window.snowatmosferSession.user);}catch{}
  if(!signedIn){e.preventDefault();pendingAppDownload=true;document.getElementById('loginOpen').click();notify('Чтобы скачать приложение, сначала войди в аккаунт.');}
 });
 // Download uses a regular file link so it also works on static hosting.
@@ -505,124 +506,105 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 (()=>{let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
 
 
-/* Account dialog UI; authentication provider is not connected yet. */
-(()=>{const modal=document.getElementById('authModal');if(!modal)return;let tab='login';
-const authStatus=document.getElementById('authStatus');
-const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
-function setTab(next){tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
-function open(next){setTab(next);modal.classList.add('open');}
-document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
-document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
-loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
-document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
-modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
-
-// Локальная регистрация для этого браузера. Пароль хранится только в виде PBKDF2-хеша.
-const USERS_KEY='snowatmosfer_users_v1',SESSION_KEY='snowatmosfer_session_v1';
-const readUsers=()=>{
- try{
-  const raw=JSON.parse(localStorage.getItem(USERS_KEY)||'{}');
-  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
-  const users={};
-  for(const [key,value] of Object.entries(raw)){
-   if(!value||typeof value!=='object')continue;
-   const email=String(value.email||key).trim().toLowerCase();
-   if(email)users[email]=value;
-  }
-  return users;
- }catch(err){console.error('Не удалось прочитать аккаунты:',err);return {}}
-};
-const toHex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
-async function passwordHash(pass,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return toHex(bits);}
-document.getElementById('authForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const email=document.getElementById('authEmail').value.trim().toLowerCase();
- const pass=password.value;
- if(!email||!pass){authStatus.textContent='Заполни почту и пароль.';notify('Заполни почту и пароль');return;}
- submit.disabled=true;
- try {
- const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
- if(!emailPattern.test(email)){authStatus.textContent='Введи корректный адрес электронной почты.';notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
- if(tab==='register'){
-  if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
-  if(pass.length<6){notify('Пароль должен содержать минимум 6 символов');return;}
-  const users=readUsers();if(users[email]){notify('Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».');return;}
+/* Облачная авторизация SNOWATMOSFER через Supabase Auth */
+(()=>{
+ const modal=document.getElementById('authModal');if(!modal)return;
+ const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
+ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
+ const authStatus=document.getElementById('authStatus');
+ const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
+ let tab='login';
+ const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ window.snowatmosferSupabase=sb;
+ window.snowatmosferSession=null;
+ function setTab(next){tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
+ function open(next){setTab(next);modal.classList.add('open');}
+ document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
+ document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
+ loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
+ document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+ const profileModal=document.getElementById('profileModal');
+ function currentUser(){return window.snowatmosferSession&&window.snowatmosferSession.user||null;}
+ function updateAccountUI(){
+  const user=currentUser(),loginButton=document.getElementById('loginOpen'),registerButton=document.getElementById('registerOpen'),profileButton=document.getElementById('profileOpen');
+  const appRole=user&&user.app_metadata&&user.app_metadata.role||'member';
+  const isOwner=appRole==='owner',isEditor=appRole==='editor';
+  loginButton.style.display=user?'none':'inline-flex';registerButton.style.display=user?'none':'inline-flex';profileButton.style.display=user?'inline-flex':'none';
+  const assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
+  assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';
+  const ownerEdit=document.getElementById('ownerEdit');if(ownerEdit)ownerEdit.style.display=isOwner?'block':'none';
+  if(user){
+   const displayName=(user.user_metadata&&user.user_metadata.display_name)||user.email||'Пользователь';
+   document.getElementById('profileName').textContent=displayName;
+   document.getElementById('profileEmail').textContent=user.email||'';
+   document.getElementById('profileCreated').textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
+   const role=document.getElementById('profileRole');role.textContent=isOwner?'✦ Владелец сайта':isEditor?'✎ Редактор':'❄ Участник';role.classList.toggle('owner',isOwner);role.classList.toggle('editor',isEditor);
+  }else{profileModal.classList.remove('open');}
+ }
+ window.snowatmosferUpdateAccountUI=updateAccountUI;
+ document.getElementById('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=document.getElementById('authEmail').value.trim().toLowerCase(),pass=password.value;
+  if(!email||!pass){authStatus.textContent='Заполни почту и пароль.';return;}
+  if(!sb){authStatus.textContent='Не загрузился модуль авторизации. Обнови страницу и попробуй снова.';return;}
+  const emailPattern=/^[a-z0-9.!#$%&'*+/=?^`_{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+  if(!emailPattern.test(email)){authStatus.textContent='Введи корректный адрес электронной почты.';document.getElementById('authEmail').focus();return;}
+  if(tab==='register'&&pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();return;}
+  if(tab==='register'&&pass.length<6){authStatus.textContent='Пароль должен содержать минимум 6 символов.';return;}
+  submit.disabled=true;authStatus.textContent=tab==='register'?'Создаём аккаунт…':'Входим…';
   try{
-   if(!crypto.subtle)throw new Error('В этом браузере недоступно безопасное шифрование пароля. Открой сайт в Chrome.');
-   const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-   users[email]={name:name.value.trim(),salt,hash:await passwordHash(pass,salt),createdAt:Date.now()};
-   localStorage.setItem(USERS_KEY,JSON.stringify(users));
-   localStorage.setItem(SESSION_KEY,email);
-   passwordError.style.display='none';modal.classList.remove('open');
-   notify('🎉 Регистрация прошла успешно! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');
-   updateAccountUI();resumePendingAppDownload();
-  }catch(err){console.error('Registration error:',err);notify(err&&err.message?err.message:'Не удалось создать аккаунт. Попробуй открыть сайт в Chrome.');}
- }else{
-  const user=readUsers()[email];
-  if(!user){authStatus.textContent='Аккаунт не найден в этом браузере. Зарегистрируйся или используй прежний браузер.';notify('Аккаунт не найден в этом браузере. Зарегистрируйся здесь или открой тот браузер, где создавал аккаунт.');return;}
-  try{
-   let valid=false;
-   if(user.salt&&user.hash){
-    valid=(await passwordHash(pass,user.salt))===user.hash;
-   }else if(typeof user.password==='string'){
-    valid=user.password===pass;
-    if(valid){
-     if(!crypto.subtle)throw new Error('В этом браузере недоступно безопасное шифрование пароля. Открой сайт в Chrome.');
-     const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
-     user.salt=salt;user.hash=await passwordHash(pass,salt);delete user.password;
-     const users=readUsers();users[email]=user;localStorage.setItem(USERS_KEY,JSON.stringify(users));
+   let result;
+   if(tab==='register'){
+    result=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim()},emailRedirectTo:location.origin+location.pathname}});
+    if(result.error)throw result.error;
+    if(result.data.session){
+     window.snowatmosferSession=result.data.session;modal.classList.remove('open');notify('🎉 Аккаунт создан! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
+    }else{
+     authStatus.textContent='Аккаунт создан! Проверь почту и перейди по ссылке подтверждения, затем войди на сайт.';
     }
+   }else{
+    result=await sb.auth.signInWithPassword({email,password:pass});
+    if(result.error)throw result.error;
+    window.snowatmosferSession=result.data.session;modal.classList.remove('open');authStatus.textContent='';notify('С возвращением, '+((result.data.user.user_metadata&&result.data.user.user_metadata.display_name)||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
    }
-   if(!valid){authStatus.textContent='Неверная почта или пароль.';notify('Неверная почта или пароль. Проверь данные или зарегистрируйся заново.');return;}
-   localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');
-   authStatus.textContent='Вход выполнен!';notify('С возвращением, '+(user.name||'пользователь')+'!');
-   updateAccountUI();resumePendingAppDownload();
-  }catch(err){console.error('Login error:',err);notify(err&&err.message?err.message:'Не удалось выполнить вход. Попробуй Chrome и обнови страницу.');}
- }
- } catch(err) {
-  console.error('Auth form error:',err);
-  authStatus.textContent='Ошибка входа: '+(err&&err.message?err.message:'обнови страницу и попробуй ещё раз.');notify('Не удалось выполнить вход. Обнови страницу и попробуй ещё раз.');
- } finally {
-  submit.disabled=false;
- }
-});
-password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
-const profileModal=document.getElementById('profileModal');
-function updateAccountUI(){
- const email=localStorage.getItem(SESSION_KEY),user=email&&readUsers()[email];
- const loginButton=document.getElementById('loginOpen'),registerButton=document.getElementById('registerOpen'),profileButton=document.getElementById('profileOpen');
- const accountName=(user?.name||'').trim().toLowerCase();const isOwner=!!user&&user.name==='U_UzaviqU_U';const isEditor=!!user&&accountName==='негр';const assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
- loginButton.style.display=user?'none':'inline-flex';
- registerButton.style.display=user?'none':'inline-flex';
- profileButton.style.display=user?'inline-flex':'none';
- assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';
- if(user){
-  document.getElementById('profileName').textContent=user.name||'Пользователь';
-  document.getElementById('profileEmail').textContent=email;
-  document.getElementById('profileCreated').textContent=user.createdAt?new Date(user.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
-  const role=document.getElementById('profileRole');const isProfileOwner=user.name==='U_UzaviqU_U';const isProfileEditor=(user.name||'').trim().toLowerCase()==='негр';role.textContent=isProfileOwner?'✦ Владелец сайта':isProfileEditor?'✎ Редактор':'❄ Участник';role.classList.toggle('owner',isProfileOwner);role.classList.toggle('editor',isProfileEditor);
- }else{profileModal.classList.remove('open');}
-}
-document.getElementById('profileOpen').addEventListener('click',()=>{if(localStorage.getItem(SESSION_KEY)){updateAccountUI();profileModal.classList.add('open');}});
-function closeProfile(){profileModal.classList.remove('open');}
-document.getElementById('profileClose').addEventListener('click',closeProfile);
-profileModal.addEventListener('click',e=>{if(e.target===profileModal)closeProfile()});
-document.getElementById('profileLogout').addEventListener('click',()=>{
- localStorage.removeItem(SESSION_KEY);closeProfile();assistantPanel.style.display='none';assistantOpen.style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
-});
-updateAccountUI();
-})();
-
-// ChatGPT доступен только владельцу. Реальные ответы подключаются через защищённый серверный endpoint.
+  }catch(err){
+   console.error('Supabase auth error:',err);
+   const msg=String(err&&err.message||'');
+   let friendly='Не удалось выполнить запрос. Проверь подключение к интернету и попробуй ещё раз.';
+   if(/invalid login credentials/i.test(msg))friendly='Неверная почта или пароль. Если это старый локальный аккаунт, зарегистрируй его заново.';
+   else if(/already registered|user already exists/i.test(msg))friendly='Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».';
+   else if(/email not confirmed/i.test(msg))friendly='Сначала подтверди почту по ссылке из письма.';
+   else if(/password should be|at least/i.test(msg))friendly='Пароль должен содержать минимум 6 символов.';
+   else if(msg)friendly=msg;
+   authStatus.textContent=friendly;
+  }finally{submit.disabled=false;}
+ });
+ password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
+ confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
+ document.getElementById('profileOpen').addEventListener('click',()=>{if(currentUser()){updateAccountUI();profileModal.classList.add('open');}});
+ function closeProfile(){profileModal.classList.remove('open');}
+ document.getElementById('profileClose').addEventListener('click',closeProfile);
+ profileModal.addEventListener('click',e=>{if(e.target===profileModal)closeProfile()});
+ document.getElementById('profileLogout').addEventListener('click',async()=>{
+  if(sb)await sb.auth.signOut();window.snowatmosferSession=null;closeProfile();document.getElementById('assistantPanel').style.display='none';document.getElementById('assistantOpen').style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
+ });
+ if(sb){
+  sb.auth.getSession().then(({data,error})=>{if(error)console.error(error);window.snowatmosferSession=data&&data.session||null;updateAccountUI();});
+  sb.auth.onAuthStateChange((_event,session)=>{window.snowatmosferSession=session;updateAccountUI();});
+ }else{authStatus.textContent='Не удалось загрузить авторизацию Supabase. Проверь интернет.';}
+ updateAccountUI();
+})();// ChatGPT доступен только владельцу. Реальные ответы подключаются через защищённый серверный endpoint.
 const assistantPanel=document.getElementById('assistantPanel');
 const assistantOpen=document.getElementById('assistantOpen');
 assistantOpen.style.display='none';
-assistantOpen.addEventListener('click',()=>{const email=localStorage.getItem('snowatmosfer_session_v1');let owner=false;try{const users=JSON.parse(localStorage.getItem('snowatmosfer_users_v1')||'{}');owner=!!(email&&users[email]&&users[email].name==='U_UzaviqU_U')}catch{}if(!owner){notify('ChatGPT доступен только владельцу U_UzaviqU_U');return;}assistantPanel.style.display='block';});
+assistantOpen.addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;const owner=!!(user&&user.app_metadata&&user.app_metadata.role==='owner');if(!owner){notify('Доступно только аккаунту с ролью владельца.');return;}assistantPanel.style.display='block';});
 document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
 document.getElementById('assistantSend').addEventListener('click',async()=>{const v=document.getElementById('assistantInput').value.trim();const reply=document.getElementById('assistantReply');if(!v){reply.textContent='Сначала напиши сообщение.';return;}reply.textContent='Для настоящих ответов нужен защищённый сервер с ключом OpenAI API. GitHub Pages не запускает серверный код — подключение API ещё не настроено.';});
 
 // Owner edit mode: client-side convenience only; secure owner permissions require real authentication.
-document.getElementById('ownerEdit').addEventListener('click',()=>{const who=prompt('Введи имя владельца сайта:');if(who!=='U_UzaviqU_U'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
+document.getElementById('ownerEdit').style.display='none';
+document.getElementById('ownerEdit').addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;if(!user||!user.app_metadata||user.app_metadata.role!=='owner'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
 
 /* Smooth premium interactions: reading progress, reveal and gentle hero parallax. */
 (()=> {
