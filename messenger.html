@@ -20,6 +20,29 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.chatlist{height:55vh}}
 @media(max-width:560px){.shell{width:calc(100% - 20px);padding-top:13px}.top{margin-bottom:24px}.brand{font-size:12px;letter-spacing:1px}.mark{width:32px;height:32px}.back{font-size:10px;padding:9px}.hero{align-items:flex-start;flex-direction:column;gap:12px}.hero p{font-size:12px}.panel{border-radius:18px}.view{padding:12px}.tabs{padding:6px}.tab{flex:1;padding:10px 6px;font-size:11px}.chatlist{min-height:300px;height:55vh}.msg{max-width:96%}.composer{gap:6px}.composer textarea{font-size:12px;padding:12px}.send{padding:0 13px;font-size:11px}.side{grid-template-columns:1fr}.sidebox{padding:15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Responsive social navigation, profiles and direct chats */
+.layout{grid-template-columns:220px minmax(0,1fr) 250px}
+.socialnav{padding:13px;display:flex;flex-direction:column;gap:10px;position:sticky;top:14px}
+.socialnav h3{margin:4px 5px 2px;font-size:12px;color:#cfeaff}
+.navbtn{width:100%;text-align:left;padding:11px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#a9c4dc;font-weight:800;font-size:12px}
+.navbtn.active,.navbtn:hover{background:#83cfff19;border-color:#83cfff36;color:#effaff}
+.friendadd{display:flex;gap:6px;flex-direction:column;padding:10px;border:1px solid var(--line);border-radius:13px;background:#ffffff07}
+.friendadd input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:#06172dcc;color:var(--text);outline:none;font-size:11px}
+.friendadd button,.mini-action{border:0;border-radius:9px;padding:9px;background:#c9efff;color:#08213a;font-weight:900;font-size:10px}
+.friendlist{display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow:auto}
+.frienditem{display:flex;align-items:center;gap:8px;width:100%;border:1px solid transparent;border-radius:11px;padding:8px;background:transparent;color:var(--text);text-align:left;font-size:11px}
+.frienditem:hover,.frienditem.active{background:#ffffff0b;border-color:var(--line)}
+.friendpic{width:29px;height:29px;flex:0 0 29px;border-radius:10px;object-fit:cover;background:#c9efff;color:#08213a;display:grid;place-items:center;font-weight:900}
+.dmhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.dmstream{height:min(55vh,580px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:5px}
+.profile-tools{margin-top:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.profile-tools input{max-width:100%;font-size:10px;color:var(--muted)}
+.publicid{font-size:10px;color:#9bdcff;margin-top:3px}
+.post{display:flex;flex-direction:column}
+.post img{max-height:520px;object-fit:cover}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.socialnav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.socialnav h3,.friendlist,.friendadd{grid-column:1/-1}.friendlist{max-height:190px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side{grid-column:auto;display:grid;grid-template-columns:1fr}.dmstream{height:52vh}.post img{max-height:420px;object-fit:contain}}
 </style>
 </head>
 <body>
@@ -28,13 +51,14 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 <header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Сообщество.</h1><p>Общайся с участниками SNOWATMOSFER. Сообщения и публикации хранятся в облаке и доступны с любого устройства.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Сообщество доступно зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
+<aside class="panel socialnav" id="socialNav"><h3>НАВИГАЦИЯ</h3><button class="navbtn active" id="navFeed">✦ Лента</button><button class="navbtn" id="navChats">☏ Чаты</button><h3>ДОБАВИТЬ ДРУГА</h3><div class="friendadd"><input id="friendIdInput" maxlength="24" placeholder="Например gei_6967"><button id="addFriendBtn" type="button">Добавить по ID</button></div><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatus"></div></aside>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="chat">💬 Общий чат</button><button class="tab" data-tab="feed">✨ Фотолента</button></div>
+<div class="tabs"><button class="tab active" data-tab="chat">💬 Общий чат</button><button class="tab" data-tab="feed">✨ Лента</button></div>
 <section class="view active" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><form class="composer" id="messageForm"><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…" required></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="status" id="chatStatus" role="status">Сообщения синхронизируются между всеми участниками.</div></section>
-<section class="view" id="feed"><div class="viewhead"><h2>Фотолента сообщества</h2><span class="hint">Публикации видны всем</span></div><form class="feedform" id="postForm"><label for="postImage">Поделись фотографией</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
+<section class="view" id="feed"><div class="viewhead"><h2>Фотолента сообщества</h2><span class="hint">Публикации видны всем</span></div><form class="feedform" id="postForm"><label for="postImage">Поделись фотографией</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div><section class="view" id="dmView"><div class="dmhead"><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
 </div>
 <aside class="side">
-<div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span></div></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
+<div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span><div class="publicid" id="myPublicId">ID: …</div></div></div><div class="profile-tools"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">Фото профиля · до 3 МБ</span></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
 <div class="panel sidebox"><h3>Правила сообщества</h3><p>Давай поддерживать дружелюбную атмосферу. Не публикуй личные данные, спам, оскорбления и запрещённый контент.</p><div class="rule"><i>✦</i><span>Пиши уважительно и по теме.</span></div><div class="rule"><i>✦</i><span>Не отправляй пароли и приватную информацию.</span></div><div class="rule"><i>✦</i><span>Фото должны быть безопасными для всех.</span></div></div>
 <div class="panel sidebox"><h3>Один общий чат</h3><p>Каждое сообщение сохраняется в облачной базе. Новые сообщения появляются у остальных участников автоматически, без перезагрузки страницы.</p></div>
 </aside>
@@ -57,12 +81,87 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function showLogin(){ $('community').hidden=true;$('needLogin').hidden=false; }
 function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
+let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null;
 function renderMessages(rows){
  const box=$('messages');
- if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
- box.innerHTML=rows.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'"><div class="avatar">'+esc(initials(m.author_name))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
- $('messageCount').textContent=rows.length+' сообщений';
+ const visible=(rows||[]).filter(m=>m.user_id===user.id||!blockedIds.has(m.user_id));
+ if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
+ box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'"><div class="avatar">'+esc(initials(m.author_name))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
+ $('messageCount').textContent=visible.length+' сообщений';
  box.scrollTop=box.scrollHeight;
+}
+async function loadSocial(){
+ const [profile,blocks,requests]=await Promise.all([
+  sb.from('community_profiles').select('public_id,display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
+  sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
+  sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
+ ]);
+ if(profile.data){$('myPublicId').textContent='ID: '+profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
+ blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
+ const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
+ const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
+ const incoming=(requests.data||[]).filter(x=>x.status==='pending'&&x.addressee_id===user.id);
+ const profiles=friendIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url').in('user_id',friendIds):{data:[]};
+ friendRows=profiles.data||[];
+ const list=$('friendList');
+ list.innerHTML=incoming.map(x=>'<div class="frienditem"><span>Запрос в друзья</span><button class="mini-action" data-accept="'+x.id+'">Принять</button></div>').join('')+
+ (friendRows.map(p=>'<button class="frienditem" data-friend="'+p.user_id+'"><span class="friendpic">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':esc(initials(p.display_name)))+'</span><span><b>'+esc(p.display_name)+'</b><br><span class="hint">'+esc(p.public_id)+'</span></span></button>').join('')||'<div class="hint">Пока нет друзей.</div>');
+ list.querySelectorAll('[data-accept]').forEach(b=>b.addEventListener('click',()=>respondFriend(Number(b.dataset.accept),'accepted')));
+ list.querySelectorAll('[data-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.friend)));
+}
+async function addFriend(){
+ const id=$('friendIdInput').value.trim().toLowerCase();
+ if(!/^gei_\d{4}$/.test(id)){toast('Введи ID в формате gei_6967');return;}
+ const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id').eq('public_id',id).maybeSingle();
+ if(findError||!target){toast('Такой ID не найден.');return;}
+ if(target.user_id===user.id){toast('Нельзя добавить самого себя.');return;}
+ const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
+ if(error){toast(error.code==='23505'?'Запрос уже отправлен.':'Не удалось отправить запрос.');return;}
+ $('friendIdInput').value='';toast('Запрос в друзья отправлен!');
+}
+async function respondFriend(id,status){
+ const {error}=await sb.from('community_friend_requests').update({status}).eq('id',id);
+ if(error){toast('Не удалось обновить запрос.');return;}await loadSocial();
+}
+async function openDirectChat(friendId){
+ activeFriend=friendId;activeFriendProfile=friendRows.find(x=>x.user_id===friendId);
+ if(!activeFriendProfile)return;
+ $('navChats').classList.add('active');$('navFeed').classList.remove('active');
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('dmView').classList.add('active');
+ $('dmTitle').textContent=activeFriendProfile.display_name;$('dmSub').textContent=activeFriendProfile.public_id;
+ $('dmInput').disabled=false;$('dmSend').disabled=false;$('blockFriendBtn').hidden=false;
+ const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+friendId+'),and(sender_id.eq.'+friendId+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);
+ if(error){$('dmStatus').textContent='Не удалось загрузить переписку.';return;}
+ renderDirectMessages(data||[]);
+ if(dmChannel)sb.removeChannel(dmChannel);
+ dmChannel=sb.channel('dm-'+[user.id,friendId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===friendId)||(m.sender_id===friendId&&m.receiver_id===user.id))loadDirectMessages();}).subscribe();
+}
+function renderDirectMessages(rows){
+ $('dmMessages').innerHTML=(rows||[]).map(m=>'<article class="msg '+(m.sender_id===user.id?'mine':'')+'"><div class="bubble"><div class="meta"><b>'+ (m.sender_id===user.id?'Ты':esc(activeFriendProfile?.display_name||'Друг'))+'</b><time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('')||'<div class="empty">Напиши первое сообщение другу.</div>';
+ $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
+}
+async function loadDirectMessages(){if(!activeFriend)return;const id=activeFriend;const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+id+'),and(sender_id.eq.'+id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);if(!error&&activeFriend===id)renderDirectMessages(data||[]);}
+async function sendDirectMessage(e){e.preventDefault();if(!activeFriend)return;const body=$('dmInput').value.trim();if(!body)return;const {error}=await sb.from('community_private_messages').insert({sender_id:user.id,receiver_id:activeFriend,body});if(error){toast('Сообщение не отправлено. Проверь дружбу и блокировки.');return;}$('dmInput').value='';await loadDirectMessages();}
+async function toggleBlock(){
+ if(!activeFriend)return;
+ const existing=blockedIds.has(activeFriend);
+ const query=sb.from('community_user_blocks');
+ const result=existing?await query.delete().eq('blocker_id',user.id).eq('blocked_id',activeFriend):await query.insert({blocker_id:user.id,blocked_id:activeFriend});
+ if(result.error){toast('Не удалось изменить блокировку.');return;}
+ if(existing)blockedIds.delete(activeFriend);else blockedIds.add(activeFriend);
+ $('blockFriendBtn').textContent=existing?'Скрыть':'Разблокировать';
+ await loadMessages();toast(existing?'Пользователь разблокирован.':'Сообщения этого пользователя скрыты только у тебя.');
+}
+async function uploadAvatar(){
+ const file=$('avatarFile').files[0];if(!file)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){toast('Фото должно быть PNG, JPG или WEBP до 3 МБ.');return;}
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/avatar-'+Date.now()+'.'+ext;
+ const up=await sb.storage.from('community-avatars').upload(path,file,{upsert:true,contentType:file.type});
+ if(up.error){toast('Не удалось загрузить фото. Сначала выполни SQL-настройку.');return;}
+ const url=sb.storage.from('community-avatars').getPublicUrl(path).data.publicUrl;
+ const {error}=await sb.from('community_profiles').update({avatar_url:url}).eq('user_id',user.id);
+ if(error){toast('Фото загружено, но профиль не обновился.');return;}
+ $('userAvatar').innerHTML='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';toast('Фото профиля обновлено!');
 }
 async function loadMessages(){
  const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);
@@ -129,9 +228,17 @@ async function refreshAccountRole(){
 async function enter(u){
  updateAccountCard(u);
  $('needLogin').hidden=true;$('community').hidden=false;
- await Promise.all([loadMessages(),loadPosts()]);subscribe();
+ await Promise.all([loadMessages(),loadPosts(),loadSocial()]);subscribe();
 }
 document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===button.dataset.tab));}));
+$('navFeed').addEventListener('click',()=>{$('navFeed').classList.add('active');$('navChats').classList.remove('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='feed'));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='feed'));});
+$('navChats').addEventListener('click',()=>{$('navChats').classList.add('active');$('navFeed').classList.remove('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('dmView').classList.add('active');});
+$('addFriendBtn').addEventListener('click',addFriend);
+$('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFriend();}});
+$('dmForm').addEventListener('submit',sendDirectMessage);
+$('blockFriendBtn').addEventListener('click',toggleBlock);
+$('avatarFile').addEventListener('change',uploadAvatar);
+
 $('messageForm').addEventListener('submit',sendMessage);
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
