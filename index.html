@@ -52,7 +52,7 @@ header,.hero,.section,footer{position:relative;z-index:1}
 
 /* SNOWATMOSFER visual upgrade */
 :root{--mx:50vw;--my:50vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px circle at var(--mx) var(--my),rgba(255,255,255,.105),rgba(215,241,255,.045) 24%,transparent 62%);mix-blend-mode:screen;transition:background .08s linear}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.19),rgba(235,249,255,.075) 30%,transparent 68%);mix-blend-mode:screen;transition:background .08s linear}
 body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:radial-gradient(rgba(220,245,255,.8) .7px,transparent .7px);background-size:38px 38px;mask-image:linear-gradient(180deg,transparent,#000 22%,#000 80%,transparent)}
 .game,.feature,.download-panel,.cta{box-shadow:0 12px 45px rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
 .game:hover,.feature:hover{box-shadow:0 25px 70px rgba(73,174,235,.16),inset 0 1px 0 #ffffff20}
@@ -62,6 +62,27 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 .hero:before{content:"";position:absolute;inset:8% -10% 12%;pointer-events:none;background:radial-gradient(ellipse at 70% 48%,rgba(79,170,235,.12),transparent 58%);filter:blur(18px)}
 @media(hover:none),(pointer:coarse){body:before{display:none}}
 
+
+/* Account entry controls and compact brighter cursor light */
+.auth-btn{border:1px solid rgba(185,226,255,.28);border-radius:12px;padding:10px 13px;color:var(--text);background:rgba(255,255,255,.07);font-size:12px;font-weight:750;backdrop-filter:blur(14px);transition:.2s}
+.auth-btn:hover{transform:translateY(-2px);border-color:#b9e8ff88;box-shadow:0 7px 22px #78cfff25}
+.auth-register{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent}
+.auth-modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;background:#020b18c9;backdrop-filter:blur(15px)}
+.auth-modal.open{display:grid}
+.auth-box{width:min(430px,100%);border:1px solid #b9e8ff55;border-radius:25px;padding:25px;background:linear-gradient(145deg,#102b49f5,#07182cf5);box-shadow:0 30px 100px #000b;color:#f4f8ff}
+.auth-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.auth-head h2{margin:0;font-size:24px}.auth-close{width:34px;height:34px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff10;color:white}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.auth-tab{padding:11px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:#d6eafa;font-weight:750}
+.auth-tab.active{background:#d7f3ff;color:#092640}
+.auth-field{display:block;color:#c5d9eb;font-size:12px;font-weight:700;margin:13px 0 6px}
+.auth-input{width:100%;padding:13px 14px;border:1px solid #ffffff25;border-radius:12px;background:#06172b;color:#fff;outline:none;font:inherit}
+.auth-input:focus{border-color:#8bd8ff;box-shadow:0 0 0 3px #8bd8ff20}
+.auth-submit{width:100%;justify-content:center;margin-top:18px}
+.auth-note{color:#9fb9d0;font-size:11px;line-height:1.55;margin:13px 0 0}
+@media(max-width:650px){.header-actions{gap:6px}.auth-btn{padding:8px 9px;font-size:10px}.iconbtn{width:34px;height:34px}}
+@media(max-width:390px){.brand{font-size:13px;letter-spacing:1.5px}.brandmark{width:30px;height:30px}.auth-btn{padding:7px 8px}}
+
 </style>
 </head>
 <body>
@@ -70,7 +91,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 <header>
   <a class="brand" href="#"><span class="brandmark">❄</span> SNOWATMOSFER</a>
   <nav><a href="#games">Игры</a><a href="#features">Возможности</a><a href="#download">Скачать</a><a href="#community">Сообщество</a></nav>
-  <div class="header-actions"><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню">☰</button></div>
+  <div class="header-actions"><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню">☰</button></div>
 </header>
 <main>
 <section class="hero">
@@ -124,6 +145,21 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 </main>
 <footer><span>© 2026 SNOWATMOSFER · SNOWATMOSFER. Создано для зимнего настроения.</span><span>Сделано с ❄ и хорошим вайбом</span></footer>
 </div>
+
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-box">
+  <div class="auth-head"><h2 id="authTitle">Добро пожаловать</h2><button class="auth-close" id="authClose" aria-label="Закрыть">✕</button></div>
+  <div class="auth-tabs"><button class="auth-tab active" id="authLoginTab" type="button">Вход</button><button class="auth-tab" id="authRegisterTab" type="button">Регистрация</button></div>
+  <form id="authForm">
+   <div id="authNameWrap" hidden><label class="auth-field" for="authName">Имя пользователя</label><input class="auth-input" id="authName" name="name" autocomplete="username" placeholder="Как тебя называть?"></div>
+   <label class="auth-field" for="authEmail">Электронная почта</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов">
+   <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
+  </form>
+  <p class="auth-note">Это пока интерфейс аккаунта. Для настоящего входа с любого устройства нужно подключить защищённую авторизацию и базу данных.</p>
+ </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-label="Игровое окно">
  <div class="game-window"><div class="game-top"><h2 id="gameTitle">SNOWATMOSFER GAME</h2><div class="game-tools"><span>Очки: <b id="gameScore">0</b></span><button id="gameClose" aria-label="Закрыть игру">✕</button></div></div>
@@ -165,6 +201,20 @@ document.getElementById('menu').addEventListener('click',()=>{const links=['Иг
 
 /* Soft white cursor-follow glow */
 (()=>{let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
+
+
+/* Account dialog UI; authentication provider is not connected yet. */
+(()=>{const modal=document.getElementById('authModal');if(!modal)return;let tab='login';
+const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
+function setTab(next){tab=next;const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
+function open(next){setTab(next);modal.classList.add('open');}
+document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
+document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
+loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
+document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();notify('Форма готова. Для реальной авторизации нужно подключить сервер аккаунтов.');});
+})();
 
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:9999;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
