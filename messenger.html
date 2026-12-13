@@ -45,7 +45,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 @media(max-width:700px){.layout{grid-template-columns:1fr}.socialnav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.socialnav h3,.friendlist,.friendadd{grid-column:1/-1}.friendlist{max-height:190px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side{grid-column:auto;display:grid;grid-template-columns:1fr}.dmstream{height:52vh}.post img{max-height:420px;object-fit:contain}}
 
 /* SNOWATMOSFER feed refresh: readable timeline on desktop and phones */
-.layout{grid-template-columns:220px minmax(0,760px) 245px;justify-content:center;gap:14px}
+.layout{grid-template-columns:205px minmax(0,1fr) 225px;justify-content:stretch;gap:14px}
 #feed.view{padding:clamp(12px,2vw,22px)}
 #feed .viewhead{position:sticky;top:0;z-index:2;padding:9px 0;background:linear-gradient(180deg,#0d1f37 75%,transparent);margin-bottom:10px}
 .posts{display:flex;flex-direction:column;gap:16px;max-width:760px;margin:0 auto}
