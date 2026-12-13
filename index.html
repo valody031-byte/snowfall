@@ -102,6 +102,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 #profileModal .auth-box{opacity:0;transform:translateY(22px) scale(.96);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
 #profileModal.open .auth-box{opacity:1;transform:translateY(0) scale(1)}
 #profileRole{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 13px;border:1px solid #9cdbff55;border-radius:30px;background:#8bd8ff18;color:#d9f4ff;font-size:11px;font-weight:800;letter-spacing:.5px}
+ #profileRole.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f;border-color:transparent;box-shadow:0 5px 20px #78dca030}
 #profileRole.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent;box-shadow:0 5px 20px #78cfff30}
 @media(prefers-reduced-motion:reduce){#profileModal,#profileModal .auth-box{transition:none}}
 
@@ -522,6 +523,8 @@ const toHex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart
 async function passwordHash(pass,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return toHex(bits);}
 document.getElementById('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=document.getElementById('authEmail').value.trim().toLowerCase();const pass=password.value;
+ const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+ if(!emailPattern.test(email)){notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
  if(tab==='register'){
   if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
   if(pass.length<6){notify('Пароль должен содержать минимум 6 символов');return;}
@@ -545,7 +548,7 @@ const profileModal=document.getElementById('profileModal');
 function updateAccountUI(){
  const email=localStorage.getItem(SESSION_KEY),user=email&&readUsers()[email];
  const loginButton=document.getElementById('loginOpen'),registerButton=document.getElementById('registerOpen'),profileButton=document.getElementById('profileOpen');
- const isOwner=!!user&&user.name==='U_UzaviqU_U',assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
+ const accountName=(user?.name||'').trim().toLowerCase();const isOwner=!!user&&user.name==='U_UzaviqU_U';const isEditor=!!user&&accountName==='негр';const assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
  loginButton.style.display=user?'none':'inline-flex';
  registerButton.style.display=user?'none':'inline-flex';
  profileButton.style.display=user?'inline-flex':'none';
@@ -554,7 +557,7 @@ function updateAccountUI(){
   document.getElementById('profileName').textContent=user.name||'Пользователь';
   document.getElementById('profileEmail').textContent=email;
   document.getElementById('profileCreated').textContent=user.createdAt?new Date(user.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
-  const role=document.getElementById('profileRole');const isProfileOwner=user.name==='U_UzaviqU_U';role.textContent=isProfileOwner?'✦ Владелец сайта':'❄ Участник';role.classList.toggle('owner',isProfileOwner);
+  const role=document.getElementById('profileRole');const isProfileOwner=user.name==='U_UzaviqU_U';const isProfileEditor=(user.name||'').trim().toLowerCase()==='негр';role.textContent=isProfileOwner?'✦ Владелец сайта':isProfileEditor?'✎ Редактор':'❄ Участник';role.classList.toggle('owner',isProfileOwner);role.classList.toggle('editor',isProfileEditor);
  }else{profileModal.classList.remove('open');}
 }
 document.getElementById('profileOpen').addEventListener('click',()=>{if(localStorage.getItem(SESSION_KEY)){updateAccountUI();profileModal.classList.add('open');}});
