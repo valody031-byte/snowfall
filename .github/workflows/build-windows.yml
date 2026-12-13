@@ -35,7 +35,7 @@ jobs:
       - name: Publish latest Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-latest
+          tag_name: v1.0.${{ github.run_number }}
           name: SNOWATMOSFER for Windows
           body: "Standalone Windows 10/11 application. Download SNOWATMOSFER.exe."
           files: dist/SNOWATMOSFER.exe
