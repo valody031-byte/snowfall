@@ -4,7 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081426">
-<title>SNOWATMOSFER — зимний мир и мини-игры</title>
+<meta name="description" content="SNOWATMOSFER — зимняя игровая платформа: мини-игры, аккаунты, сообщество и приложение для Windows. Открой свой зимний мир.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SNOWATMOSFER — твой зимний игровой мир">
+<meta property="og:description" content="Играй, общайся и создавай свою зимнюю атмосферу.">
+<meta property="og:url" content="https://valody031-byte.github.io/snowfall/">
+<meta name="twitter:card" content="summary">
+
+<title>SNOWATMOSFER — зимняя игровая платформа</title>
 <style>
 :root{--bg:#071426;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--text:#f4f8ff;--muted:#a9bad0;--blue:#8fd7ff;--ice:#dff5ff;--accent:#70c8ff;--shadow:0 24px 70px rgba(0,0,0,.32)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#142b48 0%,transparent 43%),radial-gradient(ellipse at 85% 38%,rgba(30,83,126,.13),transparent 42%),linear-gradient(180deg,#020814 0%,#061326 48%,#030a17 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;overflow-x:hidden}
@@ -352,6 +360,21 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Premium product presentation */
+.premium-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.premium-card{min-height:260px;padding:23px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,var(--panel),rgba(255,255,255,.025));backdrop-filter:blur(16px);display:flex;flex-direction:column;align-items:flex-start;transition:transform .28s,border-color .28s,box-shadow .28s}
+.premium-card:hover{transform:translateY(-6px);border-color:#8fd7ff70;box-shadow:0 22px 55px #4ba9e81a}
+.premium-icon{font-size:29px;margin-bottom:20px}.premium-label{font-size:9px;font-weight:850;letter-spacing:1.6px;color:var(--blue)}
+.premium-card h3{font-size:18px;margin:9px 0}.premium-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 20px;flex:1}
+.premium-card a,.premium-link{padding:0;border:0;background:none;color:var(--blue);font:750 12px system-ui;cursor:pointer}.premium-card a b,.premium-link b{margin-left:5px}
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.faq-list details{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px 19px}
+.faq-list summary{cursor:pointer;font-size:13px;font-weight:800;list-style:none}.faq-list summary::-webkit-details-marker{display:none}.faq-list summary:after{content:"＋";float:right;color:var(--blue)}
+.faq-list details[open] summary:after{content:"−"}.faq-list details p{margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:900px){.premium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.premium-grid,.faq-list{grid-template-columns:1fr}.premium-card{min-height:220px}}
+
 </style>
 </head>
 <body>
@@ -360,7 +383,7 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
 <div class="wrap">
 <header>
   <a class="brand" href="#"><span class="brandmark">❄</span> SNOWATMOSFER</a>
-  <nav><a href="#games">Игры</a><a href="#features">Возможности</a><a href="#download">Скачать</a><a href="#community">Сообщество</a><a href="messenger.html">💬 Мессенджер</a></nav>
+  <nav><a href="#games">Игры</a><a href="#features">Платформа</a><a href="#download">Windows</a><a href="messenger.html">Сообщество</a><a href="#faq">FAQ</a></nav>
   <div class="header-actions"><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню" aria-expanded="false">☰</button></div>
 </header>
 <main>
@@ -368,9 +391,9 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
  <div class="hero-copy">
   <span class="eyebrow"><i class="pulse"></i> ЗИМНИЙ ИГРОВОЙ МИР</span>
   <h1>Сделай свой<br><span class="gradient">компьютер атмосферней.</span></h1>
-  <p class="lead">Добро пожаловать в SNOWATMOSFER — место, где зимняя магия встречается с играми. Исследуй миры, проходи испытания и отдыхай в своей атмосфере.</p>
+  <p class="lead">SNOWATMOSFER — твой цифровой зимний мир. Запускай мини-игры, создавай аккаунт, делись фотографиями и возвращайся за новым настроением.</p>
   <div class="hero-buttons"><a class="btn primary" href="#games">Исследовать игры <span>↗</span></a><a class="btn secondary" href="#features">Открыть мир <span>↓</span></a></div>
-  <div class="hero-note"><div><b>03</b> игровых мира</div><div><b>∞</b> зимнего настроения</div><div><b>24/7</b> твой вайб</div></div>
+  <div class="hero-note"><div><b>03</b> мини-игры</div><div><b>01</b> общее сообщество</div><div><b>∞</b> зимнего настроения</div></div>
  </div>
  <div class="art" aria-label="Зимний пейзаж">
   <div class="moon"></div><div class="orb"></div><div class="mountain back"></div><div class="mountain"></div>
@@ -395,6 +418,16 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
  </div>
 </section>
 
+<section class="section" id="platform">
+ <div class="section-head"><div><div class="kicker">ЕДИНАЯ ЭКОСИСТЕМА</div><h2>Всё важное — в одном месте.</h2></div><p class="sub">SNOWATMOSFER объединяет развлечения и общение в одном узнаваемом пространстве.</p></div>
+ <div class="premium-grid">
+  <article class="premium-card"><span class="premium-icon">🎮</span><div class="premium-label">ИГРОВОЙ ЦЕНТР</div><h3>Короткие игровые сессии</h3><p>Открывай мини-игры прямо в браузере. Никаких сложных установок для старта.</p><a href="#games">Выбрать игру <b>↗</b></a></article>
+  <article class="premium-card"><span class="premium-icon">👤</span><div class="premium-label">ЛИЧНЫЙ АККАУНТ</div><h3>Твой профиль</h3><p>Вход через аккаунт, персональный профиль и единая точка доступа к возможностям проекта.</p><button type="button" class="premium-link" id="platformLogin">Создать аккаунт <b>↗</b></button></article>
+  <article class="premium-card"><span class="premium-icon">💬</span><div class="premium-label">СООБЩЕСТВО</div><h3>Общайся и делись</h3><p>Общий чат и фотолента помогают участникам быть частью одного зимнего мира.</p><a href="messenger.html">Открыть мессенджер <b>↗</b></a></article>
+  <article class="premium-card"><span class="premium-icon">❄️</span><div class="premium-label">АТМОСФЕРА</div><h3>Настрой под себя</h3><p>Переключай светлое и тёмное оформление, наслаждайся снегом и мягкими эффектами.</p><button type="button" class="premium-link" id="platformTheme">Сменить тему <b>↗</b></button></article>
+ </div>
+</section>
+
 <section class="section" id="download">
  <div class="download-panel">
   <div>
@@ -411,6 +444,15 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
 </section>
 <section class="section" id="community">
  <div class="cta"><div><h2>Готов поймать SNOWATMOSFER?</h2><p>Твоё следующее приключение начинается здесь.</p></div><a class="btn primary" href="#games">Выбрать игру <span>↗</span></a></div>
+</section>
+<section class="section" id="faq">
+ <div class="section-head"><div><div class="kicker">ПЕРЕД СТАРТОМ</div><h2>Частые вопросы.</h2></div><p class="sub">Коротко о том, как устроен SNOWATMOSFER.</p></div>
+ <div class="faq-list">
+  <details><summary>Нужно ли создавать аккаунт, чтобы играть?</summary><p>Для знакомства с мини-играми аккаунт не обязателен. Некоторые функции сообщества и загрузки могут требовать входа.</p></details>
+  <details><summary>Можно ли пользоваться сайтом с телефона?</summary><p>Да. Интерфейс адаптирован для мобильных экранов и компьютеров.</p></details>
+  <details><summary>Где работает приложение?</summary><p>На странице загрузки указана версия для Windows 10 и Windows 11. Перед распространением приложения проверьте установочный файл и его безопасность.</p></details>
+  <details><summary>Как связаться с сообществом?</summary><p>Открой раздел мессенджера, чтобы перейти к чату и фотоленте.</p></details>
+ </div>
 </section>
 </main>
 <footer><span>© 2026 SNOWATMOSFER · SNOWATMOSFER. Создано для зимнего настроения.</span><span>Сделано с ❄ и хорошим вайбом</span></footer>
@@ -601,6 +643,9 @@ assistantOpen.style.display='none';
 assistantOpen.addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;const owner=!!(user&&user.app_metadata&&user.app_metadata.role==='owner');if(!owner){notify('Доступно только аккаунту с ролью владельца.');return;}assistantPanel.style.display='block';});
 document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
 document.getElementById('assistantSend').addEventListener('click',async()=>{const v=document.getElementById('assistantInput').value.trim();const reply=document.getElementById('assistantReply');if(!v){reply.textContent='Сначала напиши сообщение.';return;}reply.textContent='Для настоящих ответов нужен защищённый сервер с ключом OpenAI API. GitHub Pages не запускает серверный код — подключение API ещё не настроено.';});
+
+document.getElementById('platformLogin')?.addEventListener('click',()=>document.getElementById('registerOpen').click());
+document.getElementById('platformTheme')?.addEventListener('click',()=>document.getElementById('theme').click());
 
 // Owner edit mode: client-side convenience only; secure owner permissions require real authentication.
 document.getElementById('ownerEdit').style.display='none';
