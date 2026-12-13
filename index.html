@@ -403,8 +403,8 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
    <div class="download-meta"><span>WINDOWS 10 / 11</span><span>ФОРМАТ .EXE</span><span>ОДИН ФАЙЛ</span></div>
   </div>
   <div class="download-actions">
-   <button class="btn primary" type="button" disabled aria-disabled="true">⌛ EXE готовится</button>
-   <span class="download-hint">Windows 10 / 11 · Ссылка появится, когда сборка будет готова.</span>
+   <a class="btn primary" id="downloadApp" href="https://github.com/valody031-byte/snowfall/releases/latest/download/SNOWATMOSFER.exe" download="SNOWATMOSFER.exe">↓ Скачать SNOWATMOSFER.exe</a>
+   <span class="download-hint">Windows 10 / 11 · Отдельная программа · EXE</span>
   </div>
  </div>
 </section>
@@ -476,7 +476,19 @@ document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',(
 document.getElementById('gameStart').addEventListener('click',startGame);
 document.getElementById('gameClose').addEventListener('click',()=>{stopGame();modal.classList.remove('open');});modal.addEventListener('click',e=>{if(e.target===modal){stopGame();modal.classList.remove('open')}});
 
-// Windows EXE is not published yet; the download control stays disabled until a real file exists.
+// Require account login before downloading the standalone Windows application.
+let pendingAppDownload=false;
+function resumePendingAppDownload(){
+ if(!pendingAppDownload)return;
+ pendingAppDownload=false;
+ const link=document.getElementById('downloadApp');
+ if(link){const temp=document.createElement('a');temp.href=link.href;temp.download='SNOWATMOSFER.exe';document.body.appendChild(temp);temp.click();temp.remove();notify('Загрузка SNOWATMOSFER.exe начинается...');}
+}
+document.getElementById('downloadApp').addEventListener('click',e=>{
+ let signedIn=false;
+ try{const email=localStorage.getItem('snowatmosfer_session_v1');const users=JSON.parse(localStorage.getItem('snowatmosfer_users_v1')||'{}');signedIn=!!(email&&users[email]);}catch{}
+ if(!signedIn){e.preventDefault();pendingAppDownload=true;document.getElementById('loginOpen').click();notify('Чтобы скачать приложение, сначала войди в аккаунт.');}
+});
 // Download uses a regular file link so it also works on static hosting.
 document.getElementById('theme').addEventListener('click',()=>{document.body.classList.toggle('light');notify(document.body.classList.contains('light')?'☀ Светлая тема включена':'☾ Тёмная тема включена')});
 document.getElementById('menu').addEventListener('click',()=>{const header=document.querySelector('header');const open=header.classList.toggle('nav-open');document.getElementById('menu').setAttribute('aria-expanded',String(open));});
