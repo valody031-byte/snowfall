@@ -223,16 +223,18 @@ class SnowApp:
         image = Image.new("RGBA", (64, 64), (8, 25, 44, 255))
         draw = ImageDraw.Draw(image)
         draw.ellipse((5, 5, 59, 59), fill=(37, 112, 160, 255), outline=(190, 235, 255, 255), width=2)
-        draw.text((18, 12), "❄", fill=(245, 252, 255, 255))
+        draw.line((32, 13, 32, 51), fill=(245, 252, 255, 255), width=4)
+        draw.line((16, 23, 48, 41), fill=(245, 252, 255, 255), width=4)
+        draw.line((48, 23, 16, 41), fill=(245, 252, 255, 255), width=4)
         return image
 
     def start_tray(self):
         if not pystray or self.tray_icon:
             return
         menu = pystray.Menu(
-            pystray.MenuItem("Открыть настройки", lambda: self.root.after(0, self.show)),
-            pystray.MenuItem("Пауза / продолжить снег", lambda: self.root.after(0, self.toggle_snow)),
-            pystray.MenuItem("Выход", lambda: self.root.after(0, self.exit))
+            pystray.MenuItem("Открыть настройки", lambda icon, item: self.root.after(0, self.show)),
+            pystray.MenuItem("Пауза / продолжить снег", lambda icon, item: self.root.after(0, self.toggle_snow)),
+            pystray.MenuItem("Выход", lambda icon, item: self.root.after(0, self.exit))
         )
         self.tray_icon = pystray.Icon("snowatmosfer", self.make_tray_image(), APP_NAME, menu)
         threading.Thread(target=self.tray_icon.run, daemon=True).start()
