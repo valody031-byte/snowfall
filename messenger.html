@@ -166,7 +166,7 @@ async function loadSocial(){
 }
 async function addFriend(){
  const id=$('friendIdInput').value.trim();
- if(!/^(?:[a-z0-9]+_\d{4}|U_UzaviqU_U)$/i.test(id)){toast('Введи ID в формате gagamemer_6752');return;}
+ if(!/^(?:[a-z0-9]+_\d{4,6}|U_UzaviqU_U)$/i.test(id)){toast('Введи ID в формате gagamemer_6752');return;}
  const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id').eq('public_id',id).maybeSingle();
  if(findError||!target){toast('Такой ID не найден.');return;}
  if(target.user_id===user.id){toast('Нельзя добавить самого себя.');return;}
