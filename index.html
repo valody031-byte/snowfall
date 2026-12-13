@@ -523,7 +523,7 @@ const toHex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart
 async function passwordHash(pass,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return toHex(bits);}
 document.getElementById('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=document.getElementById('authEmail').value.trim().toLowerCase();const pass=password.value;
- const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+ const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
  if(!emailPattern.test(email)){notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
  if(tab==='register'){
   if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
