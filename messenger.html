@@ -82,9 +82,10 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function showLogin(){ $('community').hidden=true;$('needLogin').hidden=false; }
 function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
-let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={};
+let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
 async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];if(!ids.length)return;const {data}=await sb.from('community_profiles').select('user_id,avatar_url,display_name').in('user_id',ids);(data||[]).forEach(p=>profileCache[p.user_id]=p);}
 function renderMessages(rows){
+ lastMessageRows=rows||[];
  const box=$('messages');
  const visible=(rows||[]).filter(m=>m.user_id===user.id||!blockedIds.has(m.user_id));
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
@@ -242,6 +243,8 @@ $('blockFriendBtn').addEventListener('click',toggleBlock);
 $('avatarFile').addEventListener('change',uploadAvatar);
 
 $('messageForm').addEventListener('submit',sendMessage);
+$('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
+
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
