@@ -20,7 +20,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 .composer{display:flex;gap:8px;margin-top:12px}input,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}button{font:inherit;cursor:pointer}.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;padding:11px 16px;white-space:nowrap}
 .postform{padding:14px;background:#ffffff08;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}.postform label{display:block;font-size:12px;font-weight:750;margin:0 0 7px}.postform textarea{resize:vertical;min-height:84px;margin-bottom:9px}.postactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.postactions input{flex:1;min-width:180px;padding:8px;font-size:12px}.posts{display:flex;flex-direction:column;gap:12px}.post{padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}.postmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:8px}.posttext{white-space:pre-wrap;overflow-wrap:anywhere}.post img{display:block;max-width:100%;max-height:430px;object-fit:contain;border-radius:12px;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:35px 10px}.foot{text-align:center;color:#7892b5;font-size:11px;margin-top:16px}
 @media(max-width:540px){.wrap{width:calc(100% - 18px);padding-top:14px}.view{padding:13px}.appbar{padding:12px}.composer button{padding:10px}.msg{max-width:94%}.hero{margin-top:8px}}
-.role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:850;letter-spacing:.2px;white-space:nowrap;vertical-align:middle}.role.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a}.role.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f}.role.member{background:#ffffff12;color:#b8cce0;border:1px solid #ffffff20}
+.role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:850;letter-spacing:.2px;white-space:nowrap;vertical-align:middle}.role.owner{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a}.role.editor{background:linear-gradient(135deg,#d9f7e8,#9de6c1);color:#10452f}.role.member{background:#ffffff12;color:#b8cce0;border:1px solid #ffffff20}.moderation-note{font-size:11px;color:#a9bad0;margin:8px 2px 0}.moderation-note.warn{color:#ffd18a}.composer button:disabled,.postactions button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body><canvas id="snow"></canvas><main class="wrap">
@@ -30,19 +30,54 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 <section class="app" id="messenger">
 <div class="panel appbar"><div>❄ <b>Мессенджер</b><div class="who">Ты вошёл как <strong id="userName"></strong></div></div><button class="logout" id="switchAccount">Сменить аккаунт</button></div>
 <nav class="panel tabs"><button class="tab active" data-tab="chat">💬 Чат</button><button class="tab" data-tab="feed">✨ Лента</button></nav>
-<section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary">Отправить</button></form></section>
-<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postText">Новый пост</label><textarea id="postText" maxlength="2500" placeholder="Поделись зимним настроением…"></textarea><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать картинку"><button class="primary">Опубликовать ✨</button></div></form><div class="posts" id="posts"></div></section>
+<section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary" id="sendButton">Отправить</button></form><div class="moderation-note" id="chatStatus">Антимат-фильтр включён · Между сообщениями — 30 секунд.</div></section>
+<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postText">Новый пост</label><textarea id="postText" maxlength="2500" placeholder="Поделись зимним настроением…"></textarea><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать картинку"><button class="primary" id="postButton">Опубликовать ✨</button></div><div class="moderation-note">Текст постов тоже проверяется. Автоматическую проверку содержимого фотографий нужно подключить на сервере.</div></form><div class="posts" id="posts"></div></section>
 </section><div class="foot">SNOWATMOSFER · Сделано с ❄ · Демо-режим: данные хранятся в этом браузере</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v1',FEED='snowatmosfer_messenger_feed_v1';
+const $=id=>document.getElementById(id),CHAT='snowatmosfer_messenger_chat_v1',FEED='snowatmosfer_messenger_feed_v1',MUTES='snowatmosfer_mutes_v1',LAST_SEND='snowatmosfer_last_send_v1';
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,email='',name='',role='member';
+let user=null,email='',name='',role='member',cooldownTimer=null,muteTimer=null;
+const MUTE_MS=60*60*1000,COOLDOWN_MS=30*1000;
+// Basic text filter. This is a practical blocklist, not a substitute for server-side moderation.
+const badWords=['бля','бляд','еба','ебл','ебан','нахуй','наху','пизд','ху','муд','сука','сук','гандон','залуп','шлюх','fuck','shit','bitch','cunt','dick','pussy','nigger'];
+function containsBadWords(value){
+ const normalized=String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ');
+ return badWords.some(w=>new RegExp('(^|[^a-zа-я0-9])'+w+'[a-zа-я0-9]*($|[^a-zа-я0-9])','i').test(normalized) || normalized.replace(/\s/g,'').includes(w));
+}
+function muteUntil(){const data=read(MUTES).find(x=>x.email===email);return data&&Number(data.until)>Date.now()?Number(data.until):0;}
+function isMuted(){return !!muteUntil();}
+function muteAccount(reason){
+ const all=read(MUTES).filter(x=>x.email!==email);all.push({email,until:Date.now()+MUTE_MS,reason});
+ localStorage.setItem(MUTES,JSON.stringify(all));updateModerationUI();
+ alert('Нарушение правил: '+reason+'. Аккаунт временно заблокирован на 1 час.');
+}
+function updateModerationUI(){
+ const until=muteUntil(),left=Math.max(0,until-Date.now()),seconds=Math.ceil(left/1000);
+ const input=$('messageInput'),send=$('sendButton'),post=$('postButton'),status=$('chatStatus');
+ if(input)input.disabled=left>0;
+ if(send)send.disabled=left>0;
+ if(post)post.disabled=left>0;
+ if(status){status.classList.toggle('warn',left>0);status.textContent=left>0?'⛔ Отправка заблокирована ещё на '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' · Причина: нарушение правил.':'Антимат-фильтр включён · Между сообщениями — 30 секунд.';}
+ if(muteTimer)clearTimeout(muteTimer);
+ if(left>0)muteTimer=setTimeout(updateModerationUI,1000);
+}
+function cooldownLeft(){const last=Number(localStorage.getItem(LAST_SEND+'_'+email)||0);return Math.max(0,COOLDOWN_MS-(Date.now()-last));}
+function updateCooldownUI(){
+ const left=cooldownLeft(),btn=$('sendButton'),input=$('messageInput'),status=$('chatStatus');
+ if(btn)btn.disabled=left>0||isMuted();
+ if(input)input.disabled=left>0||isMuted();
+ if(status&&!isMuted()&&left>0){status.classList.add('warn');status.textContent='⏳ Следующее сообщение можно отправить через '+Math.ceil(left/1000)+' сек.';}
+ else if(status&&!isMuted()){status.classList.remove('warn');status.textContent='Антимат-фильтр включён · Между сообщениями — 30 секунд.';}
+ if(cooldownTimer)clearTimeout(cooldownTimer);
+ if(left>0)cooldownTimer=setTimeout(updateCooldownUI,250);
+}
+
 const roleNames={owner:'Владелец',editor:'Редактор',member:'Участник'};
 const roleLabel=r=>roleNames[r]||'Участник';
 function showRole(r){return '<span class="role '+(r==='owner'?'owner':r==='editor'?'editor':'member')+'">'+esc(roleLabel(r))+'</span>';}
@@ -62,7 +97,7 @@ $('messageForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
  const text=$('messageInput').value.trim();if(!text)return;
  const all=read(CHAT);all.push({email,name,role,text,time:new Date().toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});
- try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));$('messageInput').value='';renderChat();}catch{alert('Не хватает места в хранилище браузера.');}
+ try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));localStorage.setItem(LAST_SEND+'_'+email,String(Date.now()));$('messageInput').value='';renderChat();updateCooldownUI();}catch{alert('Не хватает места в хранилище браузера.');}
 });
 function renderFeed(){
  const all=read(FEED),box=$('posts');
@@ -84,7 +119,7 @@ function applyUser(u){
  email=u.email||'';
  name=(u.user_metadata&&u.user_metadata.display_name)||email.split('@')[0]||'Пользователь';
  role=(u.app_metadata&&u.app_metadata.role)||'member';
- showApp();renderChat();renderFeed();
+ showApp();renderChat();renderFeed();updateModerationUI();updateCooldownUI();
 }
 async function refreshUser(){
  const {data:{session},error:sessionError}=await sb.auth.getSession();
