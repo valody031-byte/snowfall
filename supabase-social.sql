@@ -221,7 +221,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   current_mute timestamptz;
   swear_pattern text := '(^|[^[:alnum:]_])(бля[[:alpha:]]*|бляд[[:alpha:]]*|хуй[[:alpha:]]*|ху[еёиияю][[:alpha:]]*|пизд[[:alpha:]]*|еб[а-яё]*|ёб[а-яё]*|заеб[а-яё]*|уеб[а-яё]*|сука[[:alpha:]]*|суч[а-яё]*|мудак[а-яё]*|гандон[а-яё]*|залуп[а-яё]*)([^[:alnum:]_]|$)';
@@ -259,7 +259,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists community_messages_moderation on public.community_messages;
 create trigger community_messages_moderation
