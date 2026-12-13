@@ -146,7 +146,7 @@ for insert to authenticated with check (
 
 drop policy if exists "Users can view their own block list" on public.community_user_blocks;
 create policy "Users can view their own block list" on public.community_user_blocks
-for select to authenticated using (blocker_id = auth.uid());
+for select to authenticated using (blocker_id = auth.uid() or blocked_id = auth.uid());
 drop policy if exists "Users can block others for themselves" on public.community_user_blocks;
 create policy "Users can block others for themselves" on public.community_user_blocks
 for insert to authenticated with check (blocker_id = auth.uid());
