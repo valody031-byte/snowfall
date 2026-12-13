@@ -96,6 +96,9 @@ function renderChat(){
 $('messageForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
  const text=$('messageInput').value.trim();if(!text)return;
+ if(isMuted()){updateModerationUI();return;}
+ if(containsBadWords(text)){muteAccount('мат в сообщении');return;}
+ if(cooldownLeft()>0){updateCooldownUI();return;}
  const all=read(CHAT);all.push({email,name,role,text,time:new Date().toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})});
  try{localStorage.setItem(CHAT,JSON.stringify(all.slice(-500)));localStorage.setItem(LAST_SEND+'_'+email,String(Date.now()));$('messageInput').value='';renderChat();updateCooldownUI();}catch{alert('Не хватает места в хранилище браузера.');}
 });
@@ -107,6 +110,8 @@ function renderFeed(){
 $('postForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
  const text=$('postText').value.trim(),file=$('postImage').files[0];
+ if(isMuted()){updateModerationUI();return;}
+ if(containsBadWords(text)){muteAccount('мат в тексте поста');return;}
  if(!text&&!file){alert('Добавь текст или картинку.');return;}
  if(file&&(!file.type.startsWith('image/')||file.size>2*1024*1024)){alert('Выбери изображение размером до 2 МБ.');return;}
  const save=image=>{const all=read(FEED);all.unshift({name,email,role,text,image,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})});try{localStorage.setItem(FEED,JSON.stringify(all.slice(0,80)));$('postText').value='';$('postImage').value='';renderFeed();}catch{alert('Не удалось сохранить пост. Попробуй изображение поменьше.');}};
