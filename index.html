@@ -168,7 +168,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
    <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов"><div id="confirmPasswordWrap" hidden><label class="auth-field" for="authPasswordConfirm">Повтори пароль</label><input class="auth-input" id="authPasswordConfirm" name="passwordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Введи пароль ещё раз"><p id="passwordError" style="display:none;color:#ff9d9d;font-size:12px;margin:8px 2px 0">Пароли не совпадают. Проверь оба поля.</p></div>
    <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
   </form>
-  <p class="auth-note">Это пока интерфейс аккаунта. Для настоящего входа с любого устройства нужно подключить защищённую авторизацию и базу данных.</p>
+  <p class="auth-note">Регистрация сохраняется в этом браузере. Для входа с других устройств понадобится серверная авторизация.</p>
  </div>
 </div>
 
@@ -233,8 +233,34 @@ document.getElementById('registerOpen').addEventListener('click',()=>open('regis
 loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
 document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
-document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();if(tab==='register'&&password.value!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}passwordError.style.display='none';notify('Проверка пройдена. Для настоящего входа нужен сервер аккаунтов.');});
+
+// Локальная регистрация для этого браузера. Пароль хранится только в виде PBKDF2-хеша.
+const USERS_KEY='snowatmosfer_users_v1',SESSION_KEY='snowatmosfer_session_v1';
+const readUsers=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}')}catch{return {}}};
+const toHex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
+async function passwordHash(pass,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return toHex(bits);}
+document.getElementById('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=document.getElementById('authEmail').value.trim().toLowerCase();const pass=password.value;
+ if(tab==='register'){
+  if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
+  if(pass.length<6){notify('Пароль должен содержать минимум 6 символов');return;}
+  const users=readUsers();if(users[email]){notify('Аккаунт с такой почтой уже существует');return;}
+  const salt=toHex(crypto.getRandomValues(new Uint8Array(16)));
+  users[email]={name:name.value.trim(),salt,hash:await passwordHash(pass,salt),createdAt:Date.now()};
+  localStorage.setItem(USERS_KEY,JSON.stringify(users));
+  localStorage.setItem(SESSION_KEY,email);
+  passwordError.style.display='none';modal.classList.remove('open');
+  notify('🎉 Регистрация прошла успешно! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');
+  updateAccountUI();
+ }else{
+  const user=readUsers()[email];if(!user){notify('Аккаунт не найден. Сначала зарегистрируйся.');return;}
+  const hash=await passwordHash(pass,user.salt);if(hash!==user.hash){notify('Неверная почта или пароль');return;}
+  localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');notify('С возвращением, '+(user.name||'пользователь')+'!');updateAccountUI();
+ }
+});
 password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
+function updateAccountUI(){const email=localStorage.getItem(SESSION_KEY);const user=email&&readUsers()[email];const loginButton=document.getElementById('loginOpen');if(user){loginButton.textContent='Выйти ('+(user.name||email.split('@')[0])+')';loginButton.onclick=()=>{localStorage.removeItem(SESSION_KEY);loginButton.textContent='Войти';loginButton.onclick=()=>open('login');notify('Вы вышли из аккаунта');};}else{loginButton.textContent='Войти';loginButton.onclick=()=>open('login');}}
+updateAccountUI();
 })();
 
 // ChatGPT-style assistant panel (demo UI; no live AI connection yet).
