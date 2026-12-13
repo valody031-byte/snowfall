@@ -78,22 +78,32 @@ $('postForm').addEventListener('submit',e=>{
  if(file){const fr=new FileReader();fr.onload=()=>save(fr.result);fr.onerror=()=>alert('Не удалось прочитать изображение.');fr.readAsDataURL(file);}else save('');
 }
 );
+function applyUser(u){
+ user=u;
+ if(!u){user=null;$('messenger').style.display='none';$('needLogin').hidden=false;return;}
+ email=u.email||'';
+ name=(u.user_metadata&&u.user_metadata.display_name)||email.split('@')[0]||'Пользователь';
+ role=(u.app_metadata&&u.app_metadata.role)||'member';
+ showApp();renderChat();renderFeed();
+}
+async function refreshUser(){
+ const {data:{session},error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session){applyUser(null);return;}
+ // Ask Supabase Auth for the current server-side user metadata, not only the cached JWT.
+ const {data,error}=await sb.auth.getUser();
+ if(error)throw error;
+ applyUser(data.user||session.user);
+}
 async function init(){
- try{
-  const {data,error}=await sb.auth.getSession();if(error)throw error;
-  user=data.session&&data.session.user;
-  if(!user){$('needLogin').hidden=false;return;}
-  email=user.email||'';
-  name=(user.user_metadata&&user.user_metadata.display_name)||email.split('@')[0]||'Пользователь';
-  role=(user.app_metadata&&user.app_metadata.role)||'member';
-  showApp();renderChat();renderFeed();
- }catch(err){console.error(err);$('needLogin').hidden=false;}
+ try{await refreshUser();}
+ catch(err){console.error('Не удалось получить актуальную роль пользователя:',err);$('needLogin').hidden=false;}
 }
 sb.auth.onAuthStateChange((_event,session)=>{
- if(session&&session.user){user=session.user;email=user.email||'';name=(user.user_metadata&&user.user_metadata.display_name)||email.split('@')[0]||'Пользователь';role=(user.app_metadata&&user.app_metadata.role)||'member';showApp();renderChat();renderFeed();}
- else{user=null;$('messenger').style.display='none';$('needLogin').hidden=false;}
+ if(!session){applyUser(null);return;}
+ // Defer the network refresh so it does not run inside the auth state callback.
+ setTimeout(()=>refreshUser().catch(err=>console.error(err)),0);
 });
-init();
 // Snowfall animation
 const c=$('snow'),ctx=c.getContext('2d');let flakes=[];
 function resize(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(100,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*2,s:.4+Math.random()*1.1,w:Math.random()*.6-.3,a:.2+Math.random()*.5}));}
