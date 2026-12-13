@@ -31,7 +31,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 <div class="panel appbar"><div>❄ <b>Мессенджер</b><div class="who">Ты вошёл как <strong id="userName"></strong></div></div><button class="logout" id="switchAccount">Сменить аккаунт</button></div>
 <nav class="panel tabs"><button class="tab active" data-tab="chat">💬 Чат</button><button class="tab" data-tab="feed">✨ Лента</button></nav>
 <section class="panel view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><span class="hint">☃ одна комната</span></div><div class="chatlist" id="messages" aria-live="polite"></div><form class="composer" id="messageForm"><input id="messageInput" maxlength="1500" placeholder="Напиши сообщение…" required autocomplete="off"><button class="primary" id="sendButton">Отправить</button></form><div class="moderation-note" id="chatStatus">Антимат-фильтр включён · Между сообщениями — 30 секунд.</div></section>
-<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postImage">Опубликовать фотографию</label><div class="postactions"><input id="postImage" type="file" accept="image/*" aria-label="Выбрать фотографию" required><button class="primary" id="postButton">Опубликовать фото 📸</button></div><div class="moderation-note">В ленту можно публиковать только фотографии. До 2 МБ.</div></form><div class="posts" id="posts"></div></section>
+<section class="panel view" id="feed"><div class="viewhead"><h2>Праздничная лента</h2><span class="hint">📸 твои моменты</span></div><form class="postform" id="postForm"><label for="postImage">Опубликовать фотографию</label><div class="postactions"><input id="postImage" type="file" accept=".png,image/png" aria-label="Выбрать PNG-файл" required><button class="primary" id="postButton">Опубликовать фото 📸</button></div><div class="moderation-note">Можно загружать только файлы PNG. Максимальный размер — 2 МБ.</div></form><div class="posts" id="posts"></div></section>
 </section><div class="foot">SNOWATMOSFER · Сделано с ❄ · Демо-режим: данные хранятся в этом браузере</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -111,8 +111,8 @@ $('postForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
  const file=$('postImage').files[0];
  if(isMuted()){updateModerationUI();return;}
- if(!file){alert('Сначала выбери фотографию.');return;}
- if(!file.type.startsWith('image/')||file.size>2*1024*1024){alert('Выбери изображение размером до 2 МБ.');return;}
+ if(!file){alert('Сначала выбери PNG-файл.');return;}
+ if(file.type!=='image/png'||!file.name.toLowerCase().endsWith('.png')||file.size>2*1024*1024){alert('Разрешены только PNG-файлы размером до 2 МБ.');return;}
  const fr=new FileReader();
  fr.onload=()=>{
   const all=read(FEED);
