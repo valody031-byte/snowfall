@@ -270,3 +270,16 @@ for each row execute function public.moderate_community_message();
 delete from public.community_messages;
 
 select 'community social schema ready' as status;
+
+-- Enable live updates for the shared chat and community feed.
+do $$
+begin
+  alter publication supabase_realtime add table public.community_messages;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.community_posts;
+exception when duplicate_object then null;
+end $$;
