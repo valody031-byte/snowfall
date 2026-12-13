@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: snowatmosfer-windows-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
