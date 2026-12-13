@@ -63,7 +63,7 @@ declare
   candidate text;
 begin
   for p in select user_id, display_name, public_id from public.community_profiles
-           where public_id is null or (public_id <> 'U_UzaviqU_U' and public_id like 'gei\\_%' escape '\\')
+           where public_id is null or (public_id <> 'U_UzaviqU_U' and left(public_id, 4) = 'gei_')
   loop
     name_part := lower(trim(both '_' from regexp_replace(coalesce(p.display_name, 'user'), '[^a-zA-Z0-9]+', '_', 'g')));
     name_part := left(coalesce(nullif(name_part, ''), 'user'), 18);
