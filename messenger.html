@@ -55,7 +55,7 @@ $('switchAccount').addEventListener('click',async()=>{await sb.auth.signOut();lo
 function renderChat(){
  const all=read(CHAT),box=$('messages');
  if(!all.length){box.innerHTML='<div class="empty">🎁 Пока нет сообщений. Начни разговор!</div>';return;}
- box.innerHTML=all.map(m=>'<article class="msg '+(m.email===email?'mine':'')+'"><div class="meta"><b>'+esc(m.name)+'</b>'+showRole(m.role)+'<time>'+esc(m.time)+'</time></div><div class="msgtext">'+esc(m.text)+'</div></article>').join('');
+ box.innerHTML=all.map(m=>'<article class="msg '+(m.email===email?'mine':'')+'"><div class="meta"><b>'+esc(m.name)+'</b>'+showRole(m.email===email?role:m.role)+'<time>'+esc(m.time)+'</time></div><div class="msgtext">'+esc(m.text)+'</div></article>').join('');
  box.scrollTop=box.scrollHeight;
 }
 $('messageForm').addEventListener('submit',e=>{
@@ -67,7 +67,7 @@ $('messageForm').addEventListener('submit',e=>{
 function renderFeed(){
  const all=read(FEED),box=$('posts');
  if(!all.length){box.innerHTML='<div class="empty">🌟 Здесь появятся посты участников.</div>';return;}
- box.innerHTML=all.map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.role)+'</span><time>'+esc(p.time)+'</time></div>'+(p.text?'<div class="posttext">'+esc(p.text)+'</div>':'')+(p.image?'<img src="'+p.image+'" alt="Изображение поста">':'')+'</article>').join('');
+ box.innerHTML=all.map(p=>'<article class="post"><div class="postmeta"><span><b>'+esc(p.name)+'</b> '+showRole(p.email===email?role:p.role)+'</span><time>'+esc(p.time)+'</time></div>'+(p.text?'<div class="posttext">'+esc(p.text)+'</div>':'')+(p.image?'<img src="'+p.image+'" alt="Изображение поста">':'')+'</article>').join('');
 }
 $('postForm').addEventListener('submit',e=>{
  e.preventDefault();if(!user)return;
