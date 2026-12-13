@@ -229,6 +229,19 @@ document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',(
 document.getElementById('gameStart').addEventListener('click',startGame);
 document.getElementById('gameClose').addEventListener('click',()=>{stopGame();modal.classList.remove('open');});modal.addEventListener('click',e=>{if(e.target===modal){stopGame();modal.classList.remove('open')}});
 
+// Require a signed-in local account before starting the download.
+let pendingAppDownload=false;
+function resumePendingAppDownload(){
+ if(!pendingAppDownload)return;
+ pendingAppDownload=false;
+ const link=document.getElementById('downloadApp');
+ if(link){const temp=document.createElement('a');temp.href=link.href;temp.download='SNOWATMOSFER.exe';document.body.appendChild(temp);temp.click();temp.remove();notify('Загрузка начинается...');}
+}
+document.getElementById('downloadApp').addEventListener('click',e=>{
+ let signedIn=false;
+ try{const email=localStorage.getItem('snowatmosfer_session_v1');const users=JSON.parse(localStorage.getItem('snowatmosfer_users_v1')||'{}');signedIn=!!(email&&users[email]);}catch{}
+ if(!signedIn){e.preventDefault();pendingAppDownload=true;document.getElementById('loginOpen').click();notify('Чтобы скачать приложение, сначала войди в аккаунт.');}
+});
 // Download uses a regular file link so it also works on static hosting.
 document.getElementById('theme').addEventListener('click',()=>{document.body.classList.toggle('light');notify(document.body.classList.contains('light')?'☀ Светлая тема включена':'☾ Тёмная тема включена')});
 document.getElementById('menu').addEventListener('click',()=>{const links=['Игры','Возможности','Сообщество'];notify('Навигация: '+links.join(' · '))});
@@ -272,10 +285,11 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
   passwordError.style.display='none';modal.classList.remove('open');
   notify('🎉 Регистрация прошла успешно! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');
   updateAccountUI();
+  resumePendingAppDownload();
  }else{
   const user=readUsers()[email];if(!user){notify('Аккаунт не найден. Сначала зарегистрируйся.');return;}
   const hash=await passwordHash(pass,user.salt);if(hash!==user.hash){notify('Неверная почта или пароль');return;}
-  localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');notify('С возвращением, '+(user.name||'пользователь')+'!');updateAccountUI();
+  localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');notify('С возвращением, '+(user.name||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
  }
 });
 password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
