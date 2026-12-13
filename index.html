@@ -420,11 +420,11 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
  <div class="auth-box">
   <div class="auth-head"><h2 id="authTitle">Добро пожаловать</h2><button class="auth-close" id="authClose" aria-label="Закрыть">✕</button></div>
   <div class="auth-tabs"><button class="auth-tab active" id="authLoginTab" type="button">Вход</button><button class="auth-tab" id="authRegisterTab" type="button">Регистрация</button></div>
-  <form id="authForm">
+  <form id="authForm" novalidate>
    <div id="authNameWrap" hidden><label class="auth-field" for="authName">Имя пользователя</label><input class="auth-input" id="authName" name="name" autocomplete="username" placeholder="Как тебя называть?"></div>
    <label class="auth-field" for="authEmail">Электронная почта</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
    <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов"><div id="confirmPasswordWrap" hidden><label class="auth-field" for="authPasswordConfirm">Повтори пароль</label><input class="auth-input" id="authPasswordConfirm" name="passwordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Введи пароль ещё раз"><p id="passwordError" style="display:none;color:#ff9d9d;font-size:12px;margin:8px 2px 0">Пароли не совпадают. Проверь оба поля.</p></div>
-   <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
+   <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button><p id="authStatus" role="status" aria-live="polite" style="min-height:18px;margin:10px 0 0;text-align:center;font-size:12px;color:#bfeaff"></p>
   </form>
   <p class="auth-note">Регистрация сохраняется в этом браузере. Для входа с других устройств понадобится серверная авторизация.</p>
  </div>
@@ -507,8 +507,9 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 
 /* Account dialog UI; authentication provider is not connected yet. */
 (()=>{const modal=document.getElementById('authModal');if(!modal)return;let tab='login';
+const authStatus=document.getElementById('authStatus');
 const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
-function setTab(next){tab=next;const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
+function setTab(next){tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
 function open(next){setTab(next);modal.classList.add('open');}
 document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
 document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
@@ -537,11 +538,11 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const email=document.getElementById('authEmail').value.trim().toLowerCase();
  const pass=password.value;
- if(!email||!pass){notify('Заполни почту и пароль');return;}
+ if(!email||!pass){authStatus.textContent='Заполни почту и пароль.';notify('Заполни почту и пароль');return;}
  submit.disabled=true;
  try {
  const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
- if(!emailPattern.test(email)){notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
+ if(!emailPattern.test(email)){authStatus.textContent='Введи корректный адрес электронной почты.';notify('Введи корректный адрес электронной почты');document.getElementById('authEmail').focus();return;}
  if(tab==='register'){
   if(pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();notify('Пароли не совпадают!');return;}
   if(pass.length<6){notify('Пароль должен содержать минимум 6 символов');return;}
@@ -558,7 +559,7 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
   }catch(err){console.error('Registration error:',err);notify(err&&err.message?err.message:'Не удалось создать аккаунт. Попробуй открыть сайт в Chrome.');}
  }else{
   const user=readUsers()[email];
-  if(!user){notify('Аккаунт не найден в этом браузере. Зарегистрируйся здесь или открой тот браузер, где создавал аккаунт.');return;}
+  if(!user){authStatus.textContent='Аккаунт не найден в этом браузере. Зарегистрируйся или используй прежний браузер.';notify('Аккаунт не найден в этом браузере. Зарегистрируйся здесь или открой тот браузер, где создавал аккаунт.');return;}
   try{
    let valid=false;
    if(user.salt&&user.hash){
@@ -572,15 +573,15 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
      const users=readUsers();users[email]=user;localStorage.setItem(USERS_KEY,JSON.stringify(users));
     }
    }
-   if(!valid){notify('Неверная почта или пароль. Проверь данные или зарегистрируйся заново.');return;}
+   if(!valid){authStatus.textContent='Неверная почта или пароль.';notify('Неверная почта или пароль. Проверь данные или зарегистрируйся заново.');return;}
    localStorage.setItem(SESSION_KEY,email);modal.classList.remove('open');
-   notify('С возвращением, '+(user.name||'пользователь')+'!');
+   authStatus.textContent='Вход выполнен!';notify('С возвращением, '+(user.name||'пользователь')+'!');
    updateAccountUI();resumePendingAppDownload();
   }catch(err){console.error('Login error:',err);notify(err&&err.message?err.message:'Не удалось выполнить вход. Попробуй Chrome и обнови страницу.');}
  }
  } catch(err) {
   console.error('Auth form error:',err);
-  notify('Не удалось выполнить вход. Обнови страницу и попробуй ещё раз.');
+  authStatus.textContent='Ошибка входа: '+(err&&err.message?err.message:'обнови страницу и попробуй ещё раз.');notify('Не удалось выполнить вход. Обнови страницу и попробуй ещё раз.');
  } finally {
   submit.disabled=false;
  }
