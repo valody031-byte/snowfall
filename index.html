@@ -466,7 +466,7 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
    <div id="authNameWrap" hidden><label class="auth-field" for="authName">Имя пользователя</label><input class="auth-input" id="authName" name="name" autocomplete="username" placeholder="Как тебя называть?"></div>
    <label class="auth-field" for="authEmail">Электронная почта</label><input class="auth-input" id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
    <label class="auth-field" for="authPassword">Пароль</label><input class="auth-input" id="authPassword" name="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов"><div id="confirmPasswordWrap" hidden><label class="auth-field" for="authPasswordConfirm">Повтори пароль</label><input class="auth-input" id="authPasswordConfirm" name="passwordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Введи пароль ещё раз"><p id="passwordError" style="display:none;color:#ff9d9d;font-size:12px;margin:8px 2px 0">Пароли не совпадают. Проверь оба поля.</p></div>
-   <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button><p id="authStatus" role="status" aria-live="polite" style="min-height:18px;margin:10px 0 0;text-align:center;font-size:12px;color:#bfeaff"></p>
+   <button class="btn primary auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button><button type="button" id="forgotPassword" style="display:block;margin:12px auto 0;background:none;border:0;color:#bfeaff;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px">Забыли пароль?</button><p id="authStatus" role="status" aria-live="polite" style="min-height:18px;margin:10px 0 0;text-align:center;font-size:12px;color:#bfeaff"></p>
   </form>
   <p class="auth-note">Аккаунт хранится в облаке. Используй одну и ту же почту и пароль для входа с разных устройств.</p>
  </div>
@@ -614,7 +614,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    console.error('Supabase auth error:',err);
    const msg=String(err&&err.message||'');
    let friendly='Не удалось выполнить запрос. Проверь подключение к интернету и попробуй ещё раз.';
-   if(/invalid login credentials/i.test(msg))friendly='Неверная почта или пароль. Если это старый локальный аккаунт, зарегистрируй его заново.';
+   if(/invalid login credentials/i.test(msg))friendly='Не удалось войти: проверь почту и пароль. Если пароль забыт, нажми «Забыли пароль?».';
    else if(/already registered|user already exists/i.test(msg))friendly='Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».';
    else if(/email not confirmed/i.test(msg))friendly='Сначала подтверди почту по ссылке из письма.';
    else if(/password should be|at least/i.test(msg))friendly='Пароль должен содержать минимум 6 символов.';
@@ -622,6 +622,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    authStatus.textContent=friendly;
   }finally{submit.disabled=false;}
  });
+ document.getElementById('forgotPassword').addEventListener('click',async()=>{const email=document.getElementById('authEmail').value.trim().toLowerCase();if(!email){authStatus.textContent='Сначала введи свою почту выше.';document.getElementById('authEmail').focus();return;}if(!sb){authStatus.textContent='Сервис авторизации не загрузился. Обнови страницу.';return;}const button=document.getElementById('forgotPassword');button.disabled=true;authStatus.textContent='Отправляем ссылку для сброса пароля…';try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authStatus.textContent='Если аккаунт с этой почтой существует, на неё придёт письмо для сброса пароля. Проверь также папку «Спам».';}catch(err){console.error('Password reset error:',err);authStatus.textContent=err&&err.message?err.message:'Не удалось отправить письмо. Попробуй позже.';}finally{button.disabled=false;}});
  password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  document.getElementById('profileOpen').addEventListener('click',()=>{if(currentUser()){updateAccountUI();profileModal.classList.add('open');}});
