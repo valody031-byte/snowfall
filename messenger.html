@@ -317,6 +317,37 @@ button:active:not(:disabled) {transform:translateY(2px);box-shadow:0 2px 0 #8e99
 button:disabled {filter:grayscale(.35);}
 button .water-canvas,button canvas {mix-blend-mode:soft-light;}
 
+/* Emoji controls blend into the messenger: no pale tiles or hover flash */
+.emoji-picker{
+ background:transparent!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+ padding:4px 0!important;
+}
+.emoji-picker button,
+#emojiToggle{
+ background:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+ color:inherit!important;
+ text-shadow:none!important;
+}
+.emoji-picker button:hover,
+.emoji-picker button:focus,
+.emoji-picker button:active,
+#emojiToggle:hover,
+#emojiToggle:focus,
+#emojiToggle:active{
+ background:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+ filter:none!important;
+ transform:none!important;
+ outline:none!important;
+}
+
 /* Slightly darker bright-silver button theme */
 button,.send,.friendadd button,.mini-action,.feature-btn,.request-accept,.request-reject,.attach-btn,.inbox-icon,.navbtn.active,.reply-action,.chat-retry,.back,.subtle,.login a,.delete-action,#dmView .dm-back{
   color:#18212a!important;
