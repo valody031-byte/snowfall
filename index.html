@@ -511,6 +511,23 @@ body.theme-ice header{background:rgba(5,25,44,.82)}
 .page-hidden .flake{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.flake,.orb,.floating-card,.spark{animation:none!important}}
 
+
+/* Adaptive performance profile: keep the winter look, trim costly effects on phones and weaker devices. */
+html.performance-lite body:before{display:none!important}
+html.performance-lite body:after{opacity:.07!important}
+html.performance-lite .orb{animation:none!important;box-shadow:inset -12px -14px 28px #03142c,0 0 24px #6acbff20!important}
+html.performance-lite .floating-card,html.performance-lite .spark{animation:none!important}
+html.performance-lite .floating-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 8px 22px #0003!important}
+html.performance-lite .moon{box-shadow:0 0 22px #9bdcff55!important}
+html.performance-lite .mountain{filter:none!important}
+html.performance-lite .game,html.performance-lite .feature,html.performance-lite .premium-card,html.performance-lite .community-tile,html.performance-lite .download-panel,html.performance-lite .cta{box-shadow:0 8px 24px #0002!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.performance-lite .snow .flake:nth-child(n+4){display:none!important}
+html.performance-lite .magic-trail{display:none!important}
+@media(max-width:700px),(pointer:coarse){
+ html.performance-lite *{scroll-behavior:auto!important}
+ html.performance-lite .btn:hover,html.performance-lite .game:hover,html.performance-lite .feature:hover{transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){html.performance-lite *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -868,6 +885,14 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
 /* Personal game progress: stored locally on this device, not a fake global leaderboard. */
 (()=>{const KEY='snowatmosfer-game-progress-v1';const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return{played:Number(x.played)||0,best:Number(x.best)||0,completed:Array.isArray(x.completed)?x.completed:[]}}catch{return{played:0,best:0,completed:[]}}};window.snowatmosferRecordGame=(game,score)=>{const p=read();p.played++;p.best=Math.max(p.best,Number(score)||0);if(!p.completed.includes(game))p.completed.push(game);try{localStorage.setItem(KEY,JSON.stringify(p))}catch{};window.snowatmosferRenderProgress()};window.snowatmosferRenderProgress=()=>{const p=read(),a=document.getElementById('profileGamesPlayed'),b=document.getElementById('profileBestScore'),c=document.getElementById('profileAchievements'),h=document.getElementById('profileProgressHint');if(a)a.textContent=p.played;if(b)b.textContent=p.best;if(c)c.textContent=p.completed.length+'/3';if(h)h.textContent=p.completed.length===3?'🏆 Все три игры опробованы! Отличная работа.':p.completed.length?'Открыто игр: '+p.completed.length+'. Попробуй остальные, чтобы собрать все достижения.':'Сыграй в любую мини-игру — здесь появится твой прогресс.'};window.snowatmosferRenderProgress()})();
 (()=>{const root=document.documentElement;const sync=()=>root.classList.toggle('page-hidden',document.visibilityState==='hidden');document.addEventListener('visibilitychange',sync,{passive:true});sync();})();
+
+/* Detect touch phones / low-resource devices and enable a lighter visual profile. */
+(()=>{try{
+ const lowMemory=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4;
+ const fewCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency<=4;
+ const touchPhone=matchMedia('(max-width:700px) and (pointer:coarse)').matches;
+ document.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
+}catch{}})();
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
 <button id="ownerEdit" style="position:fixed;left:14px;bottom:14px;z-index:89;padding:10px 14px;border:1px solid #a9e3ff66;border-radius:12px;background:#102b49;color:#eaf8ff;font-weight:750">✎ Редактировать сайт</button>
