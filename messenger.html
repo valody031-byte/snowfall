@@ -878,14 +878,23 @@ async function refreshAccountRole(){
  }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
 }
 async function enter(u){
+ if(!u||!u.id){showLogin();return;}
+ if(messengerInitStarted&&user?.id===u.id)return;
  messengerInitStarted=true;
+ user=u;
  updateAccountCard(u);
- startCallSignaling();
- await loadMyStatus();
- $('needLogin').hidden=true;$('community').hidden=false;
- showSection('chat');subscribe();
- loadMessages();
- Promise.allSettled([loadSocial(),loadPosts(),loadInbox()]);
+ $('needLogin').hidden=true;
+ $('community').hidden=false;
+ showSection('chat');
+ setChatStatus('Подключаем общий чат…',false);
+ // Показываем интерфейс сразу: медленные запросы не блокируют кнопки и разделы.
+ try{subscribe();}catch(e){console.warn('Realtime:',e);}
+ try{startCallSignaling();}catch(e){console.warn('Calls:',e);}
+ loadMessages().catch(e=>{console.error('Messages:',e);setChatStatus('Не удалось загрузить сообщения: '+(e.message||'ошибка'),true);});
+ loadSocial().catch(e=>{console.error('Friends:',e);$('friendStatus').textContent='Не удалось загрузить друзей: '+(e.message||'ошибка');});
+ loadPosts().catch(e=>{console.error('Posts:',e);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации.</div>';});
+ loadInbox().catch(e=>console.warn('Inbox:',e));
+ loadMyStatus().catch(e=>console.warn('Status:',e));
 }
 
 $('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
@@ -923,15 +932,19 @@ $('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-de
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
-let messengerInitStarted=false;
+let messengerInitStarted=false,initInProgress=null;
 async function init(){
  if(messengerInitStarted&&user)return;
- const {data,error}=await sb.auth.getSession();
- if(error){console.error(error);showLogin();return;}
- if(!data.session){showLogin();return;}
- const {data:authData,error:authError}=await sb.auth.getUser();
- if(authError){console.error(authError);showLogin();return;}
- await enter(authData.user||data.session.user);
+ if(initInProgress)return initInProgress;
+ initInProgress=(async()=>{
+  try{
+   const {data,error}=await sb.auth.getSession();
+   if(error){console.error('Session:',error);showLogin();return;}
+   if(!data.session?.user){showLogin();return;}
+   await enter(data.session.user);
+  }catch(e){console.error('Messenger init:',e);showLogin();}
+ })();
+ try{await initInProgress;}finally{initInProgress=null;}
 }
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(callChannel){sb.removeChannel(callChannel);callChannel=null;}if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
