@@ -251,34 +251,19 @@ html[data-messenger-accent="mint"]{--accent:#8be4c1;--accent-deep:#369b78;--acce
  .panel{min-width:0}
 }
 
-/* Uploaded ice texture: compact embedded tile, no extra network request */
-html{--ice-texture:url("data:image/webp;base64,UklGRgwFAABXRUJQVlA4IAAFAADQKgCdASqAAIAAPxl8tFQspySjLBIMyZAjCWcA1NCCCZu/5/5vKOf4/1z+4G0wXAcu10hfWGgddYJS1MWZSvexDXizrS8SzRe+k9ZFCrKFJVAHatET9HbrsLEGdlRw32Dp/m9zHegJJlIMZKYm5BkHil9PZhEIbr8CEpy7JyeQmx2B6BA3bV4/7CfsRbFMD3vmiTEayK56jHbU9nnB3uLym8ip7q6JyKaQGMed6pUk/dqZJDwJmjVNCDgEAkHyaJrd6Apl1yEQ9bsStRkIho87lYCwDvi5RiH080LgYiO8pZ17vZqZW56ExjaKs8cPUNWKb+qDMzmUCI3WIARFJmCXWJ0wt85l7wxq2qB8qkT0UOwvJOJqALAxJqF1yDhHZ4Sg4MxPpcgEoAHTuM04EkK2WVKEreK3fH7JFQN5ETUJ56LRqEuIWkmHN9FD+Ww34mTuIaQ/xAlOkKindJPGxOwAptwLFyAQcziv69QLhWaTUst7UrG06D4t/1Ya6PxRhCFaxo/VeZXoB3Tgb1y3uLpNo1/oII6hmzI83kmOaqFMmP9ANgJu72KGRr6S2rGUC0Tz0NfzpJe5oc0nO+PeAD/LhFXb6Wgg+bNUBZ6PmsZy4sPFpfs7ubYHx6doWgoGcfPjUoYjVBB1sGSItpES1POhUx+oH3Dx9Md/dLyGUQqEU8Yibg9joZagivuwmZYg5PGYPGV0AfOwozdQ9gvhRXqPBBtWVOFkAB1fsFECeWpVTur2xmUlBzgjEofkoTFVVX9dUsuFqcA0zr9K9MYCYTQekEPIs5+CB5NlhVM9IfiJfIchVog8279ZAFxZA34eWi67nb6N8B5dbHINE3BfI5S91ljTJi3jvNba50JYfzY4QOZZ1l4sk9koVScGIMcgW+mg1o/ZL2oINDwlYymE1xCQNrcH503+tH1XpcHSUSFtfE8CgClUsDNBZ9t9x5gvGolTbzsNgBuFXeloK+cdRKVimf9LpBgsaW25gwSRGADwvTCASaJ3fv3A96oPmi+wTssCno9GKo4/VwtUlgl/u90DQdMmcqQomr8XZWeJzDgqLyT59+VIN/Pv/MsH7Xx5+aaPTIGFCuknBqndw44Zvw7K7qLZO6m4IPMQ+Ljr12sbcIqE3eWn2+FEzbTDcXVdrbb8X9VPqDAQ2xyTw5C4fhg4cASdbBQCb+Jc5nWqvJt3ft2FhvnF19dyhGECVb7pjJXLjPtUU+INjPNKSiY4ZKFecgs7zACPVcrkGFS+AQn4P9CbNpi36YPt9SdX1ky6RG6SjvLM64vKe5alBEoqveQtcIB851HFDNCrSjNUejCJSQ76FGro4FNPVeVM864qGaAgxbraZsEBNm+woa0IPFKsVYLEaaS6l6aY+Budta9Lpxvr6ae/8CtJuAcQeZvveGqlZdXagMyki0YYUIMFLH/o4b8W1JQAq7pXwZYMUyWqVDp+C7NzpEfEJYHO4Ba5VLI2RQBc6gZh1CzvzFuDLX3gIXj2Y0WJAawQP1tZwSqrx+TYYUBZEgHoTM7sGUlSgvKwLk31Jb8dk1IEl+r7Wufo1FOINGD/NN0riXEkkj6HD48zqfCqGntNfmBcFbpApVkGSt79RICCpu+ykBkBU4ilvntuZDs9Spj+1XBmFjE2NeyruGy0/EwVxoaC8nPQpIHl9YfdDRnT9PSQmXPNzABdun3gg9Bx1e5gCTFOZi0AAA==");--ice-glass:rgba(116,190,218,.36);--ice-shadow:#071d2b}
-.panel,.requests-panel,.request-row,.friend-tab-card,.inbox-row,.settings-dialog,.bubble,.feature-card,.dm-person{
- border-radius:20px!important;
- background-image:linear-gradient(145deg,rgba(166,225,246,.34),rgba(13,48,70,.46)),var(--ice-texture)!important;
- background-size:cover,220px 220px!important;
- background-blend-mode:screen,soft-light!important;
- border:1px solid rgba(202,239,255,.34)!important;
- box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -2px 4px rgba(0,20,36,.38),0 9px 22px rgba(0,10,22,.34)!important;
-}
-.send,.friendadd button,.mini-action,.feature-btn,.request-accept,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{
+
+/* Ice texture is limited to buttons; panels and message cards return to their original styling. */
+html{--ice-button-texture:url("data:image/webp;base64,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")}
+button,.send,.friendadd button,.mini-action,.feature-btn,.request-accept,.request-reject,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{
  border-radius:15px!important;
- background-image:linear-gradient(145deg,rgba(197,239,255,.64),rgba(32,112,155,.54)),var(--ice-texture)!important;
- background-size:cover,180px 180px!important;
- background-blend-mode:screen,soft-light!important;
- border:1px solid rgba(224,248,255,.7)!important;
- color:#071d2b!important;
- box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -3px 4px rgba(0,31,53,.28),0 4px 0 #164d6b,0 8px 18px rgba(15,76,108,.3)!important;
+ background-image:linear-gradient(145deg,rgba(194,237,255,.62),rgba(22,91,133,.48)),var(--ice-button-texture)!important;
+ background-size:cover,cover!important;background-position:center!important;background-blend-mode:screen,soft-light!important;
+ border:1px solid rgba(220,247,255,.72)!important;color:#071d2b!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.82),inset 0 -3px 4px rgba(0,31,53,.28),0 4px 0 #164d6b,0 8px 18px rgba(15,76,108,.28)!important;
+ transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
 }
-.send:active,.friendadd button:active,.mini-action:active,.feature-btn:active,.request-accept:active,.attach-btn:active,.inbox-icon:active,.reply-action:active{
+button:active,.send:active,.friendadd button:active,.mini-action:active,.feature-btn:active,.request-accept:active,.request-reject:active,.attach-btn:active,.inbox-icon:active,.navbtn.active:active,.reply-action:active{
  transform:translateY(3px)!important;box-shadow:inset 0 1px 2px #ffffff66,0 1px 0 #164d6b!important;
-}
-.msg .bubble{border-radius:18px!important}
-.mine .bubble{background-image:linear-gradient(145deg,rgba(124,204,238,.5),rgba(10,55,83,.54)),var(--ice-texture)!important}
-.request-avatar,.dm-person-avatar,.inbox-avatar,.friendpic{border:1px solid #e0f6ff88;box-shadow:0 3px 10px #001a2a55}
-@media(max-width:700px){
- .panel,.requests-panel,.request-row,.friend-tab-card,.inbox-row,.settings-dialog,.bubble{border-radius:17px!important}
- .send,.friendadd button,.mini-action,.feature-btn,.request-accept,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{border-radius:13px!important}
 }
 </style>
 </head>
