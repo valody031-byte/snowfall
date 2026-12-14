@@ -570,14 +570,32 @@ async function sendAIMessage(event){
  event?.preventDefault();if(profileRole!=='owner'||aiBusy)return;
  const input=$('aiInput'),content=input.value.trim();if(!content)return;
  aiHistory.push({role:'user',content});aiHistory=aiHistory.slice(-20);input.value='';saveAIHistory();renderAIHistory();
- aiBusy=true;$('aiSend').disabled=true;$('aiStatus').classList.remove('error');$('aiStatus').textContent='ChatGPT думает…';
+ aiBusy=true;$('aiSend').disabled=true;$('aiStatus').classList.remove('error');$('aiStatus').textContent='Локальная нейросеть думает…';
  const typing=document.createElement('div');typing.className='ai-message';typing.id='aiTyping';const bubble=document.createElement('div');bubble.className='ai-message-body ai-typing';bubble.textContent='•••';typing.append(bubble);$('aiMessages').append(typing);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;
  try{
-  const {data,error}=await sb.functions.invoke('snow-chatgpt',{body:{messages:aiHistory}});
-  if(error)throw new Error(error.message||'Ошибка вызова функции Supabase');
-  if(!data||typeof data.reply!=='string')throw new Error(data?.error||'Сервер не вернул ответ.');
-  aiHistory.push({role:'assistant',content:data.reply});aiHistory=aiHistory.slice(-20);saveAIHistory();renderAIHistory();$('aiStatus').textContent='Ответ получен · история сохраняется в этом браузере.';
- }catch(error){console.error('ChatGPT:',error);$('aiTyping')?.remove();let detail=error.message||'Не удалось подключиться к ChatGPT.';try{if(error.context&&typeof error.context.clone==='function'){const payload=await error.context.clone().json();if(payload?.error)detail=payload.error;}}catch{}showAIError(detail);}
+  const response=await fetch('http://127.0.0.1:11434/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    model:'qwen3-claude-32k:latest',
+    messages:[
+     {role:'system',content:'Ты локальный ИИ-помощник сайта SNOWATMOSFER. Отвечай естественно, полезно и по-русски, если пользователь не просит другой язык. Учитывай историю диалога. Не утверждай, что можешь управлять сайтом или выполнять действия, если это не было реально сделано.'},
+     ...aiHistory
+    ],
+    stream:false
+   })
+  });
+  let result={};try{result=await response.json();}catch{}
+  if(!response.ok)throw new Error(result.error||('Ollama вернула HTTP '+response.status));
+  const reply=result.message?.content?.trim();
+  if(!reply)throw new Error('Локальная модель не вернула текст.');
+  aiHistory.push({role:'assistant',content:reply});aiHistory=aiHistory.slice(-20);saveAIHistory();renderAIHistory();$('aiStatus').textContent='Локальная модель Ollama · история сохраняется в этом браузере.';
+ }catch(error){
+  console.error('Локальный ChatGPT:',error);$('aiTyping')?.remove();
+  let detail=error.message||'Не удалось подключиться к Ollama.';
+  if(error instanceof TypeError)detail='Не удалось подключиться к Ollama. Проверь, что Ollama запущена и разрешён доступ с сайта SNOWATMOSFER (OLLAMA_ORIGINS).';
+  showAIError(detail);
+ }
  finally{$('aiTyping')?.remove();aiBusy=false;$('aiSend').disabled=false;$('aiInput').focus();}
 }
 function initAIChat(){
