@@ -577,7 +577,7 @@ async function sendAIMessage(event){
   if(error)throw new Error(error.message||'Ошибка вызова функции Supabase');
   if(!data||typeof data.reply!=='string')throw new Error(data?.error||'Сервер не вернул ответ.');
   aiHistory.push({role:'assistant',content:data.reply});aiHistory=aiHistory.slice(-20);saveAIHistory();renderAIHistory();$('aiStatus').textContent='Ответ получен · история сохраняется в этом браузере.';
- }catch(error){console.error('ChatGPT:',error);$('aiTyping')?.remove();showAIError(error.message||'Не удалось подключиться к ChatGPT.');}
+ }catch(error){console.error('ChatGPT:',error);$('aiTyping')?.remove();let detail=error.message||'Не удалось подключиться к ChatGPT.';try{if(error.context&&typeof error.context.clone==='function'){const payload=await error.context.clone().json();if(payload?.error)detail=payload.error;}}catch{}showAIError(detail);}
  finally{$('aiTyping')?.remove();aiBusy=false;$('aiSend').disabled=false;$('aiInput').focus();}
 }
 function initAIChat(){
