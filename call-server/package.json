@@ -1,0 +1,13 @@
+{
+  "name": "snowatmosfer-call-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebSocket signaling and temporary coturn credentials for SNOWATMOSFER WebRTC calls",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "ws": "^8.18.0"
+  }
+}
