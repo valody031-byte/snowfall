@@ -136,7 +136,7 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 <section class="view" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="featurebar" id="messengerExtras">
 <div><div class="feature-row"><label for="historySlider">⏳ Машина времени</label><span class="feature-muted" id="historyTime">Последние сообщения</span></div><input id="historySlider" type="range" min="0" max="0" value="0" disabled aria-label="Просмотр истории чата"><div class="feature-muted">Передвигай ползунок, чтобы посмотреть переписку на выбранный момент.</div></div>
 <div class="feature-row"><label for="statusInput">Статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button></div>
-<div class="feature-row"><label for="spotifyClientId">Spotify Client ID</label><input id="spotifyClientId" type="text" placeholder="Вставь Client ID"><button class="feature-btn" id="spotifyConnectBtn" type="button">Подключить Spotify</button><button class="feature-btn" id="spotifyDisconnectBtn" type="button">Отключить</button><span class="feature-muted" id="spotifyStatus">Автоматическая музыка не подключена.</span></div>
+<div class="feature-row"><label for="spotifyClientId">Музыка и игры</label><input id="spotifyClientId" type="text" placeholder="Spotify Client ID (необязательно)"><button class="feature-btn" id="spotifyConnectBtn" type="button">Spotify</button><button class="feature-btn" id="spotifyDisconnectBtn" type="button">Отключить Spotify</button><span class="feature-muted" id="spotifyStatus">Spotify · отключён</span><span class="feature-muted" id="localAgentStatus">Яндекс Музыка · YouTube Music · Apple Music · SoundCloud · Steam и игры: помощник Windows не подключён.</span><a class="feature-btn" href="presence-agent/README.md" target="_blank" rel="noopener">Как включить автостатус</a></div>
 <div class="feature-row"><label for="themeSelect">Тема</label><select id="themeSelect"><option value="snow">Зимняя</option><option value="matrix">Матрица</option><option value="retro">Ретро-терминал</option><option value="pixel">Пиксель-арт</option></select><label class="feature-btn" for="wallpaperFile">Свои обои</label><input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="feature-btn" id="clearWallpaperBtn" type="button">Сбросить фон</button></div>
 <div class="feature-row"><label for="expirySelect">Удаление сообщения</label><select id="expirySelect"><option value="0">Не удалять</option><option value="30">Через 30 секунд</option><option value="300">Через 5 минут</option><option value="3600">Через 1 час</option><option value="86400">Через сутки</option></select><span class="feature-muted">Настройка действует на следующее сообщение.</span></div>
 <div class="typing-indicator" id="typingIndicator" aria-live="polite"></div>
@@ -460,9 +460,42 @@ async function spotifyTokenRequest(body){const r=await fetch('https://accounts.s
 async function spotifyConnect(){const id=$('spotifyClientId').value.trim();if(!id)return toast('Введи Client ID Spotify.');localStorage.setItem('snow-spotify-client',id);const v=spotifyRandom(),state=spotifyRandom(16),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));sessionStorage.setItem('snow-sp-v',v);sessionStorage.setItem('snow-sp-s',state);const p=new URLSearchParams({client_id:id,response_type:'code',redirect_uri:spotifyRedirect(),scope:'user-read-currently-playing',state,code_challenge_method:'S256',code_challenge:spotifyB64(digest)});location.href='https://accounts.spotify.com/authorize?'+p;}
 async function spotifyCallback(){const p=new URLSearchParams(location.search),code=p.get('code');if(!code&&!p.get('error'))return;if(p.get('error'))throw Error('Spotify: '+p.get('error'));const v=sessionStorage.getItem('snow-sp-v'),state=sessionStorage.getItem('snow-sp-s');history.replaceState({},'',spotifyRedirect());sessionStorage.removeItem('snow-sp-v');sessionStorage.removeItem('snow-sp-s');if(!v||state!==p.get('state'))throw Error('Ошибка проверки Spotify. Подключи ещё раз.');const d=await spotifyTokenRequest(new URLSearchParams({client_id:spotifyClient(),grant_type:'authorization_code',code,redirect_uri:spotifyRedirect(),code_verifier:v}));spotifyStore({...d,expires_at:Date.now()+d.expires_in*1000});}
 async function spotifyAccess(){let t=spotifyToken();if(!t)return null;if(t.expires_at>Date.now()+60000)return t.access_token;if(!t.refresh_token)return null;const d=await spotifyTokenRequest(new URLSearchParams({client_id:spotifyClient(),grant_type:'refresh_token',refresh_token:t.refresh_token}));spotifyStore({...t,...d,refresh_token:d.refresh_token||t.refresh_token,expires_at:Date.now()+d.expires_in*1000});return d.access_token;}
-async function spotifyPublish(item){const row={user_id:user.id,status_text:item?'🎧 Сейчас слушает Spotify':'🎧 Сейчас не слушает Spotify',track_name:item?.name||null,track_artist:item?.artists?.map(a=>a.name).join(', ')||null,track_image:item?.album?.images?.[0]?.url||null,track_url:item?.external_urls?.spotify||null,is_playing:!!item,updated_at:new Date().toISOString()};const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});if(error)throw Error('Обнови messenger-extras.sql в Supabase.');}
+async function spotifyPublish(item){const row={user_id:user.id,status_text:item?'🎧 Сейчас слушает Spotify':'🎧 Сейчас не слушает Spotify',track_name:item?.name||null,track_artist:item?.artists?.map(a=>a.name).join(', ')||null,track_image:item?.album?.images?.[0]?.url||null,track_url:item?.external_urls?.spotify||null,track_provider:'Spotify',is_playing:!!item,updated_at:new Date().toISOString()};const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});if(error)throw Error('Обнови messenger-extras.sql в Supabase.');}
 async function spotifyPoll(){if(spotifyBusy||!user||document.hidden||!navigator.onLine)return;spotifyBusy=true;try{const token=await spotifyAccess();if(!token)return;const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token}});if(r.status===204){await spotifyPublish(null);$('spotifyStatus').textContent='Подключено · сейчас ничего не играет';return;}if(r.status===401){localStorage.removeItem(spotifyKey());$('spotifyStatus').textContent='Переподключи Spotify';return;}if(!r.ok)throw Error('Spotify API: '+r.status);const d=await r.json(),item=d.is_playing&&d.item?.type==='track'?d.item:null;await spotifyPublish(item);$('spotifyStatus').textContent=item?'Сейчас играет: '+item.name:'Пауза';}catch(e){$('spotifyStatus').textContent=e.message;}finally{spotifyBusy=false;}}
 function startSpotify(){ $('spotifyClientId').value=localStorage.getItem('snow-spotify-client')||'';$('spotifyConnectBtn').onclick=()=>spotifyConnect().catch(e=>toast(e.message));$('spotifyDisconnectBtn').onclick=async()=>{clearInterval(spotifyTimer);localStorage.removeItem(spotifyKey());try{await spotifyPublish(null)}catch{}$('spotifyStatus').textContent='Spotify отключён';};spotifyCallback().then(()=>{if(spotifyToken()){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}).catch(e=>toast(e.message));if(spotifyToken()&&!spotifyTimer){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}
+
+
+// Local Windows companion: reads Windows media sessions (Yandex Music, browser media,
+// Apple Music, SoundCloud, Spotify desktop) and selected game process names.
+let localPresenceTimer=null,localPresenceBusy=false,lastLocalPresence='';
+async function pollLocalPresence(){
+ if(localPresenceBusy||!user||document.hidden||!navigator.onLine)return;
+ localPresenceBusy=true;
+ try{
+  const response=await fetch('http://127.0.0.1:8765/status',{cache:'no-store',signal:AbortSignal.timeout(2500)});
+  if(!response.ok)throw Error('Помощник недоступен');
+  const data=await response.json();
+  $('localAgentStatus').textContent=data.media?.playing
+   ?'ПК · '+(data.media.provider||data.media.app||'Музыка')+': '+data.media.title+' — '+(data.media.artist||'')
+   :data.game?'ПК · Играет: '+data.game:'ПК · музыка и игры не обнаружены';
+  const signature=JSON.stringify(data);
+  if(signature!==lastLocalPresence){
+   lastLocalPresence=signature;
+   const media=data.media?.playing?data.media:null;
+   const game=!media?data.game:null;
+   const row={user_id:user.id,status_text:media?'🎧 Сейчас слушает '+(media.provider||media.app||'музыку'):game?'🎮 Играет в '+game:'',track_name:media?.title||game||null,track_artist:media?.artist||null,track_image:null,track_url:media?.url||null,track_provider:media?.provider|| (game?'PC game':null),is_playing:!!(media||game),updated_at:new Date().toISOString()};
+   const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});
+   if(error)throw error;
+  }
+ }catch(e){
+  $('localAgentStatus').textContent='Помощник Windows не подключён · запусти presence-agent';
+ }finally{localPresenceBusy=false;}
+}
+function startLocalPresence(){
+ pollLocalPresence();
+ if(localPresenceTimer)clearInterval(localPresenceTimer);
+ localPresenceTimer=setInterval(pollLocalPresence,12000);
+}
 
 function initMessengerExtras(){
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
@@ -490,6 +523,7 @@ function initMessengerExtras(){
 initWinterSettings();
 initMessengerExtras();
 startSpotify();
+startLocalPresence();
 })();
 </script>
 </body></html>
