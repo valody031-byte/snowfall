@@ -983,6 +983,17 @@ function updateAccountCard(u){
  profileRole=(u.app_metadata&&u.app_metadata.role)||'member';
  $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
 }
+function syncLayoutEditorAccess(){
+ if(layoutAllowed()){
+  if(!$('layoutEditButton'))initLayoutEditor();
+ }else{
+  $('layoutEditButton')?.remove();
+  $('layoutEditToolbar')?.remove();
+  layoutEditMode=false;
+  layoutSelected=null;
+  document.body.classList.remove('layout-edit-active');
+ }
+}
 async function refreshAccountRole(){
  if(!user)return;
  try{
@@ -990,6 +1001,7 @@ async function refreshAccountRole(){
   if(error)throw error;
   if(data&&data.user)updateAccountCard(data.user);
   else {const current=await sb.auth.getUser();if(!current.error&&current.data.user)updateAccountCard(current.data.user);}
+  syncLayoutEditorAccess();
  }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
 }
 async function enter(u){
