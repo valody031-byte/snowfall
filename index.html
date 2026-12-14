@@ -528,6 +528,31 @@ html.performance-lite .magic-trail{display:none!important}
  html.performance-lite .btn:hover,html.performance-lite .game:hover,html.performance-lite .feature:hover{transform:none!important}
 }
 @media(prefers-reduced-motion:reduce){html.performance-lite *{animation:none!important;transition:none!important}}
+
+/* Mobile/WebView performance profile: keep the design, reduce expensive paint work. */
+@media (max-width: 800px), (pointer: coarse) {
+  .floating-card, .game, .feature, .download-panel, .cta,
+  .iconbtn, .secondary, .eyebrow {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .game, .feature, .download-panel, .cta { transition: none !important; }
+  .game:hover, .feature:hover { transform: none !important; }
+  .orb { box-shadow: inset -14px -16px 32px #03142c, 0 0 45px #6acbff30 !important; }
+  body:before, body:after { display: none !important; }
+  .snow .flake { text-shadow: none !important; filter: none !important; }
+}
+.performance-lite .snow .flake:nth-child(n+5) { display:none !important; }
+.performance-lite .orb,
+.performance-lite .floating-card,
+.performance-lite .spark { animation-duration: 14s !important; }
+.performance-lite .game,
+.performance-lite .feature,
+.performance-lite .download-panel,
+.performance-lite .cta { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .snow .flake, .orb, .floating-card, .spark { animation:none !important; }
+}
 </style>
 </head>
 <body>
@@ -696,7 +721,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 
 
 /* More visible, varied snowfall across the whole page */
-(()=>{const layer=document.querySelector('.snow');if(!layer)return;const symbols=['❄','✦','❅','·'];const count=matchMedia('(max-width: 700px)').matches?9:18;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='flake';f.textContent=symbols[i%symbols.length];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(7+Math.random()*12)+'px';f.style.opacity=(.25+Math.random()*.55).toFixed(2);f.style.animationDuration=(9+Math.random()*16)+'s';f.style.animationDelay=(-Math.random()*22)+'s';f.style.filter='blur('+(Math.random()*.35)+'px)';layer.appendChild(f);}})();
+(()=>{const layer=document.querySelector('.snow');if(!layer)return;const symbols=['❄','✦','❅','·'];const count=matchMedia('(max-width: 700px)').matches?4:10;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='flake';f.textContent=symbols[i%symbols.length];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(7+Math.random()*12)+'px';f.style.opacity=(.25+Math.random()*.55).toFixed(2);f.style.animationDuration=(9+Math.random()*16)+'s';f.style.animationDelay=(-Math.random()*22)+'s';f.style.filter='blur('+(Math.random()*.35)+'px)';layer.appendChild(f);}})();
 /* Mountain hover: icy glow and tiny sparkling particles trailing the pointer */
 (()=>{const art=document.querySelector('.art');if(!art)return;let last=0;art.addEventListener('pointerenter',()=>art.classList.add('magic-hover'));art.addEventListener('pointerleave',()=>{art.classList.remove('magic-hover');const card=art.querySelector('.fc1');if(card)card.style.transform='';});art.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const now=performance.now();if(now-last<38)return;last=now;const r=art.getBoundingClientRect();const p=document.createElement('span');p.className='magic-trail';p.textContent=Math.random()>.45?'✦':'❄';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';p.style.setProperty('--tx',((Math.random()-.5)*34)+'px');art.appendChild(p);setTimeout(()=>p.remove(),900);});})();
 
@@ -839,7 +864,7 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
 /* Smooth premium interactions: reading progress, reveal and gentle hero parallax. */
 (()=> {
  const bar=document.querySelector('#snowProgress span'),topBtn=document.getElementById('backTop');
- const update=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+'%';topBtn.classList.toggle('visible',scrollY>520)};
+ let scrollFrame=0;const update=()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+'%';topBtn.classList.toggle('visible',scrollY>520)});};
  addEventListener('scroll',update,{passive:true});update();
  topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
