@@ -813,7 +813,7 @@ async function acceptIncomingCall(){
 }
 async function rejectIncomingCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
 async function endActiveCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'hangup',{}).catch(()=>{});resetCallUi();}
-function startCallSignaling(){connectCallSocket();startCallHeartbeat();}
+// startCallSignaling уже определена выше для Supabase Realtime.
 async function openDirectChat(friendId){
  activeFriend=friendId;activeFriendProfile=friendRows.find(x=>x.user_id===friendId);
  if(!activeFriendProfile)return;
