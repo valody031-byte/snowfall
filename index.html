@@ -553,6 +553,48 @@ html.performance-lite .magic-trail{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .snow .flake, .orb, .floating-card, .spark { animation:none !important; }
 }
+
+/* Scroll-edge liquid magnifier: appears while scrolling, then softly fades. */
+#scrollLensTop,#scrollLensBottom{
+ position:fixed;left:0;right:0;height:clamp(42px,8vh,76px);z-index:70;
+ pointer-events:none;opacity:0;transform:scaleY(.82);
+ transition:opacity .62s ease,transform .62s cubic-bezier(.2,.8,.2,1);
+ -webkit-backdrop-filter:blur(1.6px) saturate(1.45) contrast(1.08);
+ backdrop-filter:blur(1.6px) saturate(1.45) contrast(1.08);
+}
+#scrollLensTop{top:0;transform-origin:top;
+ background:linear-gradient(180deg,rgba(190,232,255,.19),rgba(145,210,255,.075) 48%,transparent);
+ border-bottom:1px solid rgba(205,240,255,.2);
+ box-shadow:0 7px 22px rgba(80,175,235,.10);
+}
+#scrollLensBottom{bottom:0;transform-origin:bottom;
+ background:linear-gradient(0deg,rgba(190,232,255,.19),rgba(145,210,255,.075) 48%,transparent);
+ border-top:1px solid rgba(205,240,255,.2);
+ box-shadow:0 -7px 22px rgba(80,175,235,.10);
+}
+#scrollLensTop:after,#scrollLensBottom:after{
+ content:"";position:absolute;left:0;right:0;height:1px;opacity:.7;
+ background:linear-gradient(90deg,transparent,rgba(222,247,255,.55),transparent);
+}
+#scrollLensTop:after{bottom:5px}
+#scrollLensBottom:after{top:5px}
+html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom{
+ opacity:1;transform:scaleY(1);
+}
+body.light #scrollLensTop,body.light #scrollLensBottom{
+ -webkit-backdrop-filter:blur(1.8px) saturate(1.35) brightness(1.06);
+ backdrop-filter:blur(1.8px) saturate(1.35) brightness(1.06);
+ background-color:rgba(222,243,255,.12);
+ border-color:rgba(70,145,190,.18);
+}
+html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom,
+@media(prefers-reduced-motion:reduce){
+ #scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}
+}
+@media(max-width:700px){
+ #scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:blur(1px) saturate(1.25);backdrop-filter:blur(1px) saturate(1.25)}
+}
+
 </style>
 </head>
 <body>
@@ -918,6 +960,23 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
  const touchPhone=matchMedia('(max-width:700px) and (pointer:coarse)').matches;
  document.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
 }catch{}})();
+
+/* Lightweight scroll lens: no animation loop, only a passive scroll listener. */
+(()=> {
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('effects-reduced'))return;
+ const top=document.createElement('div'),bottom=document.createElement('div');
+ top.id='scrollLensTop';bottom.id='scrollLensBottom';
+ document.body.append(top,bottom);
+ let stopTimer=0;
+ const show=()=>{
+  document.documentElement.classList.add('scroll-lens-active');
+  clearTimeout(stopTimer);
+  stopTimer=setTimeout(()=>document.documentElement.classList.remove('scroll-lens-active'),680);
+ };
+ addEventListener('scroll',show,{passive:true});
+ addEventListener('touchmove',show,{passive:true});
+})();
+
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
 <button id="ownerEdit" style="position:fixed;left:14px;bottom:14px;z-index:89;padding:10px 14px;border:1px solid #a9e3ff66;border-radius:12px;background:#102b49;color:#eaf8ff;font-weight:750">✎ Редактировать сайт</button>
