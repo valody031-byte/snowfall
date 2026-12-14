@@ -168,16 +168,31 @@ async function loadSocial(){
  list.querySelectorAll('[data-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.friend)));
 }
 async function addFriend(){
- const id=$('friendIdInput').value.trim();
- if(!/^(?:[a-z0-9]+_\d{4,6}|U_UzaviqU_U)$/i.test(id)){toast('Введи ID в формате gagamemer_6752');return;}
- const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id').eq('public_id',id).maybeSingle();
- if(findError||!target){toast('Такой ID не найден.');return;}
- if(target.user_id===user.id){toast('Нельзя добавить самого себя.');return;}
- const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
- if(error){toast(error.code==='23505'?'Запрос уже отправлен.':'Не удалось отправить запрос.');return;}
- $('friendIdInput').value='';toast('Запрос в друзья отправлен!');
-}
-async function respondFriend(id,status){
+  const rawId=$('friendIdInput').value.trim();
+  const reserved=rawId.toLowerCase()==='u_uzaviqu_u';
+  const id=reserved?'U_UzaviqU_U':rawId.toLowerCase();
+  if(!/^(?:[a-z0-9]+(?:_[a-z0-9]+)*_\d{4,6}|U_UzaviqU_U)$/i.test(id)){toast('Проверь ID. Пример: timur_player_123456');return;}
+  const button=$('addFriendBtn');button.disabled=true;button.textContent='Ищем…';
+  try{
+   const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id,display_name').eq('public_id',id).maybeSingle();
+   if(findError){console.error('ID lookup failed',findError);toast('Не удалось проверить ID. Проверь SQL-настройку друзей.');return;}
+   if(!target){toast('Такой ID не найден. Проверь символы и цифры.');return;}
+   if(target.user_id===user.id){toast('Нельзя добавить самого себя.');return;}
+   const {data:existing,error:existingError}=await sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+target.user_id+'),and(requester_id.eq.'+target.user_id+',addressee_id.eq.'+user.id+')').limit(1);
+   if(existingError){console.error(existingError);toast('Не удалось проверить запросы в друзья.');return;}
+   const prior=(existing||[])[0];
+   if(prior?.status==='accepted'){toast('Вы уже друзья!');return;}
+   if(prior?.status==='pending'){
+    if(prior.addressee_id===user.id){const {error}=await sb.from('community_friend_requests').update({status:'accepted'}).eq('id',prior.id);if(error){console.error(error);toast('Запрос найден, но принять его не удалось.');return;}await loadSocial();await loadInbox();toast('Вы теперь друзья!');return;}
+    toast('Запрос этому человеку уже отправлен.');return;
+   }
+   const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
+   if(error){console.error(error);toast(error.code==='23505'?'Запрос уже существует.':'Не удалось отправить запрос. Проверь права Supabase.');return;}
+   $('friendIdInput').value='';toast('Запрос отправлен: '+(target.display_name||'пользователю'));
+  }catch(error){console.error(error);toast('Сбой соединения. Попробуй ещё раз.');}
+  finally{button.disabled=false;button.textContent='Добавить по ID';}
+ }
+ async function respondFriend(id,status){
  const {error}=await sb.from('community_friend_requests').update({status}).eq('id',id);
  if(error){toast('Не удалось обновить запрос.');return;}await loadSocial();await loadInbox();
 }
@@ -221,22 +236,31 @@ async function uploadAvatar(){
  if(error){toast('Фото загружено, но профиль не обновился.');return;}
  $('userAvatar').innerHTML='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';toast('Фото профиля обновлено!');
 }
-async function loadMessages(){
- const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);
- if(error){console.error(error);$('chatStatus').textContent='Не удалось загрузить чат. Проверь настройку базы данных.';return;}
- await cacheProfiles(data||[]);renderMessages(data||[]);
-}
-async function sendMessage(event){
- event.preventDefault();if(!user)return;
- const body=$('messageInput').value.trim();if(!body)return;
- if(body.length>1500){toast('Максимум 1500 символов.');return;}
- const btn=$('sendButton');btn.disabled=true;
- const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});
- btn.disabled=false;
- if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Проверь подключение сообщества.');return;}
- $('messageInput').value='';$('messageInput').focus();
-}
-function renderPosts(rows){
+let messagesLoading=false;
+ function setChatStatus(message,retry=false){const label=$('chatStatusText');if(label)label.textContent=message;const button=$('retryChatButton');if(button)button.hidden=!retry;}
+ async function loadMessages(){
+  if(messagesLoading||!user)return;messagesLoading=true;
+  try{
+   const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);
+   if(error){console.error(error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);return;}
+   await cacheProfiles(data||[]);renderMessages(data||[]);setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединение.',false);
+  }catch(error){console.error(error);setChatStatus('Ошибка соединения с чатом. Нажми «Повторить».',true);}
+  finally{messagesLoading=false;}
+ }
+ async function sendMessage(event){
+  event.preventDefault();if(!user)return;
+  const input=$('messageInput'),body=input.value.trim();if(!body)return;
+  if(body.length>1500){toast('Максимум 1500 символов.');return;}
+  if(!navigator.onLine){setChatStatus('Нет подключения к интернету. Сообщение осталось в поле.',true);toast('Нет интернета — сообщение не отправлено.');return;}
+  const btn=$('sendButton');btn.disabled=true;btn.textContent='Отправка…';
+  try{
+   const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});
+   if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Текст сохранён в поле — попробуй ещё раз.');setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
+   input.value='';setChatStatus('Сообщение отправлено.',false);await loadMessages();input.focus();
+  }catch(error){console.error(error);setChatStatus('Сбой сети. Текст сообщения сохранён — повтори отправку.',true);toast('Не удалось связаться с сервером.');}
+  finally{btn.disabled=false;btn.textContent='Отправить ↗';}
+ }
+ function renderPosts(rows){
  const box=$('posts');
  if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">📷</span>Пока нет публикаций. Поделись первым моментом!</div>';return;}
  box.innerHTML=rows.map(p=>'<article class="post"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+'<img src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy"></article>').join('');
@@ -267,8 +291,8 @@ function subscribe(){
  if(feedChannel)sb.removeChannel(feedChannel);
  if(inboxChannel)sb.removeChannel(inboxChannel);
  inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).subscribe();
- messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe();
- feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
+ messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Прямое обновление временно недоступно. Включена повторная проверка чата.',false);}});
+  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
 }
 function updateAccountCard(u){
  user=u;
