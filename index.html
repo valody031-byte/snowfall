@@ -389,6 +389,11 @@ section[id]{scroll-margin-top:94px}
 @media(max-width:420px){#effectsToggle{max-width:70px;white-space:normal;line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.snow{display:none!important}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+.game-details{display:flex;flex-wrap:wrap;gap:6px;margin:-7px 0 16px}
+.game-details span{padding:5px 8px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:9px;font-weight:750;background:#ffffff06}
+body.light .game-details span{background:#fff9;color:#426782;border-color:#9bc9e355}
+footer a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -419,9 +424,9 @@ section[id]{scroll-margin-top:94px}
 <section class="section" id="games">
  <div class="section-head"><div><div class="kicker">ВЫБИРАЙ ПРИКЛЮЧЕНИЕ</div><h2>Играй в своём ритме.</h2></div><p class="sub">Три направления для разного настроения — от спокойного отдыха до настоящего зимнего челленджа.</p></div>
  <div class="games">
-  <article class="game"><div class="game-art aurora"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art ice"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art night"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art aurora"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-details"><span>Исследование</span><span>2–5 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art ice"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art night"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
  </div>
 </section>
 <section class="section" id="features">
@@ -469,7 +474,7 @@ section[id]{scroll-margin-top:94px}
  </div>
 </section>
 </main>
-<footer><span>© 2026 SNOWATMOSFER · SNOWATMOSFER. Создано для зимнего настроения.</span><span>Сделано с ❄ и хорошим вайбом</span></footer>
+<footer><span>© 2026 SNOWATMOSFER · Создано для зимнего настроения.</span><span><a href="legal.html">Конфиденциальность и правила</a> · Сделано с ❄</span></footer>
 </div>
 
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
