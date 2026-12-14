@@ -229,3 +229,22 @@ using (
 
 -- The extra message fields must be included in realtime payloads.
 alter table public.community_messages replica identity full;
+
+-- Ensure no legacy permissive DELETE policy can let anyone delete another
+-- author's feed entry. Replace every DELETE policy on community_posts.
+do $$
+declare p record;
+begin
+  for p in
+    select pol.polname
+    from pg_policy pol
+    where pol.polrelid = 'public.community_posts'::regclass
+      and pol.polcmd in ('d','*')
+  loop
+    execute format('drop policy if exists %I on public.community_posts', p.polname);
+  end loop;
+end $$;
+
+create policy "Only authors delete their own community posts"
+on public.community_posts for delete to authenticated
+using (user_id = auth.uid());
