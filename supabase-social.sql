@@ -133,11 +133,12 @@ create policy "Users can view requests involving them" on public.community_frien
 for select to authenticated using (requester_id = auth.uid() or addressee_id = auth.uid());
 drop policy if exists "Users can send friend requests" on public.community_friend_requests;
 create policy "Users can send friend requests" on public.community_friend_requests
-for insert to authenticated with check (requester_id = auth.uid() and not exists (
-  select 1 from public.community_user_blocks b
-  where (b.blocker_id = auth.uid() and b.blocked_id = addressee_id)
-     or (b.blocker_id = addressee_id and b.blocked_id = auth.uid())
-));
+for insert to authenticated
+with check (
+  auth.uid() is not null
+  and requester_id = auth.uid()
+  and addressee_id <> auth.uid()
+);
 drop policy if exists "Recipient can respond to friend requests" on public.community_friend_requests;
 create policy "Recipient can respond to friend requests" on public.community_friend_requests
 for update to authenticated using (addressee_id = auth.uid() and status = 'pending')
