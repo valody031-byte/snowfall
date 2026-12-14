@@ -97,6 +97,30 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 /* SNOWATMOSFER messenger inbox */
 .inbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.inbox-title{font-size:23px;font-weight:900;margin:0}.inbox-icon{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#ffffff0b;color:#dff7ff;font-size:21px}.inbox-search{display:flex;align-items:center;gap:9px;margin:13px 18px;padding:0 14px;border:1px solid var(--line);border-radius:15px;background:#ffffff0b}.inbox-search input{width:100%;height:46px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px}.inbox-list{height:min(70vh,820px);min-height:350px;overflow:auto}.inbox-row{display:flex;align-items:center;gap:13px;width:100%;padding:15px 18px;border:0;border-bottom:1px solid #b9e2ff17;background:transparent;color:var(--text);text-align:left}.inbox-row:hover{background:#8bd5ff10;transform:translateX(3px)}.inbox-row{transition:background .22s,transform .22s,border-color .22s}.inbox-row:active{transform:scale(.99)}.inbox-avatar{width:57px;height:57px;flex:0 0 57px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#dff7ff,#72bfe9);color:#08213a;font-size:22px;font-weight:900}.inbox-avatar img{width:100%;height:100%;object-fit:cover}.inbox-copy{min-width:0;flex:1}.inbox-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.inbox-name{font-size:15px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inbox-time{font-size:11px;color:var(--muted);white-space:nowrap}.inbox-preview{display:block;margin-top:4px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inbox-check{color:#6ce0b1;font-weight:900;margin-right:5px}.inbox-empty{padding:55px 18px;text-align:center;color:var(--muted)}.inbox-settings{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#ffffff05}.inbox-settings label{display:flex;align-items:center;gap:8px;color:#c9e8ff;font-size:12px;font-weight:750}.inbox-settings select{max-width:175px;border:1px solid var(--line);border-radius:10px;padding:9px;background:#102943;color:#eaf8ff}.inbox-switch{appearance:none;width:39px;height:22px;border-radius:30px;background:#53677c;position:relative;cursor:pointer;transition:.2s}.inbox-switch:checked{background:#54c99b}.inbox-switch:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;transition:.2s}.inbox-switch:checked:after{transform:translateX(17px)}.messenger-bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#07182bef;backdrop-filter:blur(18px)}.messenger-bottom button{border:0;background:transparent;color:#8fa9c1;padding:7px 2px;font-size:10px;font-weight:750}.messenger-bottom button span{display:block;font-size:20px;margin-bottom:2px}.messenger-bottom button.active{color:#8bd8ff}.snow-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:1;transition:opacity .3s}.snow-decor .tree{position:absolute;right:2vw;bottom:9vh;font-size:clamp(150px,28vw,370px);opacity:.065;filter:blur(.2px)}.snow-decor .snowflake{position:absolute;top:-25px;color:#e8f8ff;opacity:.65;text-shadow:0 0 8px #b9e8ff;animation:inboxSnow linear infinite}@keyframes inboxSnow{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}html[data-inbox-theme="snow"] .snow-decor .tree,html[data-inbox-theme="clean"] .snow-decor .tree{display:none}html[data-inbox-theme="clean"] .snow-decor .snowflake{display:none}html[data-inbox-theme="night"] body{background:radial-gradient(ellipse at 50% -20%,#193b69,transparent 55%),linear-gradient(150deg,#020511,#071126 65%,#020713)}html.inbox-winter-off .snow-decor{opacity:0}#dmView .dm-back{border:1px solid var(--line);border-radius:10px;background:#ffffff0b;color:#dff7ff;padding:8px 11px}#inboxView.view{padding:0}#inboxView .inbox-list{height:min(69vh,820px)}.shell{padding-bottom:85px}
 @media(max-width:700px){body:has(#chat.active) .shell{padding:0;width:100%;min-height:100dvh}body:has(#chat.active) .top,body:has(#chat.active) .hero,body:has(#chat.active) .socialnav,body:has(#chat.active) .side,body:has(#chat.active) .foot{display:none!important}body:has(#chat.active) #community{display:block}body:has(#chat.active) #community>.panel{position:fixed;inset:0;z-index:9;border:0;border-radius:0;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(160deg,#0b2039f7,#061326fa)}body:has(#chat.active) #chat.view{display:flex;flex:1;min-height:0;flex-direction:column;padding:8px 10px 10px}body:has(#chat.active) .viewhead{flex:0 0 auto;margin:0 0 8px}body:has(#chat.active) .chatlist{flex:1;height:auto;min-height:0;max-height:none;padding:6px 3px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}body:has(#chat.active) .composer{flex:0 0 auto;position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:#07182bf2}body:has(#chat.active) .composer textarea{min-height:48px;font-size:16px}body:has(#chat.active) .send{height:50px;padding:0 16px;font-size:13px}body:has(#chat.active) .messenger-bottom{display:none}.inbox-head{padding:15px 14px 10px}.inbox-title{font-size:21px}.inbox-search{margin:11px 12px}.inbox-row{padding:13px 14px;gap:11px}.inbox-avatar{width:51px;height:51px;flex-basis:51px}.inbox-list,#inboxView .inbox-list{height:calc(100dvh - 310px);min-height:320px}body:has(#dmView.active) .shell{padding-top:0}body:has(#dmView.active) .top,body:has(#dmView.active) .hero,body:has(#dmView.active) .socialnav,body:has(#dmView.active) .side,body:has(#dmView.active) .foot{display:none!important}body:has(#dmView.active) #community{display:block}body:has(#dmView.active) #community>.panel{position:fixed;inset:0;z-index:9;border:0;border-radius:0}body:has(#dmView.active) #dmView.view{height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}body:has(#dmView.active) .dmstream{flex:1;height:auto;min-height:0}body:has(#dmView.active) .messenger-bottom{display:none}}@media(prefers-reduced-motion:reduce){.snow-decor .snowflake{animation:none}.view.active,.msg{animation:none!important}.navbtn,.inbox-row{transition:none!important}}
+
+/* SNOWATMOSFER Messenger Extras */
+.featurebar{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px;padding:13px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}
+.feature-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.feature-row label,.feature-label{font-size:11px;color:#c9e8ff;font-weight:800}
+.feature-row input[type=range]{width:100%;accent-color:#83cfff}
+.feature-row input[type=text],.feature-row select{min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#071a30;color:var(--text);font-size:12px}
+.feature-row select{max-width:170px}
+.feature-btn{border:1px solid #83cfff44;border-radius:10px;padding:9px 11px;background:#83cfff18;color:#eaf8ff;font-size:11px;font-weight:800}
+.feature-muted{font-size:10px;color:var(--muted)}
+.typing-indicator{min-height:17px;color:#9bdcff;font-size:11px;padding:2px 3px}
+.reactionbar{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.reaction-btn{border:1px solid #9bdcff30;border-radius:20px;padding:3px 8px;background:#9bdcff12;color:#eaf8ff;font-size:12px}
+.reaction-btn img{width:24px;height:24px;object-fit:cover;vertical-align:middle;border-radius:6px}
+.msg-status{font-size:10px;color:#8fd7bd}
+html[data-messenger-theme="matrix"] body{background:radial-gradient(ellipse at 50% 0%,#063d20,transparent 55%),linear-gradient(145deg,#020805,#00150b 60%,#020805)}
+html[data-messenger-theme="matrix"]{--blue:#61ff9a;--cyan:#caffd8;--line:#24d76b40;--muted:#85b99a}
+html[data-messenger-theme="matrix"] .bubble,html[data-messenger-theme="matrix"] .panel{border-color:#24d76b44}
+html[data-messenger-theme="retro"] body{background:linear-gradient(145deg,#100b20,#211331 60%,#0b1020);font-family:"Courier New",monospace}
+html[data-messenger-theme="retro"]{--blue:#ffc978;--cyan:#ffe4a8;--line:#ffc97840;--muted:#c0a9c7}
+html[data-messenger-theme="pixel"] body{background-color:#17132d;background-image:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(145deg,#17132d,#22204b);background-size:8px 8px,8px 8px,auto}
+html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bubble{border-radius:5px;box-shadow:4px 4px 0 #0006}
+@media(max-width:560px){.featurebar{padding:10px}.feature-row select{max-width:100%;flex:1}.feature-row input[type=text]{flex:1;width:100%}.feature-btn{min-height:38px}}
+
 </style>
 </head>
 <body>
@@ -108,7 +132,13 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 <aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn" id="navGeneral">💬 Общий чат</button><button class="navbtn active" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navFeed">✦ Лента</button><h3>ДОБАВИТЬ ДРУГА</h3><div class="friendadd"><input id="friendIdInput" maxlength="24" placeholder="Например, gagamemer_6752"><button id="addFriendBtn" type="button">Добавить по ID</button></div><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatus"></div></aside>
 <div class="panel">
 
-<section class="view" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><form class="composer" id="messageForm"><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…" required></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
+<section class="view" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="featurebar" id="messengerExtras">
+<div><div class="feature-row"><label for="historySlider">⏳ Машина времени</label><span class="feature-muted" id="historyTime">Последние сообщения</span></div><input id="historySlider" type="range" min="0" max="0" value="0" disabled aria-label="Просмотр истории чата"><div class="feature-muted">Передвигай ползунок, чтобы посмотреть переписку на выбранный момент.</div></div>
+<div class="feature-row"><label for="statusInput">Статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button></div>
+<div class="feature-row"><label for="themeSelect">Тема</label><select id="themeSelect"><option value="snow">Зимняя</option><option value="matrix">Матрица</option><option value="retro">Ретро-терминал</option><option value="pixel">Пиксель-арт</option></select><label class="feature-btn" for="wallpaperFile">Свои обои</label><input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="feature-btn" id="clearWallpaperBtn" type="button">Сбросить фон</button></div>
+<div class="feature-row"><label for="expirySelect">Удаление сообщения</label><select id="expirySelect"><option value="0">Не удалять</option><option value="30">Через 30 секунд</option><option value="300">Через 5 минут</option><option value="3600">Через 1 час</option><option value="86400">Через сутки</option></select><span class="feature-muted">Настройка действует на следующее сообщение.</span></div>
+<div class="typing-indicator" id="typingIndicator" aria-live="polite"></div>
+</div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><form class="composer" id="messageForm"><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…" required></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
 <section class="view" id="feed"><div class="viewhead"><h2>Лента сообщества</h2><span class="hint">Новые публикации сверху</span></div><form class="feedform" id="postForm"><label for="postImage">Создать публикацию · выбери фото</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
 <section class="view active" id="inboxView"><div class="inbox-head"><h2 class="inbox-title">Чаты</h2><button class="inbox-icon" id="newChatButton" type="button" title="Создать чат" aria-label="Создать чат">✎</button></div><div class="inbox-settings"><label><input class="inbox-switch" id="winterToggle" type="checkbox" checked> Зимняя атмосфера</label><label>Фон <select id="winterStyle"><option value="tree-snow">Ёлка + снег</option><option value="snow">Только снег</option><option value="clean">Чистый фон</option><option value="night">Ночной режим</option></select></label></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам и сообщениям" autocomplete="off"></label><div class="inbox-list" id="inboxList"><div class="inbox-empty">Загружаем чаты…</div></div></section><section class="view" id="dmView"><div class="dmhead"><div style="display:flex;align-items:center;gap:10px"><button class="dm-back" id="dmBack" type="button">←</button><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div></div><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
 </div>
@@ -147,7 +177,7 @@ function renderMessages(rows){
   return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
  });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
- box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
+ box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.scrollTop=box.scrollHeight;
 }
@@ -245,7 +275,7 @@ let messagesLoading=false;
  async function loadMessages(){
   if(messagesLoading||!user)return;messagesLoading=true;
   try{
-   const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);
+   const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(150);
    if(error){console.error(error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);return;}
    await cacheProfiles(data||[]);renderMessages(data||[]);setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединение.',false);
   }catch(error){console.error(error);setChatStatus('Ошибка соединения с чатом. Нажми «Повторить».',true);}
@@ -258,7 +288,7 @@ let messagesLoading=false;
   if(!navigator.onLine){setChatStatus('Нет подключения к интернету. Сообщение осталось в поле.',true);toast('Нет интернета — сообщение не отправлено.');return;}
   const btn=$('sendButton');btn.disabled=true;btn.textContent='Отправка…';
   try{
-   const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});
+   const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body,expires_at:messageExpiry()});
    if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Текст сохранён в поле — попробуй ещё раз.');setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
    input.value='';setChatStatus('Сообщение отправлено.',false);await loadMessages();input.focus();
   }catch(error){console.error(error);setChatStatus('Сбой сети. Текст сообщения сохранён — повтори отправку.',true);toast('Не удалось связаться с сервером.');}
@@ -363,7 +393,80 @@ $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[dat
  // Realtime sends updates instantly; this short fallback keeps everyone in sync if a phone drops its realtime connection.
  window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine)loadMessages();},3000);
  window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine){loadSocial().then(()=>loadInbox()).catch(error=>console.warn('Social refresh failed',error));}},15000);
+
+/* Extra chat features. Reactions/statuses require the companion SQL migration. */
+let historyRows=[],historyLimit=null,typingChannel=null,typingTimer=null,lastTypedAt=0,typedChars=0,extraReactionRows=[],extraStatusMap={};
+function messageExpiry(){const seconds=Number($('expirySelect')?.value||0);return seconds>0?new Date(Date.now()+seconds*1000).toISOString():null;}
+function formatHistoryTime(row){if(!row)return 'Пока нет сообщений';return new Date(row.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+function applyHistory(rows){
+ historyRows=(rows||[]).filter(m=>!m.expires_at||new Date(m.expires_at).getTime()>Date.now());
+ const slider=$('historySlider');if(!slider)return;
+ slider.max=String(historyRows.length);slider.disabled=!historyRows.length;
+ if(historyLimit===null||historyLimit>historyRows.length)historyLimit=historyRows.length;
+ slider.value=String(historyLimit);
+ $('historyTime').textContent=historyLimit===historyRows.length?'Сейчас · '+formatHistoryTime(historyRows[historyRows.length-1]):historyLimit===0?'Начало переписки':formatHistoryTime(historyRows[historyLimit-1]);
+}
+async function decorateMessages(rows){
+ const live=(rows||[]).filter(m=>!m.expires_at||new Date(m.expires_at).getTime()>Date.now());
+ const ids=live.map(m=>String(m.id));
+ if(!ids.length)return;
+ const [reactions,statuses]=await Promise.all([
+  sb.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',ids),
+  sb.from('community_user_statuses').select('user_id,status_text').in('user_id',[...new Set(live.map(m=>m.user_id))])
+ ]);
+ extraReactionRows=reactions.error?[]:(reactions.data||[]);
+ extraStatusMap={};(statuses.error?[]:(statuses.data||[])).forEach(x=>extraStatusMap[x.user_id]=x.status_text);
+ const box=$('messages');
+ live.forEach(m=>{
+  const article=box.querySelector('[data-message-id="'+CSS.escape(String(m.id))+'"]');if(!article)return;
+  const meta=article.querySelector('.meta'),bubble=article.querySelector('.bubble');if(!bubble)return;
+  const status=extraStatusMap[m.user_id];
+  if(status&&meta&&!meta.querySelector('.msg-status')){const tag=document.createElement('span');tag.className='msg-status';tag.textContent=status;meta.appendChild(tag);}
+  let bar=bubble.querySelector('.reactionbar');if(!bar){bar=document.createElement('div');bar.className='reactionbar';bubble.appendChild(bar);}
+  const grouped={};extraReactionRows.filter(x=>String(x.message_id)===String(m.id)).forEach(x=>{grouped[x.emoji]=(grouped[x.emoji]||0)+1;});
+  bar.innerHTML=Object.entries(grouped).map(([emoji,count])=>'<button class="reaction-btn" type="button" data-react="'+esc(emoji)+'" data-message-id="'+esc(m.id)+'">'+(emoji.startsWith('https://')?'<img src="'+esc(emoji)+'" alt="GIF">':esc(emoji))+' '+count+'</button>').join('')+
+   ['❤️','😂','👍','🔥','❄️'].map(emoji=>'<button class="reaction-btn" type="button" data-react="'+emoji+'" data-message-id="'+esc(m.id)+'">'+emoji+'</button>').join('')+
+   '<button class="reaction-btn" type="button" data-custom-react="'+esc(m.id)+'">＋</button>';
+ });
+}
+const baseRenderMessages=renderMessages;
+renderMessages=function(rows){
+ const visible=(rows||[]).filter(m=>!m.expires_at||new Date(m.expires_at).getTime()>Date.now());
+ applyHistory(visible);
+ const shown=historyLimit===null?visible:visible.slice(0,historyLimit);
+ baseRenderMessages(shown);
+ decorateMessages(shown).catch(e=>console.warn('Message extras unavailable:',e));
+};
+async function addMessageReaction(messageId,emoji){
+ const {error}=await sb.from('community_message_reactions').upsert({message_id:String(messageId),user_id:user.id,emoji},{onConflict:'message_id,user_id,emoji'});
+ if(error){console.warn(error);toast('Реакции ещё не настроены. Выполни messenger-extras.sql в Supabase.');return;}
+ const row=historyRows.find(x=>String(x.id)===String(messageId));if(row)decorateMessages(historyRows);
+}
+function initMessengerExtras(){
+ const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
+ const theme=$('themeSelect'),savedTheme=localStorage.getItem(themeKey)||'snow';
+ theme.value=['snow','matrix','retro','pixel'].includes(savedTheme)?savedTheme:'snow';
+ document.documentElement.dataset.messengerTheme=theme.value;
+ theme.addEventListener('change',()=>{document.documentElement.dataset.messengerTheme=theme.value;localStorage.setItem(themeKey,theme.value);});
+ const applyWallpaper=value=>{document.body.style.backgroundImage=value?'linear-gradient(#041326a8,#041326a8),url("'+value+'")':'';document.body.style.backgroundSize=value?'cover':'';document.body.style.backgroundAttachment=value?'fixed':'';};
+ try{applyWallpaper(localStorage.getItem(wallKey));}catch{}
+ $('wallpaperFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){toast('Выбери PNG, JPG или WEBP до 2 МБ.');e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(wallKey,reader.result);applyWallpaper(reader.result);toast('Обои установлены на этом устройстве.');}catch{toast('Не хватило места для сохранения обоев.');}};reader.readAsDataURL(file);});
+ $('clearWallpaperBtn').addEventListener('click',()=>{localStorage.removeItem(wallKey);applyWallpaper('');toast('Фон сброшен.');});
+ $('historySlider').addEventListener('input',e=>{historyLimit=Number(e.target.value);renderMessages(historyRows);});
+ $('saveStatusBtn').addEventListener('click',async()=>{const value=$('statusInput').value.trim();if(!value){toast('Напиши статус.');return;}const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:value,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){toast('Статусы ещё не настроены. Выполни messenger-extras.sql в Supabase.');return;}toast('Статус обновлён!');await loadMessages();});
+ $('messages').addEventListener('click',async e=>{const reaction=e.target.closest('[data-react]');if(reaction){await addMessageReaction(reaction.dataset.messageId,reaction.dataset.react);return;}const custom=e.target.closest('[data-custom-react]');if(custom){const value=prompt('Введи эмодзи или HTTPS-ссылку на GIF:');if(!value)return;const safe=value.trim();if(!/^https:\/\//i.test(safe)&&safe.length>12){toast('Ссылка должна начинаться с https://');return;}await addMessageReaction(custom.dataset.messageId,safe);}});
+ typingChannel=sb.channel('snowatmosfer-typing',{config:{broadcast:{self:false}}});
+ typingChannel.on('broadcast',{event:'typing'},payload=>{const d=payload.payload||{};if(!d.name||d.userId===user?.id)return;$('typingIndicator').textContent=d.active?(d.name+' печатает… '+(d.speed>35?'⚡ строчит как пулемёт':d.speed>12?'быстро набирает':'') ):'';if(typingTimer)clearTimeout(typingTimer);if(d.active)typingTimer=setTimeout(()=>{$('typingIndicator').textContent='';},2200);});
+ typingChannel.subscribe();
+ const input=$('messageInput');
+ input.addEventListener('input',()=>{if(!user||!typingChannel)return;const now=Date.now();typedChars+=Math.max(1,input.value.length);const elapsed=Math.max(1,(now-(lastTypedAt||now))/1000);const speed=Math.round((input.value.length/elapsed)||0);lastTypedAt=now;typingChannel.send({type:'broadcast',event:'typing',payload:{active:!!input.value.trim(),name:profileName,userId:user.id,speed}});});
+ input.addEventListener('blur',()=>{if(typingChannel)typingChannel.send({type:'broadcast',event:'typing',payload:{active:false,name:profileName,userId:user?.id}});});
+ const msgBox=$('messages');
+ msgBox.addEventListener('click',()=>{if(historyLimit!==null&&historyLimit<historyRows.length){historyLimit=historyRows.length;$('historySlider').value=String(historyLimit);applyHistory(historyRows);}});
+}
+
 initWinterSettings();
+initMessengerExtras();
 })();
 </script>
 </body></html>
