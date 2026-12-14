@@ -7,10 +7,26 @@ services:
     expose:
       - "3000"
     networks: [calls]
+  caddy:
+    image: caddy:2
+    container_name: snowatmosfer-caddy
+    restart: unless-stopped
+    depends_on: [call-server]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [calls]
   coturn:
     image: coturn/coturn:4.6
     container_name: snowatmosfer-coturn
     restart: unless-stopped
+    env_file: .env
     command:
       - -n
       - --log-file=stdout
@@ -43,3 +59,6 @@ services:
 networks:
   calls:
     driver: bridge
+volumes:
+  caddy_data:
+  caddy_config:
