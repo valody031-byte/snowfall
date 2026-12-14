@@ -544,7 +544,7 @@ $('dmForm').addEventListener('submit',sendDirectMessage);
 $('blockFriendBtn').addEventListener('click',toggleBlock);
 $('avatarFile').addEventListener('change',uploadAvatar);
 
-$('messageForm').addEventListener('submit',sendMessage);let chatFallbackTimer=null;function startChatFallback(){if(chatFallbackTimer)clearInterval(chatFallbackTimer);chatFallbackTimer=setInterval(()=>{if(user&&!document.hidden&&navigator.onLine)loadMessages();},8000);}startChatFallback();window.addEventListener('online',()=>{if(user)loadMessages();});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
+$('messageForm').addEventListener('submit',sendMessage);$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
