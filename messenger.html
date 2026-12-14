@@ -655,7 +655,7 @@ function getFriendAliases(){try{return JSON.parse(localStorage.getItem(friendAli
 function renameFriend(id){const p=friendRows.find(x=>x.user_id===id);if(!p)return;const aliases=getFriendAliases(),old=aliases[id]||p.display_name||'Участник';const value=prompt('Как назвать этого друга у себя?',old);if(value===null)return;const name=value.trim().slice(0,32);if(!name){toast('Имя не может быть пустым.');return;}aliases[id]=name;localStorage.setItem(friendAliasKey,JSON.stringify(aliases));loadSocial().then(loadInbox);if(activeFriend===id)$('dmTitle').textContent=name;toast('Имя друга изменено только у тебя.');}
 async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(id=>id&&!profileCache[id]))];if(!ids.length)return;const {data,error}=await sb.from('community_profiles').select('user_id,avatar_url,display_name').in('user_id',ids);if(error){console.warn('Profile cache:',error.message);return;}(data||[]).forEach(p=>profileCache[p.user_id]=p);}
 function canModerateContent(){return ['owner','editor'].includes(profileRole);}
-function canDeleteContent(row){return !!user&&row.user_id===user.id;}
+function canDeleteContent(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 function canDeleteMessage(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 let replyDraft=null;
 function encodeReplyBody(reply,text){
@@ -1197,13 +1197,13 @@ async function deleteCommunityMessage(id){
  lastMessageRows=lastMessageRows.filter(m=>String(m.id)!==String(id));historyRows=historyRows.filter(m=>String(m.id)!==String(id));renderMessages(lastMessageRows);toast('Сообщение удалено у всех.');
 }
 async function deleteCommunityPost(id){
- const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||row.user_id!==user.id)return;
- if(!confirm('Удалить свою публикацию? Её больше не увидят участники.'))return;
+ const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!(row.user_id===user.id||canModerateContent()))return;
+ if(!confirm(row.user_id===user.id?'Удалить свою публикацию? Её больше не увидят участники.':'Удалить публикацию этого участника для всех?'))return;
  const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
  if(error||!deleted?.length){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error?.message||'база не разрешила удалить эту публикацию'));return;}
  lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
  if(row.storage_path){const removed=await sb.storage.from('community-images').remove([row.storage_path]);if(removed.error)console.warn('Post image cleanup failed:',removed.error);}
- toast('Твоя публикация удалена.');
+ toast(row.user_id===user.id?'Твоя публикация удалена.':'Публикация удалена модератором.');
 }
 $('messages').addEventListener('click',async e=>{
  const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
