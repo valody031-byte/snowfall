@@ -430,7 +430,7 @@ async function enter(u){
  await loadMyStatus();
  await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
- await loadSocial();await Promise.all([loadMessages(),loadSocial(),loadPosts(),loadInbox()]);showSection('chat');subscribe();
+ await Promise.all([loadSocial(),loadMessages(),loadPosts(),loadInbox()]);showSection('chat');subscribe();
 }
 
 $('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));
