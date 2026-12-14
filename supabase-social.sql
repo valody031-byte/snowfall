@@ -204,16 +204,16 @@ drop policy if exists "Users delete their own avatar" on storage.objects;
 create policy "Users delete their own avatar" on storage.objects
 for delete to authenticated using (bucket_id = 'community-avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
-do $ begin
+do $$ begin
   alter publication supabase_realtime add table public.community_private_messages;
 exception when duplicate_object then null;
-end $;
+end $$;
 
 -- Friend requests are subscribed to by the messenger so new requests appear instantly.
-do $ begin
+do $$ begin
   alter publication supabase_realtime add table public.community_friend_requests;
 exception when duplicate_object then null;
-end $;
+end $$;
 
 
 -- Chat moderation: one-hour mute for profanity and a five-second send cooldown.
