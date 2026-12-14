@@ -142,6 +142,12 @@ drop policy if exists "Recipient can respond to friend requests" on public.commu
 create policy "Recipient can respond to friend requests" on public.community_friend_requests
 for update to authenticated using (addressee_id = auth.uid() and status = 'pending')
 with check (addressee_id = auth.uid() and status in ('accepted','rejected'));
+-- Allow the original sender to resend a request after it was rejected.
+drop policy if exists "Requester can resend rejected friend requests" on public.community_friend_requests;
+create policy "Requester can resend rejected friend requests" on public.community_friend_requests
+for update to authenticated
+using (requester_id = auth.uid() and status = 'rejected')
+with check (requester_id = auth.uid() and status = 'pending');
 
 drop policy if exists "Friends can read private messages" on public.community_private_messages;
 create policy "Friends can read private messages" on public.community_private_messages
