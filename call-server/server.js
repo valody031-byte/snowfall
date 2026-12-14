@@ -108,7 +108,7 @@ async function handleMessage(ws, raw) {
       send(ws, { type: 'error', code: 'PEER_OFFLINE', message: 'Собеседник сейчас не в сети.' }); return;
     }
     const existing = calls.get(callId);
-    if (existing && ![existing.a, existing.b].includes(ws.userId)) {
+    if (existing && !((existing.a === ws.userId && existing.b === peerId) || (existing.b === ws.userId && existing.a === peerId))) {
       send(ws, { type: 'error', code: 'CALL_CONFLICT', message: 'Идентификатор звонка уже занят.' }); return;
     }
     calls.set(callId, existing || { a: ws.userId, b: peerId, createdAt: Date.now() });
