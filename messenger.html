@@ -127,6 +127,42 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 
 .settings-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#020916c9;backdrop-filter:blur(12px)}.settings-overlay[hidden]{display:none}.settings-dialog{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;padding:18px;border:1px solid #9bdcff40;border-radius:22px;background:linear-gradient(145deg,#102b49,#07172b);box-shadow:0 25px 100px #000b}.settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.settings-head h2{margin:0;font-size:20px}.settings-dialog .featurebar{display:flex;flex-direction:column;gap:12px}.settings-dialog .feature-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.settings-dialog input:not([type=checkbox]){min-width:150px;flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:#06172dcc;color:var(--text)}.settings-dialog .feature-row>label{min-width:130px}.settings-dialog .featurebar>div:first-child{padding:10px;border:1px solid var(--line);border-radius:12px}.settings-dialog .featurebar>div:first-child[hidden]{display:none}.settings-dialog .featurebar>div:first-child input[type=range]{width:100%}.settings-dialog .music-player{padding:13px;border:1px solid var(--line);border-radius:14px}.settings-dialog .feature-btn{border:1px solid #8bd5ff35;border-radius:10px;padding:9px 12px;background:#83cfff18;color:#eaf8ff;font-size:11px;font-weight:800}.settings-dialog #closeSettingsBottom{margin-top:14px;width:100%}.chat-attachment{display:block;max-width:min(100%,520px);max-height:460px;margin-top:9px;border-radius:12px;object-fit:contain;background:#020b16}.chat-attachment video{width:100%}.emoji-picker{display:flex;flex-wrap:wrap;gap:4px;padding:7px;border:1px solid var(--line);border-radius:12px;background:#102943}.emoji-picker[hidden]{display:none}.emoji-picker button,.attach-btn{border:1px solid var(--line);border-radius:10px;background:#ffffff0b;color:var(--text);padding:8px;font-size:18px}.composer .attach-btn{height:48px;min-width:42px}.composer textarea{min-width:0}
 @media(max-width:560px){.settings-dialog{padding:13px;border-radius:17px}.settings-dialog .feature-row>label{min-width:100%;}.composer{flex-wrap:wrap}.composer textarea{order:5;flex-basis:100%}.composer .send{flex:1}.chat-attachment{max-height:55vh}}
+
+/* Settings modal: scroll the full panel on desktop and mobile */
+.settings-overlay{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+.settings-overlay[hidden]{display:none!important}
+.settings-dialog{
+ flex:0 0 auto;
+ max-height:calc(100dvh - 32px);
+ max-height:calc(100vh - 32px);
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ scrollbar-width:thin;
+ scrollbar-color:#6daed8 #102b49;
+}
+.settings-head{
+ position:sticky;
+ top:-18px;
+ z-index:3;
+ padding:8px 0;
+ background:linear-gradient(145deg,#102b49,#102b49);
+}
+@media(max-width:560px){
+ .settings-overlay{align-items:flex-start;padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+ .settings-dialog{width:100%;max-height:calc(100dvh - 20px);max-height:calc(100vh - 20px);padding:13px}
+ .settings-head{top:-13px}
+}
+
 </style>
 </head>
 <body>
