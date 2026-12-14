@@ -35,8 +35,8 @@ def read_game():
         names={(p.info.get("name") or "").lower() for p in psutil.process_iter(["name"])}
         for name,label in GAME_NAMES.items():
             if name in names: return label
-        if "steam.exe" in names: return "Steam"
-        if "discord.exe" in names: return "Discord"
+        if "steam.exe" in names: return "Steam открыт"
+        if "discord.exe" in names: return "Discord открыт"
     except Exception: pass
     return None
 
