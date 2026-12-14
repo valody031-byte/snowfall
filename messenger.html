@@ -616,7 +616,7 @@ async function respondFriend(id,status){
 /* WebRTC calls: authenticated WebSocket signaling + coturn REST credentials. */
 const CALL_SERVER_HTTP='https://calls.example.com';
 const CALL_SERVER_WS='wss://calls.example.com/ws';
-let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[];
+let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
 let callDisconnectTimer=null,callRecoveryAttempts=0,callStatsTimer=null;
 let callSocket=null,callSocketReady=false,callSocketBackoff=500,callHeartbeatTimer=null,callSocketQueue=[],callSocketWaiters=[],callReadyWaiters=new Map();
 let rtcConfig={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}],iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
