@@ -250,6 +250,36 @@ html[data-messenger-accent="mint"]{--accent:#8be4c1;--accent-deep:#369b78;--acce
  .feature-row>*{max-width:100%}
  .panel{min-width:0}
 }
+
+/* Uploaded ice texture: compact embedded tile, no extra network request */
+html{--ice-texture:url("data:image/webp;base64,UklGRgwFAABXRUJQVlA4IAAFAADQKgCdASqAAIAAPxl8tFQspySjLBIMyZAjCWcA1NCCCZu/5/5vKOf4/1z+4G0wXAcu10hfWGgddYJS1MWZSvexDXizrS8SzRe+k9ZFCrKFJVAHatET9HbrsLEGdlRw32Dp/m9zHegJJlIMZKYm5BkHil9PZhEIbr8CEpy7JyeQmx2B6BA3bV4/7CfsRbFMD3vmiTEayK56jHbU9nnB3uLym8ip7q6JyKaQGMed6pUk/dqZJDwJmjVNCDgEAkHyaJrd6Apl1yEQ9bsStRkIho87lYCwDvi5RiH080LgYiO8pZ17vZqZW56ExjaKs8cPUNWKb+qDMzmUCI3WIARFJmCXWJ0wt85l7wxq2qB8qkT0UOwvJOJqALAxJqF1yDhHZ4Sg4MxPpcgEoAHTuM04EkK2WVKEreK3fH7JFQN5ETUJ56LRqEuIWkmHN9FD+Ww34mTuIaQ/xAlOkKindJPGxOwAptwLFyAQcziv69QLhWaTUst7UrG06D4t/1Ya6PxRhCFaxo/VeZXoB3Tgb1y3uLpNo1/oII6hmzI83kmOaqFMmP9ANgJu72KGRr6S2rGUC0Tz0NfzpJe5oc0nO+PeAD/LhFXb6Wgg+bNUBZ6PmsZy4sPFpfs7ubYHx6doWgoGcfPjUoYjVBB1sGSItpES1POhUx+oH3Dx9Md/dLyGUQqEU8Yibg9joZagivuwmZYg5PGYPGV0AfOwozdQ9gvhRXqPBBtWVOFkAB1fsFECeWpVTur2xmUlBzgjEofkoTFVVX9dUsuFqcA0zr9K9MYCYTQekEPIs5+CB5NlhVM9IfiJfIchVog8279ZAFxZA34eWi67nb6N8B5dbHINE3BfI5S91ljTJi3jvNba50JYfzY4QOZZ1l4sk9koVScGIMcgW+mg1o/ZL2oINDwlYymE1xCQNrcH503+tH1XpcHSUSFtfE8CgClUsDNBZ9t9x5gvGolTbzsNgBuFXeloK+cdRKVimf9LpBgsaW25gwSRGADwvTCASaJ3fv3A96oPmi+wTssCno9GKo4/VwtUlgl/u90DQdMmcqQomr8XZWeJzDgqLyT59+VIN/Pv/MsH7Xx5+aaPTIGFCuknBqndw44Zvw7K7qLZO6m4IPMQ+Ljr12sbcIqE3eWn2+FEzbTDcXVdrbb8X9VPqDAQ2xyTw5C4fhg4cASdbBQCb+Jc5nWqvJt3ft2FhvnF19dyhGECVb7pjJXLjPtUU+INjPNKSiY4ZKFecgs7zACPVcrkGFS+AQn4P9CbNpi36YPt9SdX1ky6RG6SjvLM64vKe5alBEoqveQtcIB851HFDNCrSjNUejCJSQ76FGro4FNPVeVM864qGaAgxbraZsEBNm+woa0IPFKsVYLEaaS6l6aY+Budta9Lpxvr6ae/8CtJuAcQeZvveGqlZdXagMyki0YYUIMFLH/o4b8W1JQAq7pXwZYMUyWqVDp+C7NzpEfEJYHO4Ba5VLI2RQBc6gZh1CzvzFuDLX3gIXj2Y0WJAawQP1tZwSqrx+TYYUBZEgHoTM7sGUlSgvKwLk31Jb8dk1IEl+r7Wufo1FOINGD/NN0riXEkkj6HD48zqfCqGntNfmBcFbpApVkGSt79RICCpu+ykBkBU4ilvntuZDs9Spj+1XBmFjE2NeyruGy0/EwVxoaC8nPQpIHl9YfdDRnT9PSQmXPNzABdun3gg9Bx1e5gCTFOZi0AAA==");--ice-glass:rgba(116,190,218,.36);--ice-shadow:#071d2b}
+.panel,.requests-panel,.request-row,.friend-tab-card,.inbox-row,.settings-dialog,.bubble,.feature-card,.dm-person{
+ border-radius:20px!important;
+ background-image:linear-gradient(145deg,rgba(166,225,246,.34),rgba(13,48,70,.46)),var(--ice-texture)!important;
+ background-size:cover,220px 220px!important;
+ background-blend-mode:screen,soft-light!important;
+ border:1px solid rgba(202,239,255,.34)!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -2px 4px rgba(0,20,36,.38),0 9px 22px rgba(0,10,22,.34)!important;
+}
+.send,.friendadd button,.mini-action,.feature-btn,.request-accept,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{
+ border-radius:15px!important;
+ background-image:linear-gradient(145deg,rgba(197,239,255,.64),rgba(32,112,155,.54)),var(--ice-texture)!important;
+ background-size:cover,180px 180px!important;
+ background-blend-mode:screen,soft-light!important;
+ border:1px solid rgba(224,248,255,.7)!important;
+ color:#071d2b!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -3px 4px rgba(0,31,53,.28),0 4px 0 #164d6b,0 8px 18px rgba(15,76,108,.3)!important;
+}
+.send:active,.friendadd button:active,.mini-action:active,.feature-btn:active,.request-accept:active,.attach-btn:active,.inbox-icon:active,.reply-action:active{
+ transform:translateY(3px)!important;box-shadow:inset 0 1px 2px #ffffff66,0 1px 0 #164d6b!important;
+}
+.msg .bubble{border-radius:18px!important}
+.mine .bubble{background-image:linear-gradient(145deg,rgba(124,204,238,.5),rgba(10,55,83,.54)),var(--ice-texture)!important}
+.request-avatar,.dm-person-avatar,.inbox-avatar,.friendpic{border:1px solid #e0f6ff88;box-shadow:0 3px 10px #001a2a55}
+@media(max-width:700px){
+ .panel,.requests-panel,.request-row,.friend-tab-card,.inbox-row,.settings-dialog,.bubble{border-radius:17px!important}
+ .send,.friendadd button,.mini-action,.feature-btn,.request-accept,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{border-radius:13px!important}
+}
 </style>
 </head>
 <body>
