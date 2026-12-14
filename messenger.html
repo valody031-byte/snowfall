@@ -236,15 +236,15 @@ function canDeleteMessage(row){return !!user&&(row.user_id===user.id||canModerat
 let replyDraft=null;
 function encodeReplyBody(reply,text){
  const payload=encodeURIComponent(JSON.stringify({id:String(reply.id),name:String(reply.name||'Участник'),body:String(reply.body||'').slice(0,220)}));
- return '[[snow-reply:'+payload+']]\\n'+text;
+ return '[[snow-reply:'+payload+']]\n'+text;
 }
 function renderMessageBody(raw){
- const value=String(raw||'');const match=value.match(/^\\[\\[snow-reply:([^\\]]+)\\]\\]\\n?/);let body=value,quote='';
+ const value=String(raw||'');const match=value.match(/^\[\[snow-reply:([^\]]+)\]\]\n?/);let body=value,quote='';
  if(match){try{const r=JSON.parse(decodeURIComponent(match[1]));quote='<div class="reply-quote"><b>↪ '+esc(r.name)+'</b><span>'+esc(r.body)+'</span></div>';body=value.slice(match[0].length);}catch{}}
  return quote+'<div class="msgtext">'+esc(body)+'</div>';
 }
 function showReplyDraft(row){
- replyDraft={id:row.id,name:row.author_name||'Участник',body:String(row.body||'').replace(/^\\[\\[snow-reply:[^\\]]+\\]\\]\\n?/,'').slice(0,220)};
+ replyDraft={id:row.id,name:row.author_name||'Участник',body:String(row.body||'').replace(/^\[\[snow-reply:[^\]]+\]\]\n?/,'').slice(0,220)};
  const bar=$('replyDraftBar');bar.hidden=false;bar.querySelector('[data-reply-name]').textContent=replyDraft.name;bar.querySelector('[data-reply-text]').textContent=replyDraft.body;$('messageInput').focus();
 }
 function clearReplyDraft(){replyDraft=null;const bar=$('replyDraftBar');if(bar)bar.hidden=true;}
