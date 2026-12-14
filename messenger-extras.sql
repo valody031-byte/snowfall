@@ -56,3 +56,25 @@ alter table public.community_user_statuses add column if not exists track_url te
 alter table public.community_user_statuses add column if not exists is_playing boolean not null default false;
 
 alter table public.community_user_statuses add column if not exists track_provider text;
+
+
+-- Delete permissions for community content:
+-- Every author can delete their own rows; owner/editor can moderate all rows.
+drop policy if exists "Users delete own community messages" on public.community_messages;
+drop policy if exists "Authors and moderators delete community messages" on public.community_messages;
+create policy "Authors and moderators delete community messages"
+on public.community_messages
+for delete to authenticated
+using (
+  user_id = auth.uid()
+  or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner', 'editor')
+);
+
+drop policy if exists "Authors and moderators delete community posts" on public.community_posts;
+create policy "Authors and moderators delete community posts"
+on public.community_posts
+for delete to authenticated
+using (
+  user_id = auth.uid()
+  or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner', 'editor')
+);
