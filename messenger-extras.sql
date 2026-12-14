@@ -54,3 +54,5 @@ alter table public.community_user_statuses add column if not exists track_artist
 alter table public.community_user_statuses add column if not exists track_image text;
 alter table public.community_user_statuses add column if not exists track_url text;
 alter table public.community_user_statuses add column if not exists is_playing boolean not null default false;
+
+alter table public.community_user_statuses add column if not exists track_provider text;
