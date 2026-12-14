@@ -104,6 +104,9 @@ async function handleMessage(ws, raw) {
     if (!/^[0-9a-f-]{36}$/i.test(callId) || !(await isAllowedPair(ws.userId, peerId))) {
       send(ws, { type: 'error', code: 'NOT_ALLOWED', message: 'Звонки доступны только взаимным друзьям.' }); return;
     }
+    if (msg.type === 'call:start' && clients.get(peerId)?.readyState !== WebSocket.OPEN) {
+      send(ws, { type: 'error', code: 'PEER_OFFLINE', message: 'Собеседник сейчас не в сети.' }); return;
+    }
     const existing = calls.get(callId);
     if (existing && ![existing.a, existing.b].includes(ws.userId)) {
       send(ws, { type: 'error', code: 'CALL_CONFLICT', message: 'Идентификатор звонка уже занят.' }); return;
