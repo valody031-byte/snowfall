@@ -718,10 +718,10 @@ async function getCallMedia(video){
  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{facingMode:'user',width:{ideal:1280,max:1920},height:{ideal:720,max:1080},frameRate:{ideal:24,max:30}}:false});}
  catch(e){throw Error(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере в настройках браузера.':e.name==='NotFoundError'?'Не найдены микрофон или камера.':'Не удалось включить микрофон/камеру: '+e.message);}
 }
-function remoteIceUfrags(){if(!callPc?.remoteDescription?.sdp)return[];return [...callPc.remoteDescription.sdp.matchAll(/^a=ice-ufrag:([^\\r\\n]+)/gm)].map(x=>x[1].trim());}
-function candidateUfrag(candidate){return candidate?.usernameFragment||String(candidate?.candidate||'').match(/\\bufrag\\s+([^\\s]+)/)?.[1]||'';}
+function remoteIceUfrags(){if(!callPc?.remoteDescription?.sdp)return[];return [...callPc.remoteDescription.sdp.matchAll(/^a=ice-ufrag:([^\r\n]+)/gm)].map(x=>x[1].trim());}
+function candidateUfrag(candidate){return candidate?.usernameFragment||String(candidate?.candidate||'').match(/\bufrag\s+([^\s]+)/)?.[1]||'';}
 function candidateMatchesRemote(candidate){const ufrag=candidateUfrag(candidate);return !ufrag||remoteIceUfrags().includes(ufrag);}
-async function applyQueuedIce(){if(!callPc?.remoteDescription)return;const keep=[];for(const c of pendingIce.splice(0)){if(!candidateMatchesRemote(c)){continue;}try{await callPc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('ICE candidate skipped',e);}}pendingIce.push(...keep);}
+async function applyQueuedIce(){if(!callPc?.remoteDescription)return;for(const c of pendingIce.splice(0)){if(!candidateMatchesRemote(c))continue;try{await callPc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('ICE candidate skipped',e);}}}
 async function applyAdaptiveVideoBitrate(){
  if(!callPc)return;
  const sender=callPc.getSenders().find(x=>x.track?.kind==='video');if(!sender)return;
