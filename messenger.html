@@ -467,7 +467,7 @@ function startSpotify(){ $('spotifyClientId').value=localStorage.getItem('snow-s
 
 // Local Windows companion: reads Windows media sessions (Yandex Music, browser media,
 // Apple Music, SoundCloud, Spotify desktop) and selected game process names.
-let localPresenceTimer=null,localPresenceBusy=false,lastLocalPresence='';
+let localPresenceTimer=null,localPresenceBusy=false,lastLocalPresence='',localPresenceWasPublished=false;
 async function pollLocalPresence(){
  if(localPresenceBusy||!user||document.hidden||!navigator.onLine)return;
  localPresenceBusy=true;
@@ -479,13 +479,24 @@ async function pollLocalPresence(){
    ?'ПК · '+(data.media.provider||data.media.app||'Музыка')+': '+data.media.title+' — '+(data.media.artist||'')
    :data.game?'ПК · Играет: '+data.game:'ПК · музыка и игры не обнаружены';
   const signature=JSON.stringify(data);
+  const media=data.media?.playing?data.media:null;
+  const game=!media?data.game:null;
+  const active=!!(media||game);
   if(signature!==lastLocalPresence){
    lastLocalPresence=signature;
-   const media=data.media?.playing?data.media:null;
-   const game=!media?data.game:null;
-   const row={user_id:user.id,status_text:media?'🎧 Сейчас слушает '+(media.provider||media.app||'музыку'):game?'🎮 Играет в '+game:'',track_name:media?.title||game||null,track_artist:media?.artist||null,track_image:null,track_url:media?.url||null,track_provider:media?.provider|| (game?'PC game':null),is_playing:!!(media||game),updated_at:new Date().toISOString()};
-   const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});
-   if(error)throw error;
+   if(active){
+    const row={user_id:user.id,status_text:media?'🎧 Сейчас слушает '+(media.provider||media.app||'музыку'): '🎮 Играет в '+game,track_name:media?.title||game,track_artist:media?.artist||null,track_image:null,track_url:media?.url||null,track_provider:media?.provider||(game?'PC game':null),is_playing:true,updated_at:new Date().toISOString()};
+    const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});
+    if(error)throw error;
+    localPresenceWasPublished=true;
+   }else if(localPresenceWasPublished){
+    const {data:current}=await sb.from('community_user_statuses').select('track_provider').eq('user_id',user.id).maybeSingle();
+    if(current?.track_provider!=='Spotify'){
+     const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:'',track_name:null,track_artist:null,track_image:null,track_url:null,track_provider:null,is_playing:false,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+     if(error)throw error;
+    }
+    localPresenceWasPublished=false;
+   }
   }
  }catch(e){
   $('localAgentStatus').textContent='Помощник Windows не подключён · запусти presence-agent';
