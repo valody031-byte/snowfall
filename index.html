@@ -375,6 +375,20 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
 @media(max-width:900px){.premium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.premium-grid,.faq-list{grid-template-columns:1fr}.premium-card{min-height:220px}}
 
+
+/* Usability update: sticky navigation and reduced visual effects */
+header{position:sticky;top:0;z-index:40;height:76px;padding:0 16px;margin:0 -16px;background:rgba(4,16,31,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}
+body.light header{background:rgba(239,249,255,.88)}
+html{scroll-padding-top:92px}
+section[id]{scroll-margin-top:94px}
+#effectsToggle{white-space:nowrap}
+.effects-reduced .snow,.effects-reduced .magic-trail{display:none!important}
+.effects-reduced:before,.effects-reduced:after{display:none!important}
+.effects-reduced *, .effects-reduced *:before, .effects-reduced *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:800px){header{margin:0 -8px;padding:0 8px;height:68px}.header-actions{gap:5px}#effectsToggle{font-size:9px;padding:7px 8px}}
+@media(max-width:420px){#effectsToggle{max-width:70px;white-space:normal;line-height:1.15}}
+@media(prefers-reduced-motion:reduce){.snow{display:none!important}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -383,8 +397,8 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
 <div class="wrap">
 <header>
   <a class="brand" href="#"><span class="brandmark">❄</span> SNOWATMOSFER</a>
-  <nav><a href="#games">Игры</a><a href="#features">Платформа</a><a href="#download">Windows</a><a href="messenger.html">Сообщество</a><a href="#faq">FAQ</a></nav>
-  <div class="header-actions"><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню" aria-expanded="false">☰</button></div>
+  <nav><a href="#">Главная</a><a href="#games">Игры</a><a href="messenger.html">Сообщество</a><a href="#download">Скачать</a><a href="#features">Платформа</a></nav>
+  <div class="header-actions"><button class="auth-btn" id="effectsToggle" type="button" aria-pressed="false" title="Уменьшить анимации">Эффекты: вкл</button><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню" aria-expanded="false">☰</button></div>
 </header>
 <main>
 <section class="hero">
@@ -392,8 +406,8 @@ button:disabled{cursor:not-allowed;opacity:.65;transform:none!important;filter:n
   <span class="eyebrow"><i class="pulse"></i> ЗИМНИЙ ИГРОВОЙ МИР</span>
   <h1>Сделай свой<br><span class="gradient">компьютер атмосферней.</span></h1>
   <p class="lead">SNOWATMOSFER — твой цифровой зимний мир. Запускай мини-игры, создавай аккаунт, делись фотографиями и возвращайся за новым настроением.</p>
-  <div class="hero-buttons"><a class="btn primary" href="#games">Исследовать игры <span>↗</span></a><a class="btn secondary" href="#features">Открыть мир <span>↓</span></a></div>
-  <div class="hero-note"><div><b>03</b> мини-игры</div><div><b>01</b> общее сообщество</div><div><b>∞</b> зимнего настроения</div></div>
+  <div class="hero-buttons"><a class="btn primary" href="#games">Начать приключение <span>↗</span></a><a class="btn secondary" href="messenger.html">В сообщество <span>❄</span></a></div>
+  <div class="hero-note"><div><b>03</b> мини-игры</div><div><b>LIVE</b> общее сообщество</div><div><b>∞</b> зимнего настроения</div></div>
  </div>
  <div class="art" aria-label="Зимний пейзаж">
   <div class="moon"></div><div class="orb"></div><div class="mountain back"></div><div class="mountain"></div>
@@ -680,6 +694,23 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
   card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--spot-x',(e.clientX-r.left)+'px');card.style.setProperty('--spot-y',(e.clientY-r.top)+'px');});
   card.addEventListener('pointerleave',()=>{card.style.removeProperty('--spot-x');card.style.removeProperty('--spot-y');});
  });
+})();
+
+
+/* User-controlled visual effects setting; preference stays on this device. */
+(()=> {
+ const button=document.getElementById('effectsToggle');
+ if(!button)return;
+ const key='snowatmosfer-effects-reduced';
+ let reduced=localStorage.getItem(key)==='true'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const apply=()=>{
+  document.documentElement.classList.toggle('effects-reduced',reduced);
+  button.textContent=reduced?'Эффекты: выкл':'Эффекты: вкл';
+  button.setAttribute('aria-pressed',String(reduced));
+  button.title=reduced?'Включить анимации':'Уменьшить анимации';
+ };
+ button.addEventListener('click',()=>{reduced=!reduced;localStorage.setItem(key,String(reduced));apply();notify(reduced?'Анимации уменьшены':'Анимации включены');});
+ apply();
 })();
 
 </script>
