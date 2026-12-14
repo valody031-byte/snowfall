@@ -636,6 +636,7 @@ async function getCallMedia(video){
 }
 function attachCallPeer(peerId,callId){
  callPc=new RTCPeerConnection(rtcConfig);callRemoteStream=new MediaStream();
+ $('remoteCallVideo').muted=true;$('localCallVideo').muted=true;
  $('remoteCallVideo').srcObject=callRemoteStream;$('remoteCallAudio').srcObject=callRemoteStream;
  callPc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>callRemoteStream.addTrack(t));if(!e.streams[0])callRemoteStream.addTrack(e.track);};
  callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal(peerId,callId,'ice',{candidate:e.candidate.toJSON()}).catch(err=>console.warn('ICE send failed',err));};
