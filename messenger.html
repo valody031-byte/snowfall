@@ -613,92 +613,74 @@ async function respondFriend(id,status){
  await loadSocial();await loadInbox();toast(status==='accepted'?'Заявка принята. Теперь вы можете переписываться.':'Заявка отклонена.');
 }
 
-/* WebRTC calls: authenticated WebSocket signaling + coturn REST credentials. */
-const CALL_SERVER_HTTP='https://calls.example.com';
-const CALL_SERVER_WS='wss://calls.example.com/ws';
-let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
+/* WebRTC calls: сигнализация через уже подключённый Supabase Realtime.
+   Отдельный VPS и WebSocket не требуются. STUN помогает установить прямое соединение;
+   для сетей со строгим NAT полноценный TURN всё ещё необходим. */
+let callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
 let callDisconnectTimer=null,callRecoveryAttempts=0,callStatsTimer=null;
-let callSocket=null,callSocketReady=false,callSocketBackoff=500,callHeartbeatTimer=null,callSocketQueue=[],callSocketWaiters=[],callReadyWaiters=new Map();
-let rtcConfig={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}],iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
+let callSignalChannel=null,callSignalReady=false,callSignalWaiters=[],callSignalSendChannels=new Map();
+let rtcConfig={iceServers:[
+ {urls:'stun:stun.l.google.com:19302'},
+ {urls:'stun:stun1.l.google.com:19302'},
+ {urls:'stun:stun.cloudflare.com:3478'}
+],iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
 
 function callStatus(text){if($('callStatus'))$('callStatus').textContent=text;}
-function resolveCallSocketWaiters(error){for(const w of callSocketWaiters.splice(0)){clearTimeout(w.timer);error?w.reject(error):w.resolve();}}
-function rawCallSend(data){if(callSocketReady&&callSocket?.readyState===WebSocket.OPEN){callSocket.send(JSON.stringify(data));return true;}callSocketQueue.push(data);return false;}
-async function connectCallSocket(){
- if(callSocketReady||callSocket?.readyState===WebSocket.CONNECTING)return;
- if(!/^wss:\/\//i.test(CALL_SERVER_WS)||CALL_SERVER_WS.includes('calls.example.com')){callStatus('Сервер звонков ещё не настроен: укажи свой домен VPS в messenger.html.');return;}
- try{
-  const ws=new WebSocket(CALL_SERVER_WS);callSocket=ws;
-  ws.onopen=async()=>{
-   try{const {data,error}=await sb.auth.getSession();if(error||!data.session?.access_token)throw new Error('Сессия Supabase истекла. Войди снова.');ws.send(JSON.stringify({type:'auth',token:data.session.access_token}));}
-   catch(e){callStatus(e.message||'Не удалось авторизоваться на сервере звонков.');ws.close();}
-  };
-  ws.onmessage=async event=>{
-   let msg;try{msg=JSON.parse(event.data);}catch{return;}
-   if(msg.type==='auth:ok'){
-    callSocketReady=true;callSocketBackoff=500;resolveCallSocketWaiters();
-    for(const item of callSocketQueue.splice(0))ws.send(JSON.stringify(item));
-    if(activeCallId&&callPeerId){
-     rawCallSend({type:'call:resume',call_id:activeCallId,to_user:callPeerId});
-     if(callIsCaller)setTimeout(()=>renegotiateCall(false).catch(e=>console.warn('Resume negotiation:',e)),500);
-    }
-    callStatus(activeCallId?'Сигнальный канал восстановлен. Восстанавливаем звонок…':'Сигнальный сервер подключён.');
-    return;
-   }
-   if(msg.type==='call:ready'){
-    const waiter=callReadyWaiters.get(msg.call_id);if(waiter){clearTimeout(waiter.timer);callReadyWaiters.delete(msg.call_id);waiter.resolve();}
-    return;
-   }
-   if(msg.type==='signal'){try{await receiveCallSignal(msg);}catch(e){console.error('Call signal:',e);callStatus('Ошибка обработки сигнала: '+(e.message||'неизвестная ошибка'));}return;}
-   if(msg.type==='peer:disconnected'){if(msg.call_id===activeCallId)callStatus('У собеседника пропал интернет. Ждём восстановления связи…');return;}
-   if(msg.type==='peer:reconnected'){if(msg.call_id===activeCallId){callStatus('Собеседник снова в сети. Восстанавливаем соединение…');if(callIsCaller)renegotiateCall(false).catch(e=>console.warn(e));}return;}
-   if(msg.type==='error'){const message=msg.message||'Ошибка сервера звонков.';callStatus(message);if(msg.code==='PEER_OFFLINE')toast('Друг сейчас не в сети.');else if(msg.code==='NOT_ALLOWED')toast('Звонки доступны только принятым друзьям.');else toast(message);resolveCallSocketWaiters(new Error(message));}
-   if(msg.type==='pong')return;
-  };
-  ws.onclose=()=>{
-   if(callSocket===ws)callSocket=null;callSocketReady=false;
-   resolveCallSocketWaiters(new Error('Сигнальный сервер отключён.'));
-   if(activeCallId)callStatus('Сеть сигнализации прервана. Переподключаемся…');
-   if(user)setTimeout(()=>connectCallSocket(),callSocketBackoff);
-   callSocketBackoff=Math.min(callSocketBackoff*1.8,8000);
-  };
-  ws.onerror=()=>{callStatus('Не удаётся связаться с сервером звонков. Проверяем подключение…');};
- }catch(e){callStatus('Не удалось открыть WebSocket: '+e.message);setTimeout(connectCallSocket,callSocketBackoff);}
-}
-function ensureCallSocket(timeout=12000){
- if(callSocketReady)return Promise.resolve();
- return new Promise((resolve,reject)=>{
-  const waiter={resolve,reject,timer:setTimeout(()=>{callSocketWaiters=callSocketWaiters.filter(x=>x!==waiter);reject(new Error('Сервер звонков не ответил за 12 секунд.'));},timeout)};
-  callSocketWaiters.push(waiter);connectCallSocket();
+function resolveCallSignalWaiters(error){for(const w of callSignalWaiters.splice(0)){clearTimeout(w.timer);error?w.reject(error):w.resolve();}}
+function startCallSignaling(){
+ if(!user?.id)return;
+ if(callSignalChannel)return;
+ callSignalReady=false;
+ callSignalChannel=sb.channel('call-user-'+user.id,{config:{broadcast:{self:false},private:false}});
+ callSignalChannel.on('broadcast',{event:'signal'},async event=>{
+  const row=event.payload||event;
+  try{await receiveCallSignal(row);}catch(e){console.error('Call signal:',e);callStatus('Ошибка обработки сигнала: '+(e.message||'неизвестная ошибка'));}
+ });
+ callSignalChannel.subscribe(status=>{
+  if(status==='SUBSCRIBED'){callSignalReady=true;resolveCallSignalWaiters();callStatus(activeCallId?'Сигнальный канал восстановлен. Проверяем звонок…':'Сигнальный канал готов.');}
+  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   callSignalReady=false;
+   if(activeCallId)callStatus('Связь с сигнализацией прервана. Supabase пытается переподключиться…');
+   resolveCallSignalWaiters(new Error('Supabase Realtime временно недоступен.'));
+  }
  });
 }
-function startCallHeartbeat(){
- if(callHeartbeatTimer)clearInterval(callHeartbeatTimer);
- callHeartbeatTimer=setInterval(()=>{if(callSocketReady)rawCallSend({type:'ping',at:Date.now()});},20000);
+function ensureCallSocket(timeout=12000){
+ if(callSignalReady)return Promise.resolve();
+ startCallSignaling();
+ return new Promise((resolve,reject)=>{
+  const waiter={resolve,reject,timer:setTimeout(()=>{callSignalWaiters=callSignalWaiters.filter(x=>x!==waiter);reject(new Error('Supabase Realtime не ответил. Проверь интернет и доступность проекта.'));},timeout)};
+  callSignalWaiters.push(waiter);
+ });
 }
 async function loadCallIceServers(){
- const {data,error}=await sb.auth.getSession();if(error||!data.session?.access_token)throw new Error('Войди в аккаунт заново, чтобы получить TURN-доступ.');
- const response=await fetch(CALL_SERVER_HTTP+'/ice-servers',{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});
- if(!response.ok){let detail='HTTP '+response.status;try{detail=(await response.json()).error||detail;}catch{}throw new Error('Не удалось получить TURN-серверы: '+detail);}
- const body=await response.json();if(!Array.isArray(body.iceServers)||!body.iceServers.some(x=>(Array.isArray(x.urls)?x.urls:[x.urls]).some(u=>String(u).startsWith('turn'))))throw new Error('Сервер не выдал TURN-адреса.');
- rtcConfig={iceServers:body.iceServers,iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
- $('turnStatus').textContent='Собственный coturn подключён. Временные TURN-ключи получены.';
+ rtcConfig={iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'}
+ ],iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
+ $('turnStatus').textContent='Используется бесплатный STUN. Для некоторых сетей может потребоваться TURN.';
  return true;
 }
 async function sendCallSignal(to,callId,kind,payload={}){
  await ensureCallSocket();
- const type='call:'+kind;
- if(!callSocketReady)throw new Error('Сигнальный канал временно недоступен.');
- callSocket.send(JSON.stringify({type,call_id:callId,to_user:to,payload}));
+ let channel=callSignalSendChannels.get(to);
+ if(!channel){
+  channel=sb.channel('call-user-'+to,{config:{broadcast:{ack:true,self:false},private:false}});
+  callSignalSendChannels.set(to,channel);
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Не удалось подключить канал звонка.')),10000);
+   channel.subscribe(status=>{
+    if(status==='SUBSCRIBED'){clearTimeout(timer);resolve();}
+    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('Канал звонка недоступен.'));}
+   });
+  });
+ }
+ const row={to_user:to,from_user:user.id,call_id:callId,kind,payload};
+ const result=await channel.send({type:'broadcast',event:'signal',payload:row});
+ if(result!=='ok'&&result?.status!=='ok')throw new Error('Supabase не подтвердил отправку сигнала звонка.');
 }
-async function startCallRoom(peerId,callId){
- await ensureCallSocket();
- return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{callReadyWaiters.delete(callId);reject(new Error('Сервер не подтвердил начало звонка.'));},9000);
-  callReadyWaiters.set(callId,{resolve,reject,timer});
-  callSocket.send(JSON.stringify({type:'call:start',call_id:callId,to_user:peerId}));
- });
-}
+async function startCallRoom(){await ensureCallSocket();return true;}
 function showCallWindow(title,status){$('callOverlay').hidden=false;$('callTitle').textContent=title;callStatus(status);}
 function stopCallMedia(){
  if(callDisconnectTimer){clearTimeout(callDisconnectTimer);callDisconnectTimer=null;}
