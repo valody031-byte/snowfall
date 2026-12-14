@@ -282,6 +282,13 @@ button.water-physics,.water-physics{position:relative!important;isolation:isolat
 .water-physics.water-frozen{background-image:linear-gradient(145deg,rgba(232,250,255,.78),rgba(83,165,208,.72)),var(--ice-button-texture)!important;background-blend-mode:screen,soft-light!important;filter:brightness(1.07) saturate(.82)}
 @media(hover:none){.water-physics.water-frozen{filter:none}}
 @media(prefers-reduced-motion:reduce){.button-water-canvas{display:none!important}}
+
+/* Subtle liquid shimmer when idle; Canvas smoothly crystallizes it on hover. */
+.water-physics{background-size:180% 180%!important;animation:waterSurfaceFlow 5.5s ease-in-out infinite alternate}
+@keyframes waterSurfaceFlow{0%{background-position:0% 42%}100%{background-position:100% 58%}}
+.water-physics>.button-water-canvas{opacity:.9;transition:opacity .45s ease}
+.water-physics.water-frozen>.button-water-canvas{opacity:1}
+@media(prefers-reduced-motion:reduce){.water-physics{animation:none!important}}
 </style>
 </head>
 <body>
@@ -634,43 +641,52 @@ function initButtonWaterPhysics(){
  function setup(btn){
   if(!btn||btn.dataset.waterFxReady||btn.disabled)return;
   btn.dataset.waterFxReady='1';btn.classList.add('water-physics');
-  const c=document.createElement('canvas');c.className='button-water-canvas';c.setAttribute('aria-hidden','true');
-  btn.insertBefore(c,btn.firstChild);
+  const c=document.createElement('canvas');c.className='button-water-canvas';c.setAttribute('aria-hidden','true');btn.insertBefore(c,btn.firstChild);
   const ctx=c.getContext('2d',{alpha:true});if(!ctx)return;
-  const state={btn,c,ctx,w:0,h:0,d:1,ripples:[],drops:[],phase:Math.random()*6,mode:'water',lastX:.5,lastY:.5};
-  function resize(){const rect=btn.getBoundingClientRect();state.d=Math.min(devicePixelRatio||1,1.35);state.w=Math.max(1,rect.width);state.h=Math.max(1,rect.height);c.width=Math.round(state.w*state.d);c.height=Math.round(state.h*state.d);c.style.width='100%';c.style.height='100%';ctx.setTransform(state.d,0,0,state.d,0,0);}
-  state.resize=resize;resize();btn._waterState=state;
-  btn.addEventListener('pointerenter',()=>{state.mode='freeze';btn.classList.add('water-frozen');state.ripples.length=0;wake(state);});
-  btn.addEventListener('pointerleave',()=>{state.mode='idle';btn.classList.remove('water-frozen');ctx.clearRect(0,0,state.w,state.h);active.delete(state);});
-  btn.addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;state.lastX=x/state.w;state.lastY=y/state.h;if(state.mode==='water'){state.ripples.push({x,y,r:2,a:.7,s:1.15});if(state.ripples.length>7)state.ripples.shift();wake(state);}});
-  btn.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const r=btn.getBoundingClientRect();state.ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,r:2,a:.9,s:1.6});state.mode='water';wake(state);}});
-  btn.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){state.mode='freeze';btn.classList.add('water-frozen');wake(state);}});
-  if(!reduced){state.drops=Array.from({length:5},()=>({x:Math.random()*state.w,y:Math.random()*state.h,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.2,r:1+Math.random()*1.8}));}
-  return state;
+  const st={btn,c,ctx,w:1,h:1,d:1,phase:Math.random()*8,freeze:0,target:0,ripples:[],last:0};
+  function resize(){const r=btn.getBoundingClientRect();st.d=Math.min(devicePixelRatio||1,1.25);st.w=Math.max(1,r.width);st.h=Math.max(1,r.height);c.width=Math.round(st.w*st.d);c.height=Math.round(st.h*st.d);ctx.setTransform(st.d,0,0,st.d,0,0);}
+  st.resize=resize;resize();btn._waterState=st;
+  btn.addEventListener('pointerenter',()=>{st.target=1;btn.classList.add('water-frozen');wake(st);});
+  btn.addEventListener('pointerleave',()=>{st.target=0;btn.classList.remove('water-frozen');wake(st);});
+  btn.addEventListener('pointermove',e=>{if(st.target||reduced)return;const r=btn.getBoundingClientRect();st.ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,r:1,alpha:.42});if(st.ripples.length>5)st.ripples.shift();wake(st);});
+  btn.addEventListener('pointerdown',e=>{const r=btn.getBoundingClientRect();st.ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,r:1,alpha:.8});wake(st);});
+  if('ResizeObserver'in window){const ro=new ResizeObserver(()=>st.resize());ro.observe(btn);}
  }
- function wake(state){active.add(state);if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
- function draw(t){raf=0;if(document.hidden)return;if(t-last<32){raf=requestAnimationFrame(draw);return;}last=t;
+ function wake(st){active.add(st);if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
+ function draw(t){
+  raf=0;if(document.hidden)return;
+  const dt=Math.min(40,t-(last||t));last=t;
   for(const st of [...active]){
-   const {ctx,w,h,btn}=st;ctx.clearRect(0,0,w,h);
-   if(st.mode==='water'||st.mode==='idle'){
-    st.phase+=.055;const y0=h*.55;ctx.beginPath();ctx.moveTo(0,h);
-    for(let x=0;x<=w+3;x+=3){const wave=Math.sin(x*.045+st.phase)*2.1+Math.sin(x*.018-st.phase*.8)*1.5;ctx.lineTo(x,y0+wave);}
-    ctx.lineTo(w,h);ctx.closePath();const g=ctx.createLinearGradient(0,y0,0,h);g.addColorStop(0,'rgba(226,250,255,.52)');g.addColorStop(.55,'rgba(80,184,225,.30)');g.addColorStop(1,'rgba(14,86,132,.12)');ctx.fillStyle=g;ctx.fill();
-    ctx.strokeStyle='rgba(236,252,255,.7)';ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<=w;x+=3){const y=y0+Math.sin(x*.045+st.phase)*2.1+Math.sin(x*.018-st.phase*.8)*1.5;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
-    for(const p of st.ripples){p.r+=p.s;p.a*=.94;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.34,0,0,Math.PI*2);ctx.strokeStyle='rgba(230,250,255,'+p.a+')';ctx.lineWidth=1.2;ctx.stroke();}
-    st.ripples=st.ripples.filter(p=>p.a>.045&&p.r<Math.max(w,h)*.8);
-    for(const d of st.drops){d.x+=d.vx;d.y+=d.vy;d.vy+=Math.sin(st.phase+d.x*.02)*.006;if(d.x<0||d.x>w)d.vx*=-1;if(d.y<0||d.y>h)d.vy*=-1;ctx.beginPath();ctx.ellipse(d.x,d.y,d.r,d.r*.72,-.3,0,Math.PI*2);ctx.fillStyle='rgba(240,253,255,.48)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.stroke();}
-   }else{
-    // Frozen glass: delicate ice veins and bright facets, static until pointer leaves.
-    ctx.strokeStyle='rgba(239,252,255,.56)';ctx.lineWidth=.8;
-    for(let i=0;i<5;i++){const x=w*(.12+i*.19);ctx.beginPath();ctx.moveTo(x,h*.08);ctx.lineTo(x+(i%2?7:-7),h*.48);ctx.lineTo(x+(i%2?2:-4),h*.92);ctx.stroke();}
-    ctx.fillStyle='rgba(227,249,255,.12)';ctx.fillRect(0,0,w,h);
+   const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+   const blend=1-Math.exp(-dt/520);st.freeze+=(st.target-st.freeze)*blend;
+   st.phase+=dt*.00135*(1-st.freeze*.92);
+   const waterAlpha=(1-st.freeze);
+   // Flowing liquid wave-lines gradually become fixed crystalline ice veins.
+   for(let band=0;band<4;band++){
+    ctx.beginPath();
+    for(let x=0;x<=w+2;x+=3){
+     const y=h*(.22+band*.19)+Math.sin(x*.035+st.phase*(1+band*.12)+band)*Math.min(3.2,h*.075)+Math.sin(x*.071-st.phase*.7+band*2)*1.25;
+     if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=band%2?'rgba(229,250,255,'+(0.10+waterAlpha*.22)+')':'rgba(255,255,255,'+(0.13+waterAlpha*.3)+')';
+    ctx.lineWidth=band===0?1.35:.8;ctx.stroke();
    }
-   if(st.mode==='water'&&(st.ripples.length||!reduced)){if(!raf)raf=requestAnimationFrame(draw);}else{active.delete(st);}
+   for(const p of st.ripples){p.r+=dt*.045;p.alpha*=Math.pow(.94,dt/16);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.38,0,0,Math.PI*2);ctx.strokeStyle='rgba(236,251,255,'+(p.alpha*waterAlpha)+')';ctx.lineWidth=1.1;ctx.stroke();}
+   st.ripples=st.ripples.filter(p=>p.alpha>.035&&p.r<Math.max(w,h)*.8);
+   // Branching crystalline facets fade in smoothly as the water freezes.
+   if(st.freeze>.01){
+    ctx.save();ctx.globalAlpha=st.freeze*.72;ctx.strokeStyle='rgba(244,253,255,.88)';ctx.lineWidth=.85;
+    for(let i=0;i<5;i++){const x=w*(.12+i*.19),y=h*(.18+(i%2)*.12);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+((i%2)?7:-7),h*.5);ctx.lineTo(x+((i%2)?2:-4),h*.86);ctx.moveTo(x,h*.5);ctx.lineTo(x+(i%2?12:-12),h*.38);ctx.stroke();}
+    ctx.restore();
+   }
+   const done=(st.target===0&&st.freeze<.015&&st.ripples.length===0);
+   if(done){ctx.clearRect(0,0,w,h);active.delete(st);}
   }
+  if(active.size&&!reduced)raf=requestAnimationFrame(draw);
  }
- function find(e){const btn=e.target.closest?.(selector);if(btn&&!btn.dataset.waterFxReady){const st=setup(btn);if(st&&e.type==='pointermove')wake(st);}}
- document.addEventListener('pointerover',find,{passive:true});document.addEventListener('pointermove',find,{passive:true});
+ function find(e){const btn=e.target.closest?.(selector);if(btn&&!btn.dataset.waterFxReady)setup(btn);}
+ document.addEventListener('pointerover',find,{passive:true});
+ document.addEventListener('pointermove',find,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;active.clear();}});
  document.querySelectorAll(selector).forEach(setup);
 }
