@@ -47,3 +47,10 @@ begin
     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'community_user_statuses'
   ) then alter publication supabase_realtime add table public.community_user_statuses; end if;
 end $$;
+
+-- Spotify track status metadata; OAuth tokens are never stored in Supabase.
+alter table public.community_user_statuses add column if not exists track_name text;
+alter table public.community_user_statuses add column if not exists track_artist text;
+alter table public.community_user_statuses add column if not exists track_image text;
+alter table public.community_user_statuses add column if not exists track_url text;
+alter table public.community_user_statuses add column if not exists is_playing boolean not null default false;
