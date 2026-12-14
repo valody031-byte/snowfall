@@ -163,3 +163,69 @@ end $$;
 
 alter table public.community_messages replica identity full;
 alter table public.community_posts replica identity full;
+
+
+-- ---------------------------------------------------------------------------
+-- Strict self-delete for feed posts: no other member or moderator can delete
+-- someone else's publication. RLS policies are permissive by default, so
+-- remove older moderator-delete policies before creating the owner-only rule.
+-- ---------------------------------------------------------------------------
+drop policy if exists "Authors and moderators delete community posts" on public.community_posts;
+drop policy if exists "SNOW authors and moderators delete posts" on public.community_posts;
+drop policy if exists "Users delete own community posts" on public.community_posts;
+drop policy if exists "Users delete own posts" on public.community_posts;
+drop policy if exists "SNOW authors delete own posts" on public.community_posts;
+drop policy if exists "Authors delete own community posts" on public.community_posts;
+create policy "Only authors delete their own community posts"
+on public.community_posts for delete to authenticated
+using (user_id = auth.uid());
+
+-- Chat attachments: photos and videos are stored in a separate public bucket.
+alter table public.community_messages add column if not exists attachment_url text;
+alter table public.community_messages add column if not exists attachment_type text;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'community-chat-media',
+  'community-chat-media',
+  true,
+  41943040,
+  array['image/png','image/jpeg','image/webp','video/mp4','video/webm','video/quicktime']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "SNOW chat media upload own files" on storage.objects;
+create policy "SNOW chat media upload own files"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'community-chat-media'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists "SNOW chat media delete own files" on storage.objects;
+create policy "SNOW chat media delete own files"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'community-chat-media'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists "SNOW chat media public read" on storage.objects;
+create policy "SNOW chat media public read"
+on storage.objects for select to public
+using (bucket_id = 'community-chat-media');
+
+-- Keep the post-image delete rule strictly tied to its uploader as well.
+drop policy if exists "SNOW authors delete community images" on storage.objects;
+create policy "SNOW authors delete community images"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'community-images'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+-- The extra message fields must be included in realtime payloads.
+alter table public.community_messages replica identity full;
