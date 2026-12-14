@@ -55,7 +55,7 @@ async function isAllowedPair(fromId, toId) {
   const [friend, block] = await Promise.all([
     admin.from('community_friend_requests').select('id').eq('status', 'accepted')
       .or(`and(requester_id.eq.${fromId},addressee_id.eq.${toId}),and(requester_id.eq.${toId},addressee_id.eq.${fromId})`).limit(1),
-    admin.from('community_user_blocks').select('id')
+    admin.from('community_user_blocks').select('blocker_id')
       .or(`and(blocker_id.eq.${fromId},blocked_id.eq.${toId}),and(blocker_id.eq.${toId},blocked_id.eq.${fromId})`).limit(1)
   ]);
   if (friend.error) throw friend.error;
