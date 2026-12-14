@@ -275,7 +275,7 @@ let messagesLoading=false;
  async function loadMessages(){
   if(messagesLoading||!user)return;messagesLoading=true;
   try{
-   let {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(150);
+   let {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(1000);
    if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);data=fallback.data;error=fallback.error;}
    if(error){console.error(error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);return;}
    sb.from('community_messages').delete().eq('user_id',user.id).lt('expires_at',new Date().toISOString()).then(()=>{}).catch(()=>{});
