@@ -633,12 +633,26 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
  const authStatus=document.getElementById('authStatus');
- const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
- let tab='login';
+ const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),password=document.getElementById('authPassword'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirmPassword=document.getElementById('authPasswordConfirm'),passwordError=document.getElementById('passwordError'),submit=document.getElementById('authSubmit'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab'),forgotButton=document.getElementById('forgotPassword'),emailInput=document.getElementById('authEmail'),emailLabel=document.querySelector('label[for="authEmail"]'),authTabs=document.querySelector('.auth-tabs');
+ let tab='login',recoveryMode=false;
+ function setRecoveryMode(enabled){
+  recoveryMode=!!enabled;
+  if(recoveryMode){
+   tab='recovery';modal.classList.add('open');title.textContent='Создать новый пароль';authTabs.hidden=true;nameWrap.hidden=true;name.required=false;
+   emailInput.hidden=true;emailInput.required=false;if(emailLabel)emailLabel.hidden=true;
+   confirmWrap.hidden=false;confirmPassword.required=true;forgotButton.hidden=true;
+   password.value='';confirmPassword.value='';password.autocomplete='new-password';password.placeholder='Новый пароль (минимум 6 символов)';
+   submit.textContent='Сохранить новый пароль';authStatus.textContent='Придумай новый пароль и повтори его ниже.';
+   password.focus();
+  }else{
+   authTabs.hidden=false;emailInput.hidden=false;emailInput.required=true;if(emailLabel)emailLabel.hidden=false;
+   forgotButton.hidden=false;
+  }
+ }
  const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
  window.snowatmosferSupabase=sb;
  window.snowatmosferSession=null;
- function setTab(next){tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
+ function setTab(next){setRecoveryMode(false);tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
  function open(next){setTab(next);modal.classList.add('open');}
  document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
  document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
@@ -667,17 +681,28 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  window.snowatmosferUpdateAccountUI=updateAccountUI;
  document.getElementById('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const email=document.getElementById('authEmail').value.trim().toLowerCase(),pass=password.value;
-  if(!email||!pass){authStatus.textContent='Заполни почту и пароль.';return;}
+  const email=emailInput.value.trim().toLowerCase(),pass=password.value;
   if(!sb){authStatus.textContent='Не загрузился модуль авторизации. Обнови страницу и попробуй снова.';return;}
-  const emailPattern=/^[a-z0-9.!#$%&'*+/=?^`_{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
-  if(!emailPattern.test(email)){authStatus.textContent='Введи корректный адрес электронной почты.';document.getElementById('authEmail').focus();return;}
-  if(tab==='register'&&pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();return;}
-  if(tab==='register'&&pass.length<6){authStatus.textContent='Пароль должен содержать минимум 6 символов.';return;}
+  if(recoveryMode){
+   if(pass.length<6){authStatus.textContent='Новый пароль должен содержать минимум 6 символов.';password.focus();return;}
+   if(pass!==confirmPassword.value){passwordError.style.display='block';authStatus.textContent='Пароли не совпадают.';confirmPassword.focus();return;}
+  }else{
+   if(!email||!pass){authStatus.textContent='Заполни почту и пароль.';return;}
+   const emailPattern=/^[a-z0-9.!#$%&'*+/=?^`_{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+   if(!emailPattern.test(email)){authStatus.textContent='Введи корректный адрес электронной почты.';emailInput.focus();return;}
+   if(tab==='register'&&pass!==confirmPassword.value){passwordError.style.display='block';confirmPassword.focus();return;}
+   if(tab==='register'&&pass.length<6){authStatus.textContent='Пароль должен содержать минимум 6 символов.';return;}
+  }
   submit.disabled=true;authStatus.textContent=tab==='register'?'Создаём аккаунт…':'Входим…';
   try{
    let result;
-   if(tab==='register'){
+   if(recoveryMode){
+    result=await sb.auth.updateUser({password:pass});
+    if(result.error)throw result.error;
+    await sb.auth.signOut();
+    window.snowatmosferSession=null;updateAccountUI();setRecoveryMode(false);setTab('login');open('login');
+    password.value='';confirmPassword.value='';authStatus.textContent='Пароль обновлён. Теперь войди с новым паролем.';
+   }else if(tab==='register'){
     result=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim()},emailRedirectTo:location.origin+location.pathname}});
     if(result.error)throw result.error;
     if(result.data.session){
@@ -704,7 +729,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    authStatus.textContent=friendly;
   }finally{submit.disabled=false;}
  });
- document.getElementById('forgotPassword').addEventListener('click',async()=>{const email=document.getElementById('authEmail').value.trim().toLowerCase();if(!email){authStatus.textContent='Сначала введи свою почту выше.';document.getElementById('authEmail').focus();return;}if(!sb){authStatus.textContent='Сервис авторизации не загрузился. Обнови страницу.';return;}const button=document.getElementById('forgotPassword');button.disabled=true;authStatus.textContent='Отправляем ссылку для сброса пароля…';try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authStatus.textContent='Если аккаунт с этой почтой существует, на неё придёт письмо для сброса пароля. Проверь также папку «Спам».';}catch(err){console.error('Password reset error:',err);authStatus.textContent=err&&err.message?err.message:'Не удалось отправить письмо. Попробуй позже.';}finally{button.disabled=false;}});
+ forgotButton.addEventListener('click',async()=>{const email=emailInput.value.trim().toLowerCase();if(!email){authStatus.textContent='Сначала введи свою почту выше.';document.getElementById('authEmail').focus();return;}if(!sb){authStatus.textContent='Сервис авторизации не загрузился. Обнови страницу.';return;}const button=document.getElementById('forgotPassword');button.disabled=true;authStatus.textContent='Отправляем ссылку для сброса пароля…';try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authStatus.textContent='Если аккаунт с этой почтой существует, на неё придёт письмо для сброса пароля. Проверь также папку «Спам».';}catch(err){console.error('Password reset error:',err);authStatus.textContent=err&&err.message?err.message:'Не удалось отправить письмо. Попробуй позже.';}finally{button.disabled=false;}});
  password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  document.getElementById('profileOpen').addEventListener('click',()=>{if(currentUser()){updateAccountUI();profileModal.classList.add('open');}});
@@ -716,7 +741,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  });
  if(sb){
   sb.auth.getSession().then(({data,error})=>{if(error)console.error(error);window.snowatmosferSession=data&&data.session||null;updateAccountUI();});
-  sb.auth.onAuthStateChange((_event,session)=>{window.snowatmosferSession=session;updateAccountUI();});
+  sb.auth.onAuthStateChange((event,session)=>{window.snowatmosferSession=session;updateAccountUI();if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}});
  }else{authStatus.textContent='Не удалось загрузить авторизацию Supabase. Проверь интернет.';}
  updateAccountUI();
 })();// ChatGPT доступен только владельцу. Реальные ответы подключаются через защищённый серверный endpoint.
