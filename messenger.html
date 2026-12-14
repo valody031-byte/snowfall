@@ -265,6 +265,8 @@ async function publishPost(event){
 function subscribe(){
  if(messageChannel)sb.removeChannel(messageChannel);
  if(feedChannel)sb.removeChannel(feedChannel);
+ if(inboxChannel)sb.removeChannel(inboxChannel);
+ inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).subscribe();
  messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe();
  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
 }
@@ -319,7 +321,7 @@ window.addEventListener('focus',refreshRoleOnReturn);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshRoleOnReturn();});
 init();
 /* Inbox powered by existing Supabase direct-message tables */
-let inboxRows=[],inboxSearchText='';
+let inboxRows=[],inboxSearchText='',inboxChannel=null;
 function inboxClock(v){return v?new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';}
 async function loadInbox(){const box=$('inboxList');if(!user||!box)return;if(!friendRows.length){inboxRows=[];box.innerHTML='<div class="inbox-empty">Пока нет личных чатов.<br>Нажми ✎ и добавь друга по его ID.</div>';return;}const ids=friendRows.map(x=>x.user_id);const {data,error}=await sb.from('community_private_messages').select('id,sender_id,receiver_id,body,created_at').or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id).order('created_at',{ascending:false}).limit(500);if(error){console.warn(error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить список переписок.</div>';return;}const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===user.id?m.receiver_id:m.sender_id;if(ids.includes(other)&&!latest.has(other))latest.set(other,m);});inboxRows=friendRows.map(p=>({profile:p,last:latest.get(p.user_id)||null})).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));renderInbox();}
 function renderInbox(){const box=$('inboxList');if(!box)return;const q=inboxSearchText.trim().toLocaleLowerCase('ru');const rows=inboxRows.filter(x=>(x.profile.display_name||'').toLocaleLowerCase('ru').includes(q)||(x.profile.public_id||'').toLocaleLowerCase('ru').includes(q)||(x.last?.body||'').toLocaleLowerCase('ru').includes(q));if(!rows.length){box.innerHTML='<div class="inbox-empty">'+(q?'Ничего не найдено.':'Пока нет переписок. Нажми ✎, чтобы добавить друга.')+'</div>';return;}box.innerHTML=rows.map(x=>{const p=x.profile,m=x.last,photo=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name));const preview=m?(m.sender_id===user.id?'<span class="inbox-check">✓</span>':'')+esc(m.body):'Начните переписку';return '<button class="inbox-row" type="button" data-inbox-friend="'+esc(p.user_id)+'"><span class="inbox-avatar">'+photo+'</span><span class="inbox-copy"><span class="inbox-line"><span class="inbox-name">'+esc(p.display_name||'Участник')+'</span><time class="inbox-time">'+(m?esc(inboxClock(m.created_at)):'')+'</time></span><span class="inbox-preview">'+preview+'</span></span></button>';}).join('');box.querySelectorAll('[data-inbox-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.inboxFriend)));}
