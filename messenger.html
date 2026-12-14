@@ -122,6 +122,8 @@ html[data-messenger-theme="pixel"] body{background-color:#17132d;background-imag
 html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bubble{border-radius:5px;box-shadow:4px 4px 0 #0006}
 @media(max-width:560px){.featurebar{padding:10px}.feature-row select{max-width:100%;flex:1}.feature-row input[type=text]{flex:1;width:100%}.feature-btn{min-height:38px}}
 
+
+.music-player{margin:12px 0 15px;padding:14px;border:1px solid #9bdcff30;border-radius:16px;background:linear-gradient(145deg,#8bd5ff12,#ffffff05)}.music-player-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.music-player-head b{font-size:13px}.music-player-controls{display:flex;gap:7px;flex-wrap:wrap}.music-player-controls input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;background:#06172dcc;color:var(--text);padding:10px}.music-frame{margin-top:11px;min-height:84px;border-radius:12px;overflow:hidden;background:#020b16}.music-frame iframe{display:block;width:100%;height:166px;border:0}.music-placeholder{padding:24px 14px;text-align:center;color:var(--muted);font-size:12px}.msg-status{display:inline-flex;align-items:center;border:1px solid #8bd5ff35;background:#8bd5ff12;color:#d8f1ff;border-radius:20px;padding:3px 8px;font-size:10px;max-width:100%;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -354,6 +356,7 @@ async function refreshAccountRole(){
 }
 async function enter(u){
  updateAccountCard(u);
+ await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
  await loadSocial();await Promise.all([loadMessages(),loadPosts(),loadInbox()]);showInbox();subscribe();
 }
@@ -472,6 +475,49 @@ async function addMessageReaction(messageId,emoji){
  const row=historyRows.find(x=>String(x.id)===String(messageId));if(row)decorateMessages(historyRows);
 }
 
+
+async function loadMyStatus(){
+ if(!user)return;
+ const {data,error}=await sb.from('community_user_statuses').select('status_text,track_name,track_artist,track_provider,is_playing').eq('user_id',user.id).maybeSingle();
+ if(error){console.warn('Could not load own status:',error);$('savedStatusHint').textContent='Не удалось загрузить статус: '+(error.message||'ошибка базы');return;}
+ if(data){$('statusInput').value=data.status_text||'';$('savedStatusHint').textContent=data.is_playing&&data.track_name?'Сейчас играет: '+data.track_name+' · '+(data.track_artist||''):'Текущий статус сохранён и виден участникам.';}
+}
+function musicEmbedUrl(raw){
+ let u;try{u=new URL(raw.trim())}catch{return null;}
+ const host=u.hostname.toLowerCase().replace(/^www\./,'');
+ if(host==='open.spotify.com'){
+  const m=u.pathname.match(/^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)(?:\/|$)/);
+  return m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator':null;
+ }
+ if(host==='youtu.be'||host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){
+  const id=host==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v');
+  if(id&&/^[\w-]{11}$/.test(id))return 'https://www.youtube-nocookie.com/embed/'+id+'?rel=0';
+  const list=u.searchParams.get('list');if(list&&/^[\w-]+$/.test(list))return 'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list);
+ }
+ if(host==='soundcloud.com'||host==='on.soundcloud.com')return 'https://w.soundcloud.com/player/?url='+encodeURIComponent(u.href)+'&auto_play=false&hide_related=true&show_comments=false&visual=true';
+ if(host==='embed.music.apple.com')return u.href;
+ if(host==='music.apple.com'){
+  const path=u.pathname.replace(/^\//,'').replace(/\//g,'/');
+  return 'https://embed.music.apple.com/'+path+u.search;
+ }
+ return null;
+}
+function playMusicEmbed(){
+ const raw=$('musicUrlInput').value.trim(),src=musicEmbedUrl(raw);
+ if(!src){toast('Вставь ссылку на трек, альбом или плейлист Spotify, YouTube, SoundCloud или Apple Music.');return;}
+ const frame=$('musicPlayerFrame');frame.innerHTML='';
+ const iframe=document.createElement('iframe');iframe.src=src;iframe.title='Музыкальный плеер SNOWATMOSFER';iframe.loading='lazy';iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;frame.appendChild(iframe);
+ try{localStorage.setItem('snow-messenger-music-url',raw)}catch{}
+}
+function initMusicPlayer(){
+ const saved=localStorage.getItem('snow-messenger-music-url')||'';
+ $('musicUrlInput').value=saved;
+ $('musicPlayBtn').addEventListener('click',playMusicEmbed);
+ $('musicUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playMusicEmbed();}});
+ $('musicClearBtn').addEventListener('click',()=>{$('musicPlayerFrame').innerHTML='<div class="music-placeholder">Плеер очищен. Вставь другую ссылку, чтобы включить музыку.</div>';});
+ if(saved)playMusicEmbed();
+}
+
 let spotifyTimer=null,spotifyBusy=false;
 const spotifyKey=()=> 'snowatmosfer-spotify-'+user.id;
 const spotifyRedirect=()=>location.origin+location.pathname;
@@ -533,6 +579,7 @@ function startLocalPresence(){
 }
 
 function initMessengerExtras(){
+ initMusicPlayer();
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
  const theme=$('themeSelect'),savedTheme=localStorage.getItem(themeKey)||'snow';
  theme.value=['snow','matrix','retro','pixel'].includes(savedTheme)?savedTheme:'snow';
