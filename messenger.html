@@ -359,9 +359,9 @@ async function addFriend(){
    }
    const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
    if(error){console.error(error);toast(error.code==='23505'?'Запрос уже существует.':'Не удалось отправить запрос. Проверь права Supabase.');return;}
-   $('friendIdInput').value='';toast('Запрос отправлен: '+(target.display_name||'пользователю'));
+   $('friendIdInput').value='';await loadSocial();toast('Запрос отправлен: '+(target.display_name||'пользователю'));
   }catch(error){console.error(error);toast('Сбой соединения. Попробуй ещё раз.');}
-  finally{button.disabled=false;button.textContent='Добавить по ID';}
+  finally{button.disabled=false;button.textContent='Отправить запрос ↗';}
  }
  async function respondFriend(id,status){
  const {error}=await sb.from('community_friend_requests').update({status}).eq('id',id);
