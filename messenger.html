@@ -518,6 +518,7 @@ function renderMessages(rows){
 }
 function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
+ if(!user)return;
  const [profile,blocks,requests]=await Promise.all([
   sb.from('community_profiles').select('public_id,display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
@@ -879,13 +880,18 @@ async function refreshAccountRole(){
 }
 async function enter(u){
  messengerInitStarted=true;
+ user=u;
  updateAccountCard(u);
- startCallSignaling();
- await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
- showSection('chat');subscribe();
- loadMessages();
- Promise.allSettled([loadSocial(),loadPosts(),loadInbox()]);
+ showSection('chat');
+ subscribe();
+ // Render the community immediately; slow profile/status queries must not block the page.
+ setChatStatus('Загружаем сообщения…',false);
+ loadMessages().catch(error=>{console.error('Initial messages load:',error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);});
+ loadMyStatus().catch(error=>console.warn('Status load:',error));
+ loadSocial().catch(error=>console.error('Social load:',error));
+ loadPosts().catch(error=>console.error('Posts load:',error));
+ loadInbox().catch(error=>console.error('Inbox load:',error));
 }
 
 $('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
