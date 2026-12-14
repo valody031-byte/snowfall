@@ -417,7 +417,7 @@ async function decorateMessages(rows){
  if(!ids.length)return;
  const [reactions,statuses]=await Promise.all([
   sb.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',ids),
-  sb.from('community_user_statuses').select('user_id,status_text,track_name,track_artist,track_image,track_url,is_playing').in('user_id',[...new Set(live.map(m=>m.user_id))])
+  sb.from('community_user_statuses').select('user_id,status_text,track_name,track_artist,track_image,track_url,track_provider,is_playing').in('user_id',[...new Set(live.map(m=>m.user_id))])
  ]);
  extraReactionRows=reactions.error?[]:(reactions.data||[]);
  extraStatusMap={};(statuses.error?[]:(statuses.data||[])).forEach(x=>extraStatusMap[x.user_id]=x);
@@ -477,7 +477,7 @@ async function pollLocalPresence(){
   const data=await response.json();
   $('localAgentStatus').textContent=data.media?.playing
    ?'ПК · '+(data.media.provider||data.media.app||'Музыка')+': '+data.media.title+' — '+(data.media.artist||'')
-   :data.game?'ПК · Играет: '+data.game:'ПК · музыка и игры не обнаружены';
+   :data.game?'ПК · Активность: '+data.game:'ПК · музыка и игры не обнаружены';
   const signature=JSON.stringify(data);
   const media=data.media?.playing?data.media:null;
   const game=!media?data.game:null;
@@ -485,7 +485,7 @@ async function pollLocalPresence(){
   if(signature!==lastLocalPresence){
    lastLocalPresence=signature;
    if(active){
-    const row={user_id:user.id,status_text:media?'🎧 Сейчас слушает '+(media.provider||media.app||'музыку'): '🎮 Играет в '+game,track_name:media?.title||game,track_artist:media?.artist||null,track_image:null,track_url:media?.url||null,track_provider:media?.provider||(game?'PC game':null),is_playing:true,updated_at:new Date().toISOString()};
+    const row={user_id:user.id,status_text:media?'🎧 Сейчас слушает '+(media.provider||media.app||'музыку'): '🎮 '+game,track_name:media?.title||game,track_artist:media?.artist||null,track_image:null,track_url:media?.url||null,track_provider:media?.provider||(game?.includes('открыт')?'App':'PC game'),is_playing:true,updated_at:new Date().toISOString()};
     const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});
     if(error)throw error;
     localPresenceWasPublished=true;
