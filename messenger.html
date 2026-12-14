@@ -289,6 +289,33 @@ button.water-physics,.water-physics{position:relative!important;isolation:isolat
 .water-physics>.button-water-canvas{opacity:.9;transition:opacity .45s ease}
 .water-physics.water-frozen>.button-water-canvas{opacity:1}
 @media(prefers-reduced-motion:reduce){.water-physics{animation:none!important}}
+
+/* Bright silver-gray button theme */
+button,
+button:not(:disabled),
+.navbtn,
+.tab,
+.frienditem,
+.inbox-row,
+.messenger-bottom button,
+.back,.subtle,.mini-action,.friendadd button,.send,.chat-retry,
+.inbox-icon,#dmView .dm-back {
+  color:#202a35;
+  border-color:#dce2e8;
+  background:linear-gradient(180deg,#f8fafc 0%,#dfe4e9 48%,#cbd2d9 100%);
+  box-shadow:0 4px 0 #9da7b1,0 7px 16px #0003,inset 0 1px 0 #fff;
+}
+button:hover:not(:disabled),.navbtn:hover,.tab:hover,.frienditem:hover,.inbox-row:hover,
+.messenger-bottom button:hover,.back:hover,.subtle:hover,.mini-action:hover,
+.friendadd button:hover,.send:hover,.chat-retry:hover,.inbox-icon:hover,#dmView .dm-back:hover {
+  color:#111923;
+  border-color:#f5f7f9;
+  background:linear-gradient(180deg,#ffffff 0%,#e8edf1 48%,#d5dce2 100%);
+  box-shadow:0 5px 0 #8e99a4,0 10px 22px #0004,inset 0 1px 0 #fff;
+}
+button:active:not(:disabled) {transform:translateY(2px);box-shadow:0 2px 0 #8e99a4,0 4px 10px #0003,inset 0 1px 0 #fff;}
+button:disabled {filter:grayscale(.35);}
+button .water-canvas,button canvas {mix-blend-mode:soft-light;}
 </style>
 </head>
 <body>
