@@ -356,7 +356,7 @@ $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('f
 $('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;showInbox();});
 $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
- window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine){loadMessages();if(friendRows.length)loadInbox();}},12000);
+ window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine){loadMessages();loadSocial().then(()=>loadInbox()).catch(error=>console.warn('Social refresh failed',error));}},15000);
 initWinterSettings();
 })();
 </script>
