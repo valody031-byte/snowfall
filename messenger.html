@@ -467,6 +467,36 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
   background:linear-gradient(180deg,#684747,#513838)!important;
   border-color:#8c6262!important;color:#f0dada!important;
 }
+
+/* Mobile-first community tuning: responsive controls, less paint, no input zoom. */
+@media(max-width:760px),(pointer:coarse){
+ html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+ body{min-height:100dvh;background-attachment:scroll}
+ body:before{display:none!important}
+ .shell{width:calc(100% - 22px);padding:12px 0 28px}
+ .top{align-items:flex-start;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+ .top>*{min-width:0}
+ button,input,textarea,select{font-size:16px}
+ button,a{touch-action:manipulation}
+ input,textarea,select{max-width:100%;min-width:0}
+ img,video,canvas{max-width:100%;height:auto}
+ .panel,.card,.chat-panel,.feed-panel,.composer,.sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .panel,.card,.chat-panel,.feed-panel{box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+}
+@media(max-width:600px){
+ .shell{width:calc(100% - 16px);padding-top:9px}
+ .top{margin-bottom:14px}
+ .top button,.top a{min-height:40px}
+ .tabs{display:flex;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .messages,.message-list,.feed-list{max-height:none;overscroll-behavior:contain}
+ textarea{min-height:88px}
+}
+@media(max-width:390px){
+ .shell{width:calc(100% - 12px)}
+ .brand{font-size:14px;letter-spacing:1px}
+ .top{gap:7px}
+}
 </style>
 </head>
 <body>
