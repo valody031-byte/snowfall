@@ -640,11 +640,11 @@ function initButtonWaterPhysics(){
   const state={btn,c,ctx,w:0,h:0,d:1,ripples:[],drops:[],phase:Math.random()*6,mode:'water',lastX:.5,lastY:.5};
   function resize(){const rect=btn.getBoundingClientRect();state.d=Math.min(devicePixelRatio||1,1.35);state.w=Math.max(1,rect.width);state.h=Math.max(1,rect.height);c.width=Math.round(state.w*state.d);c.height=Math.round(state.h*state.d);c.style.width='100%';c.style.height='100%';ctx.setTransform(state.d,0,0,state.d,0,0);}
   state.resize=resize;resize();btn._waterState=state;
-  btn.addEventListener('pointerenter',()=>{state.mode='freeze';btn.classList.add('water-frozen');state.ripples.length=0;});
-  btn.addEventListener('pointerleave',()=>{state.mode='water';btn.classList.remove('water-frozen');});
+  btn.addEventListener('pointerenter',()=>{state.mode='freeze';btn.classList.add('water-frozen');state.ripples.length=0;wake(state);});
+  btn.addEventListener('pointerleave',()=>{state.mode='idle';btn.classList.remove('water-frozen');ctx.clearRect(0,0,state.w,state.h);active.delete(state);});
   btn.addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;state.lastX=x/state.w;state.lastY=y/state.h;if(state.mode==='water'){state.ripples.push({x,y,r:2,a:.7,s:1.15});if(state.ripples.length>7)state.ripples.shift();wake(state);}});
   btn.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const r=btn.getBoundingClientRect();state.ripples.push({x:e.clientX-r.left,y:e.clientY-r.top,r:2,a:.9,s:1.6});state.mode='water';wake(state);}});
-  btn.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){state.mode='freeze';btn.classList.add('water-frozen');}});
+  btn.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){state.mode='freeze';btn.classList.add('water-frozen');wake(state);}});
   if(!reduced){state.drops=Array.from({length:5},()=>({x:Math.random()*state.w,y:Math.random()*state.h,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.2,r:1+Math.random()*1.8}));}
   return state;
  }
@@ -652,7 +652,7 @@ function initButtonWaterPhysics(){
  function draw(t){raf=0;if(document.hidden)return;if(t-last<32){raf=requestAnimationFrame(draw);return;}last=t;
   for(const st of [...active]){
    const {ctx,w,h,btn}=st;ctx.clearRect(0,0,w,h);
-   if(st.mode==='water'){
+   if(st.mode==='water'||st.mode==='idle'){
     st.phase+=.055;const y0=h*.55;ctx.beginPath();ctx.moveTo(0,h);
     for(let x=0;x<=w+3;x+=3){const wave=Math.sin(x*.045+st.phase)*2.1+Math.sin(x*.018-st.phase*.8)*1.5;ctx.lineTo(x,y0+wave);}
     ctx.lineTo(w,h);ctx.closePath();const g=ctx.createLinearGradient(0,y0,0,h);g.addColorStop(0,'rgba(226,250,255,.52)');g.addColorStop(.55,'rgba(80,184,225,.30)');g.addColorStop(1,'rgba(14,86,132,.12)');ctx.fillStyle=g;ctx.fill();
