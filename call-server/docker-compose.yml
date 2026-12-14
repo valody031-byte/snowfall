@@ -47,15 +47,9 @@ services:
       - --no-tlsv1_1
       - --cert=/etc/coturn/certs/fullchain.pem
       - --pkey=/etc/coturn/certs/privkey.pem
-    ports:
-      - "3478:3478/udp"
-      - "3478:3478/tcp"
-      - "5349:5349/tcp"
-      - "5349:5349/udp"
-      - "49160-49200:49160-49200/udp"
+    network_mode: host
     volumes:
       - ./certs:/etc/coturn/certs:ro
-    networks: [calls]
 networks:
   calls:
     driver: bridge
