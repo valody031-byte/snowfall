@@ -746,7 +746,8 @@ function attachCallPeer(peerId,callId){
   if(state==='disconnected'||state==='failed'){
    callStatus(state==='failed'?'Связь потеряна. Перезапускаем соединение…':'Сеть нестабильна. Пытаемся восстановить звонок…');
    if(!callDisconnectTimer)callDisconnectTimer=setTimeout(()=>{
-    callDisconnectTimer=null;if(!activeCallId||!callIsCaller)return;
+    callDisconnectTimer=null;if(!activeCallId||!callPeerId)return;
+    if(!callIsCaller){sendCallSignal(callPeerId,activeCallId,'restart',{}).catch(()=>{});return;}
     const recreate=callRecoveryAttempts>=1;callRecoveryAttempts++;
     renegotiateCall(recreate).catch(e=>{console.warn('Reconnect failed:',e);callStatus('Не удалось восстановить связь. Проверяем сеть и TURN…');});
    },state==='failed'?1200:3200);
@@ -765,6 +766,10 @@ async function renegotiateCall(recreate=false){
 }
 async function receiveCallSignal(row){
  if(row.to_user!==user.id||row.from_user===user.id)return;
+ if(row.kind==='restart'){
+  if(row.call_id===activeCallId&&callIsCaller)renegotiateCall(false).catch(e=>console.warn('Remote restart request:',e));
+  return;
+ }
  if(row.kind==='ice'){
   if(row.call_id===activeCallId&&row.from_user===callPeerId&&callPc?.remoteDescription){try{await callPc.addIceCandidate(new RTCIceCandidate(row.payload.candidate));}catch(e){console.warn('ICE candidate:',e);}}
   else if(row.payload?.candidate){if(row.call_id===activeCallId)pendingIce.push(row.payload.candidate);else{const q=pendingIceByCall[row.call_id]||(pendingIceByCall[row.call_id]=[]);if(q.length<100)q.push(row.payload.candidate);}}
