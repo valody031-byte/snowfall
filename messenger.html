@@ -566,35 +566,71 @@ function renderAIHistory(){
 }
 function loadAIHistory(){try{const data=JSON.parse(localStorage.getItem(aiStorageKey())||'[]');aiHistory=Array.isArray(data)?data.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-20):[];}catch{aiHistory=[];}renderAIHistory();}
 function showAIError(message){const box=$('aiMessages'),row=document.createElement('div'),body=document.createElement('div');row.className='ai-message error';body.className='ai-message-body';body.textContent=message;row.append(body);box.append(row);box.scrollTop=box.scrollHeight;$('aiStatus').textContent='Не удалось получить ответ.';$('aiStatus').classList.add('error');}
+function getAIEditableTargets(){
+ const map={};
+ layoutTargets().forEach((el,i)=>{
+  const key=layoutKey(el,i);
+  map[key]={el,text:(el.textContent||'').trim().slice(0,100),tag:el.tagName.toLowerCase()};
+ });
+ return map;
+}
+function extractAIJson(raw){
+ let value=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ const first=value.indexOf('{'),last=value.lastIndexOf('}');
+ if(first<0||last<=first)throw new Error('ИИ не вернул план изменений в JSON. Попроси его повторить команду.');
+ return JSON.parse(value.slice(first,last+1));
+}
+async function applyAIWebsiteChanges(changes){
+ if(profileRole!=='owner')throw new Error('Изменять сайт через AI может только владелец.');
+ if(!Array.isArray(changes)||!changes.length)return false;
+ const targets=getAIEditableTargets(),prepared=[];
+ for(const item of changes.slice(0,12)){
+  if(!item||typeof item!=='object'||!targets[item.target])continue;
+  const key=item.target,v={...(layoutConfig.elements?.[key]||{})};
+  if(typeof item.text==='string')v.text=item.text.slice(0,300);
+  if(Number.isFinite(Number(item.x)))v.x=Math.max(-600,Math.min(600,Number(item.x)));
+  if(Number.isFinite(Number(item.y)))v.y=Math.max(-600,Math.min(600,Number(item.y)));
+  if(typeof item.underline==='boolean')v.underline=item.underline;
+  if(typeof item.underlineStyle==='string'&&['solid','dashed','dotted','double','wavy'].includes(item.underlineStyle))v.underlineStyle=item.underlineStyle;
+  if(typeof item.underlineColor==='string'&&/^#[0-9a-f]{6}$/i.test(item.underlineColor))v.underlineColor=item.underlineColor;
+  if(Number.isFinite(Number(item.underlineWidth)))v.underlineWidth=Math.max(1,Math.min(10,Number(item.underlineWidth)));
+  layoutConfig.elements[key]=v;
+  prepared.push({key,label:targets[key].text||targets[key].tag,el:targets[key].el});
+ }
+ if(!prepared.length)throw new Error('В плане нет подходящих элементов мессенджера. Уточни, какой текст или элемент изменить.');
+ const summary=prepared.map(x=>'• '+x.label).join('\n');
+ if(!confirm('AI подготовил изменения оформления мессенджера:\n\n'+summary+'\n\nПрименить и сохранить для всех участников?'))return false;
+ applyLayoutConfig();
+ try{await saveLayoutConfig();return true;}
+ catch(error){prepared.forEach(x=>{const el=x.el;const v=layoutConfig.elements[x.key];if(el&&v)el.style.translate=(Number(v.x)||0)+'px '+(Number(v.y)||0)+'px';});throw error;}
+}
 async function sendAIMessage(event){
  event?.preventDefault();if(aiBusy)return;
+ if(profileRole!=='owner'){showAIError('Изменять сайт через AI может только владелец.');return;}
  const input=$('aiInput'),content=input.value.trim();if(!content)return;
  aiHistory.push({role:'user',content});aiHistory=aiHistory.slice(-20);input.value='';saveAIHistory();renderAIHistory();
- aiBusy=true;$('aiSend').disabled=true;$('aiStatus').classList.remove('error');$('aiStatus').textContent='Локальная нейросеть думает…';
+ aiBusy=true;$('aiSend').disabled=true;$('aiStatus').classList.remove('error');$('aiStatus').textContent='Qwen3 анализирует запрос…';
  const typing=document.createElement('div');typing.className='ai-message';typing.id='aiTyping';const bubble=document.createElement('div');bubble.className='ai-message-body ai-typing';bubble.textContent='•••';typing.append(bubble);$('aiMessages').append(typing);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;
  try{
+  const targetList=Object.entries(getAIEditableTargets()).map(([key,v])=>({key,text:v.text,tag:v.tag}));
+  const system='Ты AI-помощник сайта SNOWATMOSFER. Пользователь — владелец сайта. Отвечай по-русски. Верни СТРОГО один JSON-объект без Markdown и без текста вокруг: {"reply":"короткий ответ пользователю","changes":[]}. Если пользователь просит ИЗМЕНИТЬ внешний вид или текст текущей страницы мессенджера, создай changes: массив объектов {"target":"layout-N","text":"новый текст","x":0,"y":0,"underline":false,"underlineStyle":"solid","underlineColor":"#8bd5ff","underlineWidth":2}. Указывай только нужные свойства. Координаты x/y — смещение в пикселях относительно текущего положения, диапазон от -600 до 600. Менять разрешено только перечисленные ниже элементы и только их текст, положение и подчёркивание. Используй target только из списка. Не выдумывай ключи. Для обычных вопросов changes оставь пустым. Не обещай изменения главной страницы, программного кода, функций или других файлов: этот редактор меняет только оформление и тексты страницы мессенджера. Доступные элементы: '+JSON.stringify(targetList);
   const response=await fetch('http://127.0.0.1:11434/api/chat',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    model:'qwen3:8b',
-    messages:[
-     {role:'system',content:'Ты локальный ИИ-помощник сайта SNOWATMOSFER. Отвечай естественно, полезно и по-русски, если пользователь не просит другой язык. Учитывай историю диалога. Не утверждай, что можешь управлять сайтом или выполнять действия, если это не было реально сделано.'},
-     ...aiHistory
-    ],
-    stream:false,
-    think:false,
-    options:{temperature:0.4,num_predict:700}
-   })
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({model:'qwen3:8b',messages:[{role:'system',content:system},...aiHistory],stream:false,think:false,format:'json',options:{temperature:0.2,num_predict:900}})
   });
   let result={};try{result=await response.json();}catch{}
   if(!response.ok)throw new Error(result.error||('Ollama вернула HTTP '+response.status));
-  const reply=result.message?.content?.trim();
-  if(!reply)throw new Error('Локальная модель не вернула текст.');
-  aiHistory.push({role:'assistant',content:reply});aiHistory=aiHistory.slice(-20);saveAIHistory();renderAIHistory();$('aiStatus').textContent='Локальная модель Ollama · история сохраняется в этом браузере.';
+  const raw=result.message?.content?.trim();if(!raw)throw new Error('Локальная модель не вернула текст.');
+  const plan=extractAIJson(raw);
+  const reply=String(plan.reply||'Готово.').slice(0,2500);
+  let changed=false;
+  if(Array.isArray(plan.changes)&&plan.changes.length)changed=await applyAIWebsiteChanges(plan.changes);
+  const finalReply=changed?reply+'\n\n✓ Изменения сохранены и уже видны всем участникам мессенджера.':reply;
+  aiHistory.push({role:'assistant',content:finalReply});aiHistory=aiHistory.slice(-20);saveAIHistory();renderAIHistory();
+  $('aiStatus').textContent=changed?'Изменения сайта сохранены в Supabase.':'Локальная модель Ollama · изменения применяются только после твоего подтверждения.';
  }catch(error){
-  console.error('Локальный ChatGPT:',error);$('aiTyping')?.remove();
-  let detail=error.message||'Не удалось подключиться к Ollama.';
+  console.error('AI website editor:',error);$('aiTyping')?.remove();
+  let detail=error.message||'Не удалось выполнить запрос.';
   if(error instanceof TypeError)detail='Не удалось подключиться к Ollama. Проверь, что Ollama запущена и разрешён доступ с сайта SNOWATMOSFER (OLLAMA_ORIGINS).';
   showAIError(detail);
  }
