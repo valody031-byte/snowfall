@@ -488,7 +488,7 @@ async function addFriend(){
  button.disabled=true;button.textContent='Поиск…';showStatus('Ищем пользователя '+id+'…');
  try{
   // Escape LIKE wildcards because underscores are literal parts of public IDs.
-  const pattern=id.replace(/[\\%_]/g,'\\id.replace(/[\\\\%_]/g,'\\\\$&')');
+  const pattern=id.replace(/[\\%_]/g,'\\$&');
   const {data:matches,error:findError}=await sb.from('community_profiles')
    .select('user_id,public_id,display_name').ilike('public_id',pattern).limit(3);
   if(findError){
