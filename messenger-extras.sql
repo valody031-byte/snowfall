@@ -78,3 +78,88 @@ using (
   user_id = auth.uid()
   or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner', 'editor')
 );
+
+
+-- ---------------------------------------------------------------------------
+-- Community visibility, self-service deletion, statuses and live chat fixes.
+-- Safe to run repeatedly in Supabase SQL Editor.
+-- ---------------------------------------------------------------------------
+
+-- Authenticated members can read the shared feed and general chat.
+grant select, insert, delete on public.community_messages to authenticated;
+grant select, insert, delete on public.community_posts to authenticated;
+grant select, insert, update on public.community_user_statuses to authenticated;
+
+drop policy if exists "SNOW members read community messages" on public.community_messages;
+create policy "SNOW members read community messages"
+on public.community_messages for select to authenticated using (true);
+
+drop policy if exists "SNOW members send own community messages" on public.community_messages;
+create policy "SNOW members send own community messages"
+on public.community_messages for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "SNOW authors and moderators delete messages" on public.community_messages;
+create policy "SNOW authors and moderators delete messages"
+on public.community_messages for delete to authenticated
+using (
+  user_id = auth.uid()
+  or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner','editor')
+);
+
+drop policy if exists "SNOW members read community posts" on public.community_posts;
+create policy "SNOW members read community posts"
+on public.community_posts for select to authenticated using (true);
+
+drop policy if exists "SNOW members create own posts" on public.community_posts;
+create policy "SNOW members create own posts"
+on public.community_posts for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "SNOW authors and moderators delete posts" on public.community_posts;
+create policy "SNOW authors and moderators delete posts"
+on public.community_posts for delete to authenticated
+using (
+  user_id = auth.uid()
+  or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner','editor')
+);
+
+drop policy if exists "SNOW members read all statuses" on public.community_user_statuses;
+create policy "SNOW members read all statuses"
+on public.community_user_statuses for select to authenticated using (true);
+
+drop policy if exists "SNOW members insert own status" on public.community_user_statuses;
+create policy "SNOW members insert own status"
+on public.community_user_statuses for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "SNOW members update own status" on public.community_user_statuses;
+create policy "SNOW members update own status"
+on public.community_user_statuses for update to authenticated
+using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Let a member remove their own uploaded post image; moderators may remove any.
+drop policy if exists "SNOW authors delete community images" on storage.objects;
+create policy "SNOW authors delete community images"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'community-images'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('owner','editor')
+  )
+);
+
+-- The general chat and feed must both be in the Realtime publication.
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_messages') then
+    alter publication supabase_realtime add table public.community_messages;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='community_posts') then
+    alter publication supabase_realtime add table public.community_posts;
+  end if;
+end $$;
+
+alter table public.community_messages replica identity full;
+alter table public.community_posts replica identity full;
