@@ -476,7 +476,7 @@ async function loadSocial(){
 }
 async function addFriend(){
  const input=$('friendIdInput'),status=$('friendStatus'),button=$('addFriendBtn');
- const rawId=input.value.trim().replace(/^ID\\s*:\\s*/i,'').replace(/^@/,'').trim();
+ const rawId=input.value.trim().replace(/^ID\s*:\s*/i,'').replace(/^@/,'').trim();
  const id=rawId.toLowerCase()==='u_uzaviqu_u'?'U_UzaviqU_U':rawId;
  const showStatus=(message,isError=false)=>{
   if(status){status.textContent=message;status.style.color=isError?'#ffb8b8':'#c9e8ff';}
@@ -488,7 +488,7 @@ async function addFriend(){
  button.disabled=true;button.textContent='Поиск…';showStatus('Ищем пользователя '+id+'…');
  try{
   // Escape LIKE wildcards because underscores are literal parts of public IDs.
-  const pattern=id.replace(/[\\\\%_]/g,'\\\\$&');
+  const pattern=id.replace(/[\\%_]/g,'\\id.replace(/[\\\\%_]/g,'\\\\$&')');
   const {data:matches,error:findError}=await sb.from('community_profiles')
    .select('user_id,public_id,display_name').ilike('public_id',pattern).limit(3);
   if(findError){
