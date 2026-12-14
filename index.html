@@ -451,6 +451,41 @@ body.light .cta{background:linear-gradient(115deg,#d7efff,#a9d9f5 60%,#c8e7fa)}
 @media(max-width:800px){.hero:after{inset:0 -8% 0}.orb{filter:saturate(1.05)}}
 @media(prefers-reduced-motion:reduce){.hero:after{animation:none}.game,.feature,.btn{transition:none}}
 
+
+/* SNOWATMOSFER — cinematic depth pass */
+:root{--cinema-glass:rgba(12,34,58,.62)}
+body{background-color:#020916}
+body:before{background:radial-gradient(420px circle at var(--mx,50vw) var(--my,50vh),rgba(176,231,255,.19),rgba(80,169,235,.055) 38%,transparent 72%),radial-gradient(ellipse at 50% 0%,rgba(38,113,177,.18),transparent 58%);mix-blend-mode:screen}
+.hero{min-height:660px}
+.hero-copy{max-width:640px}
+.hero .eyebrow{border-color:rgba(167,225,255,.38);box-shadow:0 0 34px rgba(89,190,255,.16),inset 0 1px 0 #fff5}
+h1{filter:drop-shadow(0 14px 36px rgba(79,170,235,.18))}
+.art{transform-style:preserve-3d}
+.orb{width:min(390px,78vw);height:min(390px,78vw);background:radial-gradient(circle at 29% 22%,#fff 0%,#e6fbff 5%,#a7e6ff 16%,#62b9ee 32%,#286b9f 57%,#0b2444 82%);box-shadow:inset -35px -38px 70px #031225,inset 14px 12px 34px #fff9,0 0 65px #67caff77,0 0 150px #439eea40,0 0 250px #439eea18}
+.orb:before{inset:-28px;border:1px solid #d5f5ff55;box-shadow:0 0 55px #8bdcff40,inset 0 0 30px #bdeeff20}
+.orb:after{content:"";position:absolute;inset:7% 9% 48%;border-radius:50%;background:linear-gradient(180deg,#fff9,transparent);filter:blur(16px);pointer-events:none}
+.moon{width:clamp(62px,9vw,108px);height:clamp(62px,9vw,108px);background:radial-gradient(circle at 32% 28%,#fff,#d7f3ff 58%,#8bc8ed);box-shadow:0 0 28px #fff,0 0 85px #9bdcffcc,0 0 150px #72caff66}
+.mountain{height:205px;filter:drop-shadow(0 -12px 24px #9de0ff77);background:linear-gradient(155deg,#fff 0%,#d6f1ff 22%,#83c6e8 55%,#16446e 100%)}
+.mountain.back{height:165px;opacity:.5;filter:blur(.3px) drop-shadow(0 -8px 18px #9de0ff55)}
+.floating-card{border-color:#d9f5ff66;background:linear-gradient(140deg,rgba(226,247,255,.24),rgba(86,154,207,.075));box-shadow:0 24px 70px #0006,inset 0 1px 0 #ffffff55,0 0 32px #7bcfff12}
+.game,.feature,.premium-card,.community-tile,.download-panel,.cta{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 55px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)}
+.game{border-color:rgba(168,222,255,.22)}
+.game-art{height:205px}
+.game-art:after{background:linear-gradient(180deg,rgba(3,14,29,.02),rgba(3,14,29,.72))}
+.game-art .emoji{font-size:clamp(66px,7vw,88px);filter:drop-shadow(0 15px 26px #001326cc) drop-shadow(0 0 25px #bdeeff55)}
+.aurora{background:radial-gradient(ellipse at 50% 18%,#c2f5ff 0%,#55c4e8 20%,#256d9e 54%,#091c39 100%)}
+.ice{background:radial-gradient(ellipse at 32% 12%,#fff 0%,#a8e8ff 20%,#4b9ed0 50%,#102b50 100%)}
+.night{background:radial-gradient(ellipse at 70% 12%,#e0e5ff 0%,#9b9fea 18%,#515a9d 50%,#101d42 100%)}
+.game:hover,.feature:hover,.premium-card:hover,.community-tile:hover{border-color:#a8e6ff99;box-shadow:0 28px 75px rgba(53,155,220,.19),inset 0 1px 0 #ffffff22}
+.btn.primary,.play{box-shadow:0 10px 32px rgba(86,190,255,.3),inset 0 1px 0 #fff}
+.btn.primary:hover,.play:hover{filter:brightness(1.08);box-shadow:0 14px 42px rgba(86,190,255,.43),inset 0 1px 0 #fff}
+body.light .orb{background:radial-gradient(circle at 29% 22%,#fff 0%,#f3fdff 6%,#d1f2ff 20%,#83c8ed 48%,#3679aa 82%);box-shadow:inset -28px -30px 55px #28618a44,inset 14px 12px 32px #fff,0 0 75px #69bff077,0 0 160px #3d9fff30}
+body.light .mountain{background:linear-gradient(155deg,#fff 0%,#e6f7ff 28%,#a9d8f0 62%,#5e9ec8 100%)}
+body.light .game,body.light .feature,body.light .premium-card,body.light .community-tile{box-shadow:0 18px 48px rgba(50,112,151,.13),inset 0 1px 0 #fff}
+@media(max-width:800px){.hero{min-height:0}.art{height:360px}.orb{width:min(300px,72vw);height:min(300px,72vw)}.mountain{height:150px}.floating-card{padding:12px 14px}}
+@media(max-width:540px){.art{height:315px}.orb{width:235px;height:235px}.mountain{height:125px}.game-art{height:185px}}
+@media(prefers-reduced-motion:reduce){.orb,.floating-card,.hero:after{animation:none!important}}
+
 </style>
 </head>
 <body>
