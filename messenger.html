@@ -291,6 +291,7 @@ async function loadSocial(){
  const incoming=(requests.data||[]).filter(x=>x.status==='pending'&&x.addressee_id===user.id);
  const profiles=friendIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url').in('user_id',friendIds):{data:[]};
  friendRows=profiles.data||[];
+ if(historyRows.length)decorateMessages(historyRows).catch(e=>console.warn('Friend status refresh failed:',e));
  const aliases=getFriendAliases();
  const friendMarkup=friendRows.map(p=>'<div class="frienditem frienditem-managed"><button class="friend-open" type="button" data-friend="'+esc(p.user_id)+'"><span class="friendpic">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':esc(initials(aliases[p.user_id]||p.display_name)))+'</span><span><b>'+esc(aliases[p.user_id]||p.display_name)+'</b><br><span class="hint">'+esc(p.public_id)+'</span></span></button><button class="friend-rename" type="button" data-rename-friend="'+esc(p.user_id)+'" title="Изменить имя">✎</button></div>').join('')||'<div class="hint">Пока нет друзей.</div>';
  const requestsMarkup=incoming.map(x=>'<div class="frienditem"><span>Запрос в друзья</span><button class="mini-action" data-accept="'+x.id+'">Принять</button></div>').join('');
