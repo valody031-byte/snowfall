@@ -567,7 +567,6 @@ html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom
 html.scroll-lens-down #scrollLensTop{transform:scaleY(var(--elastic-top,1))}html.scroll-lens-down #scrollLensBottom{transform:scaleY(var(--elastic-bottom,.22))}
 html.scroll-lens-up #scrollLensBottom{transform:scaleY(var(--elastic-bottom,1))}html.scroll-lens-up #scrollLensTop{transform:scaleY(var(--elastic-top,.22))}
 body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222,243,255,.2);border-color:rgba(70,145,190,.25);box-shadow:0 8px 26px rgba(70,145,190,.12)}
-html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom{display:none!important}
 @media(prefers-reduced-motion:reduce){#scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}}
 @media(max-width:700px){#scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:blur(1.5px) saturate(1.35);backdrop-filter:blur(1.5px) saturate(1.35)}}
 
@@ -963,7 +962,7 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
 /* Premium glass magnifier + elastic edge response. */
 (()=> {
  const root=document.documentElement;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||root.classList.contains('effects-reduced'))return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const top=document.createElement('div'),bottom=document.createElement('div');
  top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
  let lastY=window.scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
