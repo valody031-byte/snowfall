@@ -30,7 +30,7 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin d
 sudo apt install -y certbot
 sudo certbot certonly --standalone -d calls.example.com
 ```
-Скопируй сертификат в каталог проекта:
+Перед запуском замени `calls.example.com` в `call-server/Caddyfile` на свой поддомен. Скопируй сертификат в каталог проекта:
 ```bash
 mkdir -p certs
 sudo cp /etc/letsencrypt/live/calls.example.com/fullchain.pem certs/
@@ -86,7 +86,7 @@ docker compose logs -f
 const CALL_SERVER_HTTP = 'https://calls.example.com';
 const CALL_SERVER_WS = 'wss://calls.example.com/ws';
 ```
-на свой поддомен, если используешь другое имя. После этого закоммить messenger.html и дождись GitHub Pages.
+на свой поддомен, если используешь другое имя. Тот же домен должен стоять в Caddyfile, TURN_REALM и TURN_TLS_HOST в `.env`. После этого закоммить messenger.html и дождись GitHub Pages.
 
 ## Важно
 
