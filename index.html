@@ -554,47 +554,34 @@ html.performance-lite .magic-trail{display:none!important}
   .snow .flake, .orb, .floating-card, .spark { animation:none !important; }
 }
 
-/* Scroll-edge liquid magnifier: appears while scrolling, then softly fades. */
-#scrollLensTop,#scrollLensBottom{
- position:fixed;left:0;right:0;height:clamp(42px,8vh,76px);z-index:70;
- pointer-events:none;opacity:0;transform:scaleY(.82);
- transition:opacity .62s ease,transform .62s cubic-bezier(.2,.8,.2,1);
- -webkit-backdrop-filter:blur(1.6px) saturate(1.45) contrast(1.08);
- backdrop-filter:blur(1.6px) saturate(1.45) contrast(1.08);
-}
-#scrollLensTop{top:0;transform-origin:top;
- background:linear-gradient(180deg,rgba(190,232,255,.19),rgba(145,210,255,.075) 48%,transparent);
- border-bottom:1px solid rgba(205,240,255,.2);
- box-shadow:0 7px 22px rgba(80,175,235,.10);
-}
-#scrollLensBottom{bottom:0;transform-origin:bottom;
- background:linear-gradient(0deg,rgba(190,232,255,.19),rgba(145,210,255,.075) 48%,transparent);
- border-top:1px solid rgba(205,240,255,.2);
- box-shadow:0 -7px 22px rgba(80,175,235,.10);
-}
-#scrollLensTop:after,#scrollLensBottom:after{
- content:"";position:absolute;left:0;right:0;height:1px;opacity:.7;
- background:linear-gradient(90deg,transparent,rgba(222,247,255,.55),transparent);
-}
-#scrollLensTop:after{bottom:5px}
-#scrollLensBottom:after{top:5px}
-html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom{
- opacity:1;transform:scaleY(1);
-}
-body.light #scrollLensTop,body.light #scrollLensBottom{
- -webkit-backdrop-filter:blur(1.8px) saturate(1.35) brightness(1.06);
- backdrop-filter:blur(1.8px) saturate(1.35) brightness(1.06);
- background-color:rgba(222,243,255,.12);
- border-color:rgba(70,145,190,.18);
-}
-html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom{display:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){
- #scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}
-}
-@media(max-width:700px){
- #scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:blur(1px) saturate(1.25);backdrop-filter:blur(1px) saturate(1.25)}
-}
 
+/* Elastic edge pull: top and bottom bend with scroll velocity, then spring back. */
+#scrollLensTop,#scrollLensBottom{
+ position:fixed;left:0;right:0;height:var(--elastic-size,42px);z-index:70;
+ pointer-events:none;opacity:0;will-change:transform,opacity;
+ transition:transform .42s cubic-bezier(.18,.75,.22,1),opacity .35s ease;
+ -webkit-backdrop-filter:blur(1px) saturate(1.25);
+ backdrop-filter:blur(1px) saturate(1.25);
+}
+#scrollLensTop{top:0;transform-origin:top;transform:scaleY(.08) translateY(-45%); 
+ background:linear-gradient(180deg,rgba(174,225,255,.19),rgba(145,210,255,.08) 58%,transparent);
+ border-bottom:1px solid rgba(205,240,255,.2);
+}
+#scrollLensBottom{bottom:0;transform-origin:bottom;transform:scaleY(.08) translateY(45%);
+ background:linear-gradient(0deg,rgba(174,225,255,.19),rgba(145,210,255,.08) 58%,transparent);
+ border-top:1px solid rgba(205,240,255,.2);
+}
+#scrollLensTop:after,#scrollLensBottom:after{content:"";position:absolute;left:0;right:0;height:2px;opacity:.65;background:linear-gradient(90deg,transparent,rgba(226,248,255,.7),transparent)}
+#scrollLensTop:after{bottom:4px}#scrollLensBottom:after{top:4px}
+html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom{opacity:1}
+html.scroll-lens-down #scrollLensTop{transform:scaleY(var(--elastic-top,1)) translateY(0)}
+html.scroll-lens-down #scrollLensBottom{transform:scaleY(var(--elastic-bottom,.35)) translateY(0)}
+html.scroll-lens-up #scrollLensBottom{transform:scaleY(var(--elastic-bottom,1)) translateY(0)}
+html.scroll-lens-up #scrollLensTop{transform:scaleY(var(--elastic-top,.35)) translateY(0)}
+body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222,243,255,.12);border-color:rgba(70,145,190,.18)}
+html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom{display:none!important}
+@media(prefers-reduced-motion:reduce){#scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}}
+@media(max-width:700px){#scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -958,21 +945,39 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
  const lowMemory=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4;
  const fewCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency<=4;
  const touchPhone=matchMedia('(max-width:700px) and (pointer:coarse)').matches;
- document.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
-}catch{}})();
-
-/* Lightweight scroll lens: no animation loop, only a passive scroll listener. */
+ docu/* Elastic scroll pull: short velocity impulse with a smooth spring-back. */
 (()=> {
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('effects-reduced'))return;
+ const root=document.documentElement;
  const top=document.createElement('div'),bottom=document.createElement('div');
- top.id='scrollLensTop';bottom.id='scrollLensBottom';
- document.body.append(top,bottom);
- let stopTimer=0;
- const show=()=>{
-  document.documentElement.classList.add('scroll-lens-active');
-  clearTimeout(stopTimer);
-  stopTimer=setTimeout(()=>document.documentElement.classList.remove('scroll-lens-active'),680);
+ top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
+ let lastY=scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
+ let velocity=0;
+ const paint=()=>{
+  raf=0;
+  const now=performance.now(),y=scrollY,dt=Math.max(8,now-lastTime);
+  const delta=y-lastY;lastY=y;lastTime=now;
+  velocity=Math.max(-1,Math.min(1,delta/dt*1.7));
+  if(Math.abs(delta)>0.1){
+   const strength=Math.min(1,Math.abs(velocity));
+   const activeEdge=.48+strength*.9;
+   const oppositeEdge=.16+strength*.22;
+   root.style.setProperty('--elastic-top',(velocity>0?activeEdge:oppositeEdge).toFixed(2));
+   root.style.setProperty('--elastic-bottom',(velocity<0?activeEdge:oppositeEdge).toFixed(2));
+   root.classList.toggle('scroll-lens-down',velocity>0);
+   root.classList.toggle('scroll-lens-up',velocity<0);
+   root.classList.add('scroll-lens-active');
+   clearTimeout(fadeTimer);clearTimeout(releaseTimer);
+   fadeTimer=setTimeout(()=>{
+    root.style.setProperty('--elastic-top','.08');root.style.setProperty('--elastic-bottom','.08');
+    root.classList.remove('scroll-lens-down','scroll-lens-up');
+    releaseTimer=setTimeout(()=>root.classList.remove('scroll-lens-active'),420);
+   },95);
+  }
  };
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
+ addEventListener('touchmove',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
+})();
  addEventListener('scroll',show,{passive:true});
  addEventListener('touchmove',show,{passive:true});
 })();
