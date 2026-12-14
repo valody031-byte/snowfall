@@ -923,15 +923,18 @@ $('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-de
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
-let messengerInitStarted=false;
+let messengerInitStarted=false,initInProgress=false;
 async function init(){
- if(messengerInitStarted&&user)return;
- const {data,error}=await sb.auth.getSession();
- if(error){console.error(error);showLogin();return;}
- if(!data.session){showLogin();return;}
- const {data:authData,error:authError}=await sb.auth.getUser();
- if(authError){console.error(authError);showLogin();return;}
- await enter(authData.user||data.session.user);
+ if(initInProgress||(messengerInitStarted&&user))return;
+ initInProgress=true;
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(error){console.error(error);showLogin();return;}
+  if(!data.session){showLogin();return;}
+  const {data:authData,error:authError}=await sb.auth.getUser();
+  if(authError){console.error(authError);showLogin();return;}
+  await enter(authData.user||data.session.user);
+ }finally{initInProgress=false;}
 }
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(callChannel){sb.removeChannel(callChannel);callChannel=null;}if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
