@@ -275,8 +275,10 @@ let messagesLoading=false;
  async function loadMessages(){
   if(messagesLoading||!user)return;messagesLoading=true;
   try{
-   const {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(150);
+   let {data,error}=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(150);
+   if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at').order('created_at',{ascending:true}).limit(150);data=fallback.data;error=fallback.error;}
    if(error){console.error(error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);return;}
+   sb.from('community_messages').delete().eq('user_id',user.id).lt('expires_at',new Date().toISOString()).then(()=>{}).catch(()=>{});
    await cacheProfiles(data||[]);renderMessages(data||[]);setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединение.',false);
   }catch(error){console.error(error);setChatStatus('Ошибка соединения с чатом. Нажми «Повторить».',true);}
   finally{messagesLoading=false;}
@@ -288,7 +290,8 @@ let messagesLoading=false;
   if(!navigator.onLine){setChatStatus('Нет подключения к интернету. Сообщение осталось в поле.',true);toast('Нет интернета — сообщение не отправлено.');return;}
   const btn=$('sendButton');btn.disabled=true;btn.textContent='Отправка…';
   try{
-   const {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body,expires_at:messageExpiry()});
+   let {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body,expires_at:messageExpiry()});
+   if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});error=fallback.error;}
    if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Текст сохранён в поле — попробуй ещё раз.');setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
    input.value='';setChatStatus('Сообщение отправлено.',false);await loadMessages();input.focus();
   }catch(error){console.error(error);setChatStatus('Сбой сети. Текст сообщения сохранён — повтори отправку.',true);toast('Не удалось связаться с сервером.');}
@@ -325,7 +328,7 @@ function subscribe(){
  if(feedChannel)sb.removeChannel(feedChannel);
  if(inboxChannel)sb.removeChannel(inboxChannel);
  inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).subscribe();
- messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Прямое обновление временно недоступно. Включена повторная проверка чата.',false);}});
+ messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(historyRows.length)decorateMessages(historyRows);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Прямое обновление временно недоступно. Включена повторная проверка чата.',false);}});
   feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
 }
 function updateAccountCard(u){
