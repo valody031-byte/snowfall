@@ -635,12 +635,16 @@ async function getCallMedia(video){
  try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});}
  catch(e){throw Error(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере в браузере.':e.name==='NotFoundError'?'Не найдены микрофон или камера.':'Не удалось включить микрофон/камеру: '+e.message);}
 }
+async function waitForIceGathering(pc){
+ if(pc.iceGatheringState==='complete')return;
+ await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve();};const check=()=>{if(pc.iceGatheringState==='complete')finish();};pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,7000);});
+}
 function attachCallPeer(peerId,callId){
  callPc=new RTCPeerConnection(rtcConfig);callRemoteStream=new MediaStream();
  $('remoteCallVideo').muted=true;$('localCallVideo').muted=true;
  $('remoteCallVideo').srcObject=callRemoteStream;$('remoteCallAudio').srcObject=callRemoteStream;
  callPc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>callRemoteStream.addTrack(t));if(!e.streams[0])callRemoteStream.addTrack(e.track);};
- callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal(peerId,callId,'ice',{candidate:e.candidate.toJSON()}).catch(err=>console.warn('ICE send failed',err));};
+ callPc.onicecandidate=null; // Complete SDP sent after ICE gathering.
  callPc.onconnectionstatechange=()=>{
   const state=callPc?.connectionState;if(!state)return;
   $('callStatus').textContent=state==='connected'?'Соединение установлено':state==='connecting'?'Соединяем…':state==='disconnected'?'Связь прервалась, пытаемся восстановить…':state==='failed'?'Не удалось соединиться. Проверьте сеть и разрешения.':state==='closed'?'Звонок завершён':'Ожидание соединения…';
@@ -658,7 +662,7 @@ async function beginCall(video){
  try{
   callLocalStream=await getCallMedia(video);$('localCallVideo').srcObject=callLocalStream;$('localCallVideo').style.display=video?'block':'none';$('remoteCallVideo').style.display=video?'block':'none';
   attachCallPeer(callPeerId,activeCallId);
-  const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);
+  const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);$('callStatus').textContent='Подготавливаем соединение…';await waitForIceGathering(callPc);
   await sendCallSignal(callPeerId,activeCallId,'offer',{sdp:callPc.localDescription.toJSON(),mode:callMode,name:profileName});
   $('callStatus').textContent='Вызов отправлен. Ожидаем ответа…';$('activeCallActions').hidden=false;
  }catch(e){toast(e.message||'Не удалось начать звонок.');resetCallUi();}
@@ -684,12 +688,13 @@ async function receiveCallSignal(row){
 }
 async function acceptIncomingCall(){
  if(!activeCallId||!pendingCallOffer||!callPeerId)return;
- $('incomingCallActions').hidden=true;$('callStatus').textContent='Запрашиваем доступ к устройствам…';
+ $('incomingCallBar').hidden=true;$('incomingCallActions').hidden=true;$('callOverlay').hidden=false;$('callStatus').textContent='Открываем личный чат…';
  try{
-  callLocalStream=await getCallMedia(callMode==='video');$('localCallVideo').srcObject=callLocalStream;
+  await openDirectChat(callPeerId);$('callOverlay').hidden=false;$('callTitle').textContent=(callMode==='video'?'Видеозвонок · ':'Аудиозвонок · ')+$('dmTitle').textContent;
+  $('callStatus').textContent='Подключаем микрофон и соединяем…';callLocalStream=await getCallMedia(callMode==='video');$('localCallVideo').srcObject=callLocalStream;
   attachCallPeer(callPeerId,activeCallId);
   await callPc.setRemoteDescription(new RTCSessionDescription(pendingCallOffer));
-  const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);
+  const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);$('callStatus').textContent='Подготавливаем ответ…';await waitForIceGathering(callPc);
   await sendCallSignal(callPeerId,activeCallId,'answer',{sdp:callPc.localDescription.toJSON()});
   $('activeCallActions').hidden=false;$('callStatus').textContent='Ответ отправлен. Подключаемся…';
  }catch(e){toast(e.message||'Не удалось принять звонок.');await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
