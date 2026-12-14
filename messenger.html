@@ -998,6 +998,7 @@ async function enter(u){
  messengerInitStarted=true;
  user=u;
  updateAccountCard(u);
+ initLayoutEditor();
  $('needLogin').hidden=true;
  $('community').hidden=false;
  showSection('chat');
