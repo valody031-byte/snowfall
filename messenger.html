@@ -445,6 +445,28 @@ button:disabled{filter:grayscale(.25);opacity:.58}
 .ai-messages{display:flex;flex:1;flex-direction:column;gap:15px;overflow:auto;padding:22px clamp(12px,3vw,30px)}.ai-message{display:flex;gap:10px;max-width:88%;align-items:flex-start}.ai-message.user{align-self:flex-end;flex-direction:row-reverse}.ai-message-avatar{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:11px;background:#163653;color:#cfeeff;font-size:14px}.ai-message.user .ai-message-avatar{background:#31516d}.ai-message-body{padding:12px 15px;border:1px solid #9bdcff20;border-radius:5px 16px 16px 16px;background:#10273d;color:#e8f4fc;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.ai-message.user .ai-message-body{border-radius:16px 5px 16px 16px;background:#183c5b}.ai-message.error .ai-message-body{border-color:#b86b6b66;color:#ffd2d2}.ai-typing{color:#9fc4df;letter-spacing:3px;animation:aiPulse 1s ease-in-out infinite alternate}@keyframes aiPulse{from{opacity:.45}to{opacity:1}}
 .ai-status{padding:5px 18px;color:#8eabc2;font-size:10px}.ai-composer{display:flex;align-items:flex-end;gap:9px;margin:8px 14px 0;padding:8px 9px 8px 15px;border:1px solid #82c9f044;border-radius:18px;background:#0d2439;box-shadow:0 8px 28px #0004}.ai-composer textarea{flex:1;min-width:0;max-height:150px;resize:vertical;border:0;outline:0;background:transparent;color:#effaff;font:13px/1.5 inherit;padding:7px 0}.ai-composer textarea::placeholder{color:#7897b1}.ai-composer button{width:42px;height:42px;flex:0 0 42px;border-radius:13px!important;background:#315a79!important;background-image:none!important;color:#f1faff!important;border:1px solid #6d9cbd!important;font-size:24px!important;font-weight:800;box-shadow:none!important}.ai-composer button:disabled{opacity:.5}.ai-disclaimer{text-align:center;padding:10px 8px 13px;color:#7794ac;font-size:9px}.ai-status.error{color:#ffb7b7}
 @media(max-width:700px){#aiView{min-height:540px}.ai-shell{height:calc(100dvh - 300px);min-height:460px;border-radius:17px}.ai-message{max-width:96%}.ai-welcome{padding:22px 14px}.ai-welcome h3{font-size:20px}}
+
+/* Neutral soft-gray buttons: slightly brighter than panels, never white. */
+button,.send,.friendadd button,.mini-action,.feature-btn,.request-accept,.request-reject,.attach-btn,.inbox-icon,.navbtn.active,.reply-action{
+  background-image:linear-gradient(180deg,#77797c,#626467)!important;
+  background-color:#696b6e!important;
+  border-color:#898b8e!important;
+  color:#f0f0f0!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -3px 4px rgba(0,0,0,.18),0 3px 0 #414346,0 6px 14px rgba(0,0,0,.18)!important;
+}
+@media (hover:hover) and (pointer:fine){
+  button:hover,.send:hover,.friendadd button:hover,.mini-action:hover,.feature-btn:hover,.request-accept:hover,.request-reject:hover,.attach-btn:hover,.inbox-icon:hover,.navbtn.active:hover,.reply-action:hover{
+    background-image:linear-gradient(180deg,#85878a,#6d6f72)!important;
+    filter:brightness(1.04)!important;
+  }
+}
+button:active,.send:active,.friendadd button:active,.mini-action:active,.feature-btn:active,.request-accept:active,.request-reject:active,.attach-btn:active,.inbox-icon:active,.navbtn.active:active,.reply-action:active{
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.14),0 1px 0 #414346!important;
+}
+.delete-action,.delete-action:hover{
+  background:linear-gradient(180deg,#684747,#513838)!important;
+  border-color:#8c6262!important;color:#f0dada!important;
+}
 </style>
 </head>
 <body>
