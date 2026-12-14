@@ -956,7 +956,7 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
  const lowMemory=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4;
  const fewCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency<=4;
  const touchPhone=matchMedia('(max-width:700px) and (pointer:coarse)').matches;
- ment.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
+ document.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
  }catch(e){}
 })();
 
