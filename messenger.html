@@ -137,7 +137,8 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 
 <section class="view" id="chat"><div class="viewhead"><h2>Все участники</h2><span class="hint" id="messageCount">Общая комната</span></div><div class="featurebar" id="messengerExtras">
 <div><div class="feature-row"><label for="historySlider">⏳ Машина времени</label><span class="feature-muted" id="historyTime">Последние сообщения</span></div><input id="historySlider" type="range" min="0" max="0" value="0" disabled aria-label="Просмотр истории чата"><div class="feature-muted">Передвигай ползунок, чтобы посмотреть переписку на выбранный момент.</div></div>
-<div class="feature-row"><label for="statusInput">Статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button></div>
+<div class="feature-row"><label for="statusInput">Мой статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button><span class="feature-muted" id="savedStatusHint">Статус виден участникам сообщества.</span></div>
+<div class="music-player"><div class="music-player-head"><b>🎵 Музыка прямо в мессенджере</b><span class="feature-muted">Spotify · YouTube · SoundCloud · Apple Music</span></div><div class="music-player-controls"><input id="musicUrlInput" type="url" placeholder="Вставь ссылку на трек, альбом или плейлист"><button class="feature-btn" id="musicPlayBtn" type="button">Открыть</button><button class="feature-btn" id="musicClearBtn" type="button">Очистить</button></div><div id="musicPlayerFrame" class="music-frame"><div class="music-placeholder">Вставь ссылку на Spotify, YouTube, SoundCloud или Apple Music — плеер появится здесь.</div></div></div>
 <div class="feature-row"><label for="spotifyClientId">Музыка и игры</label><input id="spotifyClientId" type="text" placeholder="Spotify Client ID (необязательно)"><button class="feature-btn" id="spotifyConnectBtn" type="button">Spotify</button><button class="feature-btn" id="spotifyDisconnectBtn" type="button">Отключить Spotify</button><span class="feature-muted" id="spotifyStatus">Spotify · отключён</span><span class="feature-muted" id="localAgentStatus">Яндекс Музыка · YouTube Music · Apple Music · SoundCloud · Steam и игры: помощник Windows не подключён.</span><a class="feature-btn" href="presence-agent/README.md" target="_blank" rel="noopener">Как включить автостатус</a></div>
 <div class="feature-row"><label for="themeSelect">Тема</label><select id="themeSelect"><option value="snow">Зимняя</option><option value="matrix">Матрица</option><option value="retro">Ретро-терминал</option><option value="pixel">Пиксель-арт</option></select><label class="feature-btn" for="wallpaperFile">Свои обои</label><input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="feature-btn" id="clearWallpaperBtn" type="button">Сбросить фон</button></div>
 <div class="feature-row"><label for="expirySelect">Удаление сообщения</label><select id="expirySelect"><option value="0">Не удалять</option><option value="30">Через 30 секунд</option><option value="300">Через 5 минут</option><option value="3600">Через 1 час</option><option value="86400">Через сутки</option></select><span class="feature-muted">Настройка действует на следующее сообщение.</span></div>
@@ -357,6 +358,7 @@ async function refreshAccountRole(){
 async function enter(u){
  updateAccountCard(u);
  await loadMyStatus();
+ await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
  await loadSocial();await Promise.all([loadMessages(),loadPosts(),loadInbox()]);showInbox();subscribe();
 }
@@ -380,11 +382,12 @@ async function deleteCommunityMessage(id){
 }
 async function deleteCommunityPost(id){
  const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!canDeleteContent(row))return;
- if(!confirm('Удалить эту публикацию для всех участников?'))return;
+ if(!confirm('Удалить свою публикацию? Её больше не увидят участники.'))return;
  const {error}=await sb.from('community_posts').delete().eq('id',id);
- if(error){console.error(error);toast('Не удалось удалить публикацию. Проверь SQL-права в Supabase.');return;}
+ if(error){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error.message||'проверь права Supabase'));return;}
+ lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
  if(row.storage_path){const removed=await sb.storage.from('community-images').remove([row.storage_path]);if(removed.error)console.warn('Post image cleanup failed:',removed.error);}
- lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);toast('Публикация удалена у всех.');
+ toast('Твоя публикация удалена.');
 }
 $('messages').addEventListener('click',async e=>{
  const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
@@ -590,7 +593,7 @@ function initMessengerExtras(){
  $('wallpaperFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){toast('Выбери PNG, JPG или WEBP до 2 МБ.');e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(wallKey,reader.result);applyWallpaper(reader.result);toast('Обои установлены на этом устройстве.');}catch{toast('Не хватило места для сохранения обоев.');}};reader.readAsDataURL(file);});
  $('clearWallpaperBtn').addEventListener('click',()=>{localStorage.removeItem(wallKey);applyWallpaper('');toast('Фон сброшен.');});
  $('historySlider').addEventListener('input',e=>{historyLimit=Number(e.target.value);renderMessages(historyRows);});
- $('saveStatusBtn').addEventListener('click',async()=>{const value=$('statusInput').value.trim();if(!value){toast('Напиши статус.');return;}const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:value,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){toast('Статусы ещё не настроены. Выполни messenger-extras.sql в Supabase.');return;}toast('Статус обновлён!');await loadMessages();});
+ $('saveStatusBtn').addEventListener('click',async()=>{const value=$('statusInput').value.trim();if(!value){toast('Напиши статус.');return;}const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:value,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){console.error('Status save failed:',error);$('savedStatusHint').textContent='Ошибка сохранения: '+(error.message||'проверь SQL');toast('Не удалось сохранить статус.');return;}$('savedStatusHint').textContent='✓ Сохранено и опубликовано для всех.';toast('Статус сохранён!');await loadMessages();await loadMyStatus();});
  $('messages').addEventListener('click',async e=>{const reaction=e.target.closest('[data-react]');if(reaction){await addMessageReaction(reaction.dataset.messageId,reaction.dataset.react);return;}const custom=e.target.closest('[data-custom-react]');if(custom){const value=prompt('Введи эмодзи или HTTPS-ссылку на GIF:');if(!value)return;const safe=value.trim();if(!/^https:\/\//i.test(safe)&&safe.length>12){toast('Ссылка должна начинаться с https://');return;}await addMessageReaction(custom.dataset.messageId,safe);}});
  typingChannel=sb.channel('snowatmosfer-typing',{config:{broadcast:{self:false}}});
  typingChannel.on('broadcast',{event:'typing'},payload=>{const d=payload.payload||{};if(!d.name||d.userId===user?.id)return;$('typingIndicator').textContent=d.active?(d.name+' печатает… '+(d.speed>35?'⚡ строчит как пулемёт':d.speed>12?'быстро набирает':'') ):'';if(typingTimer)clearTimeout(typingTimer);if(d.active)typingTimer=setTimeout(()=>{$('typingIndicator').textContent='';},2200);});
