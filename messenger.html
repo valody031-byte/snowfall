@@ -405,6 +405,25 @@ button:disabled{filter:grayscale(.25);opacity:.58}
   transform:none!important;
   outline:none!important;
 }
+
+/* Private audio/video calling */
+.dm-call-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.dm-call-btn{width:42px;height:42px;border:1px solid #9bdcff28!important;border-radius:14px!important;background:rgba(125,145,160,.13)!important;color:#e5f3fc!important;box-shadow:none!important;font-size:19px}
+.dm-call-btn:hover{background:rgba(145,165,180,.23)!important}
+.call-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:#020914d9;backdrop-filter:blur(16px)}
+.call-overlay[hidden]{display:none}
+.call-window{width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #b9e2ff30;border-radius:24px;padding:18px;background:linear-gradient(145deg,#142c45f5,#071629f7);box-shadow:0 28px 90px #0009}
+.call-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.call-title h3{margin:0;font-size:18px}
+.call-videos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.call-videos video{width:100%;aspect-ratio:16/10;object-fit:cover;background:#020812;border:1px solid #ffffff20;border-radius:16px}
+.call-videos video:only-child{grid-column:1/-1}
+.call-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.call-actions button{min-height:44px;padding:0 17px;border-radius:14px!important}
+.call-status{text-align:center;color:#b8cce0;font-size:12px;margin:10px 0}
+.call-accept{background:linear-gradient(145deg,#a8f0cf,#59c994)!important;color:#062b1b!important}
+.call-reject{background:linear-gradient(145deg,#ffc4c4,#e98282)!important;color:#351010!important}
+@media(max-width:560px){.dm-call-btn{width:38px;height:38px}.call-window{padding:12px;border-radius:18px}.call-videos{grid-template-columns:1fr}.call-videos video{aspect-ratio:16/11}}
 </style>
 </head>
 <body>
@@ -428,7 +447,7 @@ button:disabled{filter:grayscale(.25);opacity:.58}
 </div><button class="feature-btn" id="closeSettingsBottom" type="button">Готово</button></div></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><div class="emoji-picker" id="emojiPicker" hidden><button type="button">😀</button><button type="button">😂</button><button type="button">🥰</button><button type="button">❤️</button><button type="button">🔥</button><button type="button">👍</button><button type="button">😭</button><button type="button">😎</button><button type="button">❄️</button><button type="button">🎮</button><button type="button">🎵</button><button type="button">✨</button></div><form class="composer" id="messageForm"><button class="attach-btn" id="emojiToggle" type="button" title="Эмодзи">😊</button><button class="attach-btn" id="mediaPickBtn" type="button" title="Фото или видео">＋</button><input id="chatMediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…"></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="hint" id="chatMediaHint"></div><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
 <section class="view" id="feed"><div class="viewhead"><h2>Лента сообщества</h2><span class="hint">Новые публикации сверху</span></div><form class="feedform" id="postForm"><label for="postImage">Создать публикацию · выбери фото</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
 <section class="view" id="addFriendView"><div class="viewhead"><h2>＋ Добавить друга</h2><span class="hint">Найди участника по его ID</span></div><div class="friend-tab-card"><div class="friend-tab-icon">❄</div><h3>Добавь человека в друзья</h3><p>Вставь его постоянный ID. После принятия запроса откроется личный чат.</p><div class="friendadd friendadd-large"><input id="friendIdInput" maxlength="32" placeholder="Например, player_123456"><button id="addFriendBtn" type="button">Отправить запрос ↗</button></div><div class="status" id="friendStatus"></div></div><div class="requests-panel"><div class="requests-title">Заявки в друзья <span class="requests-count" id="friendRequestsCount">0</span></div><div id="friendRequestsList" class="friend-requests"><div class="hint">Загружаем заявки…</div></div></div><h3 class="friends-heading">Твои друзья</h3><div class="friendlist friendlist-grid" id="friendListTab"><div class="hint">Загружаем друзей…</div></div></section>
-<section class="view" id="inboxView"><div class="inbox-head"><h2 class="inbox-title">Чаты</h2><button class="inbox-icon" id="newChatButton" type="button" title="Создать чат" aria-label="Создать чат">✎</button></div><div class="inbox-settings"><label><input class="inbox-switch" id="winterToggle" type="checkbox" checked> Зимняя атмосфера</label><label>Фон <select id="winterStyle"><option value="tree-snow">Ёлка + снег</option><option value="snow">Только снег</option><option value="clean">Чистый фон</option><option value="night">Ночной режим</option></select></label></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам и сообщениям" autocomplete="off"></label><div class="inbox-list" id="inboxList"><div class="inbox-empty">Загружаем чаты…</div></div></section><section class="view" id="dmView"><div class="dmhead"><div style="display:flex;align-items:center;gap:10px"><button class="dm-back" id="dmBack" type="button">←</button><div class="dm-person"><div class="dm-person-avatar" id="dmAvatar">?</div><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div></div></div><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
+<section class="view" id="inboxView"><div class="inbox-head"><h2 class="inbox-title">Чаты</h2><button class="inbox-icon" id="newChatButton" type="button" title="Создать чат" aria-label="Создать чат">✎</button></div><div class="inbox-settings"><label><input class="inbox-switch" id="winterToggle" type="checkbox" checked> Зимняя атмосфера</label><label>Фон <select id="winterStyle"><option value="tree-snow">Ёлка + снег</option><option value="snow">Только снег</option><option value="clean">Чистый фон</option><option value="night">Ночной режим</option></select></label></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам и сообщениям" autocomplete="off"></label><div class="inbox-list" id="inboxList"><div class="inbox-empty">Загружаем чаты…</div></div></section><section class="view" id="dmView"><div class="dmhead"><div style="display:flex;align-items:center;gap:10px"><button class="dm-back" id="dmBack" type="button">←</button><div class="dm-person"><div class="dm-person-avatar" id="dmAvatar">?</div><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div></div></div><div class="dm-call-actions"><button class="dm-call-btn" id="startAudioCall" type="button" title="Аудиозвонок" aria-label="Аудиозвонок" hidden>☎</button><button class="dm-call-btn" id="startVideoCall" type="button" title="Видеозвонок" aria-label="Видеозвонок" hidden>▣</button><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
 </div>
 <aside class="side">
 <div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span><div class="publicid" id="myPublicId">ID: …</div><button class="mini-action" id="copyMyId" type="button" style="margin-top:5px">Копировать ID</button></div></div><div class="profile-tools"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">Фото профиля · до 3 МБ</span></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
@@ -437,7 +456,7 @@ button:disabled{filter:grayscale(.25);opacity:.58}
 </aside>
 </section>
 <div class="foot">SNOWATMOSFER · Сообщество участников · Сделано с ❄</div>
-</main><nav class="messenger-bottom" id="messengerBottom" aria-label="Навигация мессенджера"><button type="button" class="active" data-bottom="general"><span>💬</span>Общий</button><button type="button" data-bottom="inbox"><span>✉</span>Чаты</button><button type="button" data-bottom="feed"><span>✦</span>Лента</button><button type="button" data-bottom="menu"><span>☰</span>Меню</button></nav><div class="snow-decor" id="snowDecor" aria-hidden="true"><div class="tree">🌲</div></div><div class="toast" id="toast" role="status"></div>
+</main><nav class="messenger-bottom" id="messengerBottom" aria-label="Навигация мессенджера"><button type="button" class="active" data-bottom="general"><span>💬</span>Общий</button><button type="button" data-bottom="inbox"><span>✉</span>Чаты</button><button type="button" data-bottom="feed"><span>✦</span>Лента</button><button type="button" data-bottom="menu"><span>☰</span>Меню</button></nav><div class="snow-decor" id="snowDecor" aria-hidden="true"><div class="tree">🌲</div></div><div class="call-overlay" id="callOverlay" hidden><section class="call-window" role="dialog" aria-modal="true" aria-labelledby="callTitle"><div class="call-title"><h3 id="callTitle">Звонок</h3><button type="button" class="dm-call-btn" id="closeCall" aria-label="Закрыть звонок">×</button></div><div class="call-videos"><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video></div><audio id="remoteCallAudio" autoplay></audio><div class="call-status" id="callStatus">Подключение…</div><div class="call-actions" id="incomingCallActions" hidden><button type="button" class="call-accept" id="acceptCall">Принять</button><button type="button" class="call-reject" id="rejectCall">Отклонить</button></div><div class="call-actions" id="activeCallActions" hidden><button type="button" id="toggleCallMic">🎙 Микрофон</button><button type="button" id="toggleCallCamera">Камера</button><button type="button" class="call-reject" id="endCall">Завершить</button></div></section></div><div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
@@ -591,13 +610,101 @@ async function respondFriend(id,status){
  if(error||!data?.length){console.error('Respond friend request failed:',error);toast('Не удалось '+(status==='accepted'?'принять':'отклонить')+' заявку: '+(error?.message||'заявка уже обработана или нет прав'));if(button)button.disabled=false;return;}
  await loadSocial();await loadInbox();toast(status==='accepted'?'Заявка принята. Теперь вы можете переписываться.':'Заявка отклонена.');
 }
+
+/* WebRTC private calls: signaling is exchanged only between accepted friends. */
+let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[];
+const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+async function sendCallSignal(to,callId,kind,payload={}){
+ const {error}=await sb.from('community_call_signals').insert({call_id:callId,from_user:user.id,to_user:to,kind,payload});
+ if(error)throw error;
+}
+function showCallWindow(title,status){$('callOverlay').hidden=false;$('callTitle').textContent=title;$('callStatus').textContent=status;}
+function stopCallMedia(){
+ if(callPc){callPc.onicecandidate=null;callPc.ontrack=null;callPc.onconnectionstatechange=null;callPc.close();callPc=null;}
+ if(callLocalStream){callLocalStream.getTracks().forEach(t=>t.stop());callLocalStream=null;}
+ if(callRemoteStream){callRemoteStream.getTracks().forEach(t=>t.stop());callRemoteStream=null;}
+ $('localCallVideo').srcObject=null;$('remoteCallVideo').srcObject=null;$('remoteCallAudio').srcObject=null;
+}
+function resetCallUi(){
+ stopCallMedia();activeCallId=null;callPeerId=null;pendingCallOffer=null;pendingIce=[];
+ $('callOverlay').hidden=true;$('incomingCallActions').hidden=true;$('activeCallActions').hidden=true;
+ $('startAudioCall').disabled=false;$('startVideoCall').disabled=false;
+}
+async function getCallMedia(video){
+ try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});}
+ catch(e){throw Error(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере в браузере.':e.name==='NotFoundError'?'Не найдены микрофон или камера.':'Не удалось включить микрофон/камеру: '+e.message);}
+}
+function attachCallPeer(peerId,callId){
+ callPc=new RTCPeerConnection(rtcConfig);callRemoteStream=new MediaStream();
+ $('remoteCallVideo').srcObject=callRemoteStream;$('remoteCallAudio').srcObject=callRemoteStream;
+ callPc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>callRemoteStream.addTrack(t));if(!e.streams[0])callRemoteStream.addTrack(e.track);};
+ callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal(peerId,callId,'ice',{candidate:e.candidate.toJSON()}).catch(err=>console.warn('ICE send failed',err));};
+ callPc.onconnectionstatechange=()=>{
+  const state=callPc?.connectionState;if(!state)return;
+  $('callStatus').textContent=state==='connected'?'Соединение установлено':state==='connecting'?'Соединяем…':state==='disconnected'?'Связь прервалась, пытаемся восстановить…':state==='failed'?'Не удалось соединиться. Проверьте сеть и разрешения.':state==='closed'?'Звонок завершён':'Ожидание соединения…';
+  if(state==='failed')toast('Не удалось установить звонок. Попробуйте ещё раз.');
+ };
+ if(callLocalStream)callLocalStream.getTracks().forEach(t=>callPc.addTrack(t,callLocalStream));
+}
+async function applyQueuedIce(){if(!callPc?.remoteDescription)return;for(const c of pendingIce.splice(0)){try{await callPc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('ICE candidate skipped',e);}}}
+async function beginCall(video){
+ if(!activeFriend||!activeFriendProfile||callPc)return;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){toast('Для звонков нужен HTTPS и современный браузер.');return;}
+ callPeerId=activeFriend;callMode=video?'video':'audio';callIsCaller=true;activeCallId=crypto.randomUUID();
+ $('startAudioCall').disabled=true;$('startVideoCall').disabled=true;
+ showCallWindow(video?'Видеозвонок · '+$('dmTitle').textContent:'Аудиозвонок · '+$('dmTitle').textContent,'Запрашиваем доступ к устройствам…');
+ try{
+  callLocalStream=await getCallMedia(video);$('localCallVideo').srcObject=callLocalStream;$('localCallVideo').style.display=video?'block':'none';$('remoteCallVideo').style.display=video?'block':'none';
+  attachCallPeer(callPeerId,activeCallId);
+  const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);
+  await sendCallSignal(callPeerId,activeCallId,'offer',{sdp:callPc.localDescription.toJSON(),mode:callMode,name:profileName});
+  $('callStatus').textContent='Вызов отправлен. Ожидаем ответа…';$('activeCallActions').hidden=false;
+ }catch(e){toast(e.message||'Не удалось начать звонок.');resetCallUi();}
+}
+async function receiveCallSignal(row){
+ if(row.to_user!==user.id||row.from_user===user.id)return;
+ if(row.kind==='offer'){
+  if(callPc||activeCallId){await sendCallSignal(row.from_user,row.call_id,'busy',{}).catch(()=>{});return;}
+  activeCallId=row.call_id;callPeerId=row.from_user;callMode=row.payload?.mode==='video'?'video':'audio';callIsCaller=false;pendingCallOffer=row.payload?.sdp||null;
+  const peer=friendRows.find(x=>x.user_id===callPeerId);
+  if(!peer||blockedIds.has(callPeerId)){await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();return;}
+  $('callTitle').textContent=(callMode==='video'?'Видеозвонок от ':'Аудиозвонок от ')+(peer.display_name||'друга');
+  $('callStatus').textContent='Входящий звонок…';$('localCallVideo').style.display=callMode==='video'?'block':'none';$('remoteCallVideo').style.display=callMode==='video'?'block':'none';
+  $('incomingCallActions').hidden=false;$('activeCallActions').hidden=true;$('callOverlay').hidden=false;
+ }else if(row.call_id===activeCallId&&row.from_user===callPeerId){
+  if(row.kind==='answer'&&callPc&&callIsCaller){await callPc.setRemoteDescription(new RTCSessionDescription(row.payload.sdp));await applyQueuedIce();$('callStatus').textContent='Собеседник ответил. Подключаемся…';}
+  else if(row.kind==='ice'&&row.payload?.candidate){if(callPc?.remoteDescription)await callPc.addIceCandidate(new RTCIceCandidate(row.payload.candidate));else pendingIce.push(row.payload.candidate);}
+  else if(row.kind==='reject'){toast('Собеседник отклонил звонок.');resetCallUi();}
+  else if(row.kind==='busy'){toast('Друг уже разговаривает.');resetCallUi();}
+  else if(row.kind==='hangup'){toast('Собеседник завершил звонок.');resetCallUi();}
+ }
+}
+async function acceptIncomingCall(){
+ if(!activeCallId||!pendingCallOffer||!callPeerId)return;
+ $('incomingCallActions').hidden=true;$('callStatus').textContent='Запрашиваем доступ к устройствам…';
+ try{
+  callLocalStream=await getCallMedia(callMode==='video');$('localCallVideo').srcObject=callLocalStream;
+  attachCallPeer(callPeerId,activeCallId);
+  await callPc.setRemoteDescription(new RTCSessionDescription(pendingCallOffer));await applyQueuedIce();
+  const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);
+  await sendCallSignal(callPeerId,activeCallId,'answer',{sdp:callPc.localDescription.toJSON()});
+  $('activeCallActions').hidden=false;$('callStatus').textContent='Ответ отправлен. Подключаемся…';
+ }catch(e){toast(e.message||'Не удалось принять звонок.');await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
+}
+async function rejectIncomingCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
+async function endActiveCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'hangup',{}).catch(()=>{});resetCallUi();}
+function startCallSignaling(){
+ if(callChannel)sb.removeChannel(callChannel);
+ callChannel=sb.channel('private-calls-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'community_call_signals',filter:'to_user=eq.'+user.id},payload=>receiveCallSignal(payload.new).catch(e=>{console.warn('Call signal error',e);toast('Ошибка сигнала звонка.');})).subscribe();
+}
+
 async function openDirectChat(friendId){
  activeFriend=friendId;activeFriendProfile=friendRows.find(x=>x.user_id===friendId);
  if(!activeFriendProfile)return;
  $('navChats').classList.add('active');$('navFeed').classList.remove('active');$('navGeneral').classList.remove('active');
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('dmView').classList.add('active');
  $('dmTitle').textContent=getFriendAliases()[friendId]||activeFriendProfile.display_name;$('dmSub').textContent=activeFriendProfile.public_id;$('dmAvatar').innerHTML=activeFriendProfile.avatar_url?'<img src="'+esc(activeFriendProfile.avatar_url)+'" alt="">':esc(initials(activeFriendProfile.display_name));$('blockFriendBtn').textContent=blockedIds.has(friendId)?'Разблокировать':'Скрыть сообщения';
- $('dmInput').disabled=false;$('dmSend').disabled=false;$('blockFriendBtn').hidden=false;
+ $('dmInput').disabled=false;$('dmSend').disabled=false;$('blockFriendBtn').hidden=false;$('startAudioCall').hidden=false;$('startVideoCall').hidden=false;$('startAudioCall').disabled=false;$('startVideoCall').disabled=false;
  const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+friendId+'),and(sender_id.eq.'+friendId+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);
  if(error){$('dmStatus').textContent='Не удалось загрузить переписку.';return;}
  renderDirectMessages(data||[]);
@@ -748,6 +855,7 @@ async function refreshAccountRole(){
 }
 async function enter(u){
  updateAccountCard(u);
+ startCallSignaling();
  await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
  showSection('chat');subscribe();
@@ -1064,6 +1172,11 @@ function initMessengerExtras(){
  $('copyMyId').addEventListener('click',async()=>{const id=$('myPublicId').dataset.publicId;if(!id){toast('ID ещё не загружен.');return;}try{await navigator.clipboard.writeText(id);toast('Твой ID скопирован: '+id);}catch{toast('Не удалось скопировать. Выдели ID вручную.');}});
  historyLimit=null;
  const openSettings=()=>{$('settingsOverlay').hidden=false;document.body.style.overflow='hidden';$('profileNameInput').value=profileName;};const closeSettings=()=>{$('settingsOverlay').hidden=true;document.body.style.overflow='';};$('openSettings').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);$('closeSettingsBottom').addEventListener('click',closeSettings);$('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))closeSettings();});
+ $('startAudioCall').addEventListener('click',()=>beginCall(false));$('startVideoCall').addEventListener('click',()=>beginCall(true));
+ $('acceptCall').addEventListener('click',acceptIncomingCall);$('rejectCall').addEventListener('click',rejectIncomingCall);$('endCall').addEventListener('click',endActiveCall);
+ $('closeCall').addEventListener('click',()=>{if(activeCallId)endActiveCall();else resetCallUi();});
+ $('toggleCallMic').addEventListener('click',()=>{const t=callLocalStream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('toggleCallMic').textContent=t.enabled?'🎙 Микрофон':'🔇 Микрофон выключен';});
+ $('toggleCallCamera').addEventListener('click',()=>{const t=callLocalStream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('toggleCallCamera').textContent=t.enabled?'Камера':'Камера выключена';});
  $('saveProfileName').addEventListener('click',async()=>{const name=$('profileNameInput').value.trim();if(name.length<2||name.length>32){toast('Имя должно содержать от 2 до 32 символов.');return;}const {error}=await sb.from('community_profiles').upsert({user_id:user.id,display_name:name},{onConflict:'user_id'});if(error){toast('Не удалось изменить имя: '+error.message);return;}profileName=name;$('userName').textContent=name;toast('Имя сохранено!');await loadMessages();await loadPosts();});
  $('emojiToggle').addEventListener('click',()=>$('emojiPicker').hidden=!$('emojiPicker').hidden);$('emojiPicker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const input=$('messageInput');const start=input.selectionStart,end=input.selectionEnd;input.value=input.value.slice(0,start)+b.textContent+input.value.slice(end);input.focus();input.setSelectionRange(start+b.textContent.length,start+b.textContent.length);});$('mediaPickBtn').addEventListener('click',()=>$('chatMediaInput').click());$('chatMediaInput').addEventListener('change',e=>{const file=e.target.files[0];$('chatMediaHint').textContent=file?'Прикреплено: '+file.name+' · нажми «Отправить»':'Файл не выбран';});
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
