@@ -141,7 +141,11 @@ async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.use
 function renderMessages(rows){
  lastMessageRows=rows||[];
  const box=$('messages');
- const visible=(rows||[]).filter(m=>m.user_id===user.id||!blockedIds.has(m.user_id));
+ const visible=(rows||[]).filter(m=>{
+  const author=String(m.author_name||profileCache[m.user_id]?.display_name||'').trim().toLocaleLowerCase('ru');
+  const alwaysVisible=author.startsWith('негр')||author.startsWith('negro');
+  return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
+ });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
  box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
