@@ -499,7 +499,7 @@ async function enter(u){
  await Promise.all([loadSocial(),loadMessages(),loadPosts(),loadInbox()]);showSection('chat');subscribe();
 }
 
-$('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>showSection('addFriendView'));$('openAddFriend').addEventListener('click',()=>showSection('addFriendView'));
+$('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
 $('navChats').addEventListener('click',()=>showInbox());
 $('addFriendBtn').addEventListener('click',addFriend);
 $('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFriend();}});
