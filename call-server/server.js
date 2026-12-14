@@ -118,7 +118,7 @@ async function handleMessage(ws, raw) {
     return;
   }
   if (msg.type === 'call:offer' || msg.type === 'call:answer' || msg.type === 'call:ice' ||
-      msg.type === 'call:reject' || msg.type === 'call:busy' || msg.type === 'call:hangup') {
+      msg.type === 'call:reject' || msg.type === 'call:busy' || msg.type === 'call:hangup' || msg.type === 'call:restart') {
     const kind = msg.type.slice(5);
     relay(ws, kind, msg);
     if (kind === 'hangup' || kind === 'reject') calls.delete(String(msg.call_id));
