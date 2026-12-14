@@ -555,33 +555,21 @@ html.performance-lite .magic-trail{display:none!important}
 }
 
 
-/* Elastic edge pull: top and bottom bend with scroll velocity, then spring back. */
-#scrollLensTop,#scrollLensBottom{
- position:fixed;left:0;right:0;height:var(--elastic-size,42px);z-index:70;
- pointer-events:none;opacity:0;will-change:transform,opacity;
- transition:transform .42s cubic-bezier(.18,.75,.22,1),opacity .35s ease;
- -webkit-backdrop-filter:blur(1px) saturate(1.25);
- backdrop-filter:blur(1px) saturate(1.25);
-}
-#scrollLensTop{top:0;transform-origin:top;transform:scaleY(.08) translateY(-45%); 
- background:linear-gradient(180deg,rgba(174,225,255,.19),rgba(145,210,255,.08) 58%,transparent);
- border-bottom:1px solid rgba(205,240,255,.2);
-}
-#scrollLensBottom{bottom:0;transform-origin:bottom;transform:scaleY(.08) translateY(45%);
- background:linear-gradient(0deg,rgba(174,225,255,.19),rgba(145,210,255,.08) 58%,transparent);
- border-top:1px solid rgba(205,240,255,.2);
-}
-#scrollLensTop:after,#scrollLensBottom:after{content:"";position:absolute;left:0;right:0;height:2px;opacity:.65;background:linear-gradient(90deg,transparent,rgba(226,248,255,.7),transparent)}
-#scrollLensTop:after{bottom:4px}#scrollLensBottom:after{top:4px}
-html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom{opacity:1}
-html.scroll-lens-down #scrollLensTop{transform:scaleY(var(--elastic-top,1)) translateY(0)}
-html.scroll-lens-down #scrollLensBottom{transform:scaleY(var(--elastic-bottom,.35)) translateY(0)}
-html.scroll-lens-up #scrollLensBottom{transform:scaleY(var(--elastic-bottom,1)) translateY(0)}
-html.scroll-lens-up #scrollLensTop{transform:scaleY(var(--elastic-top,.35)) translateY(0)}
-body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222,243,255,.12);border-color:rgba(70,145,190,.18)}
+/* Premium glass magnifier at the scroll edges */
+#scrollLensTop,#scrollLensBottom{position:fixed;left:-3%;width:106%;height:clamp(54px,9vh,92px);z-index:70;pointer-events:none;opacity:0;will-change:transform,opacity,filter;transition:transform .62s cubic-bezier(.16,1,.3,1),opacity .42s ease,filter .42s ease;-webkit-backdrop-filter:blur(2.2px) saturate(1.65) contrast(1.08);backdrop-filter:blur(2.2px) saturate(1.65) contrast(1.08)}
+#scrollLensTop{top:0;transform-origin:top;transform:scaleY(.04);background:radial-gradient(ellipse at 50% -35%,rgba(255,255,255,.42),transparent 68%),linear-gradient(180deg,rgba(197,235,255,.25),rgba(117,190,255,.10) 48%,transparent);border-bottom:1px solid rgba(220,247,255,.34);box-shadow:0 12px 30px rgba(80,175,255,.12),inset 0 -2px 8px rgba(220,248,255,.2)}
+#scrollLensBottom{bottom:0;transform-origin:bottom;transform:scaleY(.04);background:radial-gradient(ellipse at 50% 135%,rgba(255,255,255,.42),transparent 68%),linear-gradient(0deg,rgba(197,235,255,.25),rgba(117,190,255,.10) 48%,transparent);border-top:1px solid rgba(220,247,255,.34);box-shadow:0 -12px 30px rgba(80,175,255,.12),inset 0 2px 8px rgba(220,248,255,.2)}
+#scrollLensTop:before,#scrollLensBottom:before{content:"";position:absolute;left:8%;right:8%;height:1px;opacity:.85;background:linear-gradient(90deg,transparent,rgba(255,255,255,.88),rgba(164,225,255,.7),rgba(255,255,255,.88),transparent);filter:drop-shadow(0 0 5px rgba(165,225,255,.9))}
+#scrollLensTop:before{bottom:8px}#scrollLensBottom:before{top:8px}
+#scrollLensTop:after,#scrollLensBottom:after{content:"";position:absolute;left:0;right:0;height:35%;opacity:.55;background:linear-gradient(90deg,transparent 4%,rgba(255,255,255,.12) 30%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.12) 70%,transparent 96%)}
+#scrollLensTop:after{top:0}#scrollLensBottom:after{bottom:0}
+html.scroll-lens-active #scrollLensTop,html.scroll-lens-active #scrollLensBottom{opacity:1;filter:brightness(1.12)}
+html.scroll-lens-down #scrollLensTop{transform:scaleY(var(--elastic-top,1))}html.scroll-lens-down #scrollLensBottom{transform:scaleY(var(--elastic-bottom,.22))}
+html.scroll-lens-up #scrollLensBottom{transform:scaleY(var(--elastic-bottom,1))}html.scroll-lens-up #scrollLensTop{transform:scaleY(var(--elastic-top,.22))}
+body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222,243,255,.2);border-color:rgba(70,145,190,.25);box-shadow:0 8px 26px rgba(70,145,190,.12)}
 html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom{display:none!important}
 @media(prefers-reduced-motion:reduce){#scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}}
-@media(max-width:700px){#scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(max-width:700px){#scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:blur(1.5px) saturate(1.35);backdrop-filter:blur(1.5px) saturate(1.35)}}
 </style>
 </head>
 <body>
@@ -971,14 +959,28 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
    fadeTimer=setTimeout(()=>{
     root.style.setProperty('--elastic-top','.08');root.style.setProperty('--elastic-bottom','.08');
     root.classList.remove('scroll-lens-down','scroll-lens-up');
-    releaseTimer=setTimeout(()=>root.classList.remove('scroll-lens-active'),420);
-   },95);
+    releaseTimer=setTimeout(()=> {
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('effects-reduced'))return;
+ const root=document.documentElement;
+ const top=document.createElement('div'),bottom=document.createElement('div');
+ top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
+ let lastY=scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
+ const paint=()=>{
+  raf=0;const now=performance.now(),y=scrollY,dt=Math.max(8,now-lastTime);
+  const delta=y-lastY;lastY=y;lastTime=now;
+  const velocity=Math.max(-1,Math.min(1,delta/dt*2.15));
+  if(Math.abs(delta)>0.1){
+   const strength=Math.min(1,Math.abs(velocity)),main=.58+strength*1.05,echo=.10+strength*.2;
+   root.style.setProperty('--elastic-top',(velocity>0?main:echo).toFixed(2));
+   root.style.setProperty('--elastic-bottom',(velocity<0?main:echo).toFixed(2));
+   root.classList.toggle('scroll-lens-down',velocity>0);root.classList.toggle('scroll-lens-up',velocity<0);root.classList.add('scroll-lens-active');
+   clearTimeout(fadeTimer);clearTimeout(releaseTimer);
+   fadeTimer=setTimeout(()=>{root.style.setProperty('--elastic-top','.04');root.style.setProperty('--elastic-bottom','.04');root.classList.remove('scroll-lens-down','scroll-lens-up');releaseTimer=setTimeout(()=>root.classList.remove('scroll-lens-active'),520)},110);
   }
  };
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
  addEventListener('touchmove',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
 })();
-
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
 <button id="ownerEdit" style="position:fixed;left:14px;bottom:14px;z-index:89;padding:10px 14px;border:1px solid #a9e3ff66;border-radius:12px;background:#102b49;color:#eaf8ff;font-weight:750">✎ Редактировать сайт</button>
