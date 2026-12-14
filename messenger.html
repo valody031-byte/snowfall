@@ -429,18 +429,26 @@ async function addFriend(){
    const prior=(existing||[])[0];
    if(prior?.status==='accepted'){toast('Вы уже друзья!');return;}
    if(prior?.status==='pending'){
-    if(prior.addressee_id===user.id){const {error}=await sb.from('community_friend_requests').update({status:'accepted'}).eq('id',prior.id);if(error){console.error(error);toast('Запрос найден, но принять его не удалось.');return;}await loadSocial();await loadInbox();toast('Вы теперь друзья!');return;}
-    toast('Запрос этому человеку уже отправлен.');return;
+    if(prior.addressee_id===user.id){const {error}=await sb.from('community_friend_requests').update({status:'accepted'}).eq('id',prior.id).eq('status','pending');if(error){console.error('Accept incoming request failed:',error);toast('Не удалось принять заявку: '+(error.message||'проверь SQL-права'));return;}await loadSocial();await loadInbox();toast('Вы теперь друзья!');return;}
+    toast('Заявка уже отправлена и ожидает ответа.');return;
    }
-   const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
-   if(error){console.error(error);toast(error.code==='23505'?'Запрос уже существует.':'Не удалось отправить запрос. Проверь права Supabase.');return;}
-   $('friendIdInput').value='';await loadSocial();toast('Запрос отправлен: '+(target.display_name||'пользователю'));
+   if(prior?.status==='rejected'){
+    if(prior.requester_id!==user.id){toast('Этот пользователь отклонил предыдущую заявку. Он может отправить запрос тебе.');return;}
+    const {error}=await sb.from('community_friend_requests').update({status:'pending',created_at:new Date().toISOString()}).eq('id',prior.id).eq('status','rejected');
+    if(error){console.error('Resend rejected request failed:',error);toast('Не удалось отправить повторную заявку. Обнови SQL-настройки друзей.');return;}
+   }else{
+    const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
+    if(error){console.error('Friend request insert failed:',error);toast('Ошибка отправки ('+(error.code||'')+'): '+(error.message||'проверь SQL-права community_friend_requests').slice(0,190));return;}
+   }
+   $('friendIdInput').value='';await loadSocial();toast('Заявка отправлена пользователю '+(target.display_name||''));
   }catch(error){console.error(error);toast('Сбой соединения. Попробуй ещё раз.');}
   finally{button.disabled=false;button.textContent='Отправить запрос ↗';}
  }
  async function respondFriend(id,status){
- const {error}=await sb.from('community_friend_requests').update({status}).eq('id',id);
- if(error){toast('Не удалось обновить запрос.');return;}await loadSocial();await loadInbox();
+ const button=document.querySelector('[data-accept="'+id+'"],[data-reject="'+id+'"]');if(button)button.disabled=true;
+ const {data,error}=await sb.from('community_friend_requests').update({status}).eq('id',id).eq('addressee_id',user.id).eq('status','pending').select('id');
+ if(error||!data?.length){console.error('Respond friend request failed:',error);toast('Не удалось '+(status==='accepted'?'принять':'отклонить')+' заявку: '+(error?.message||'заявка уже обработана или нет прав'));if(button)button.disabled=false;return;}
+ await loadSocial();await loadInbox();toast(status==='accepted'?'Заявка принята. Теперь вы можете переписываться.':'Заявка отклонена.');
 }
 async function openDirectChat(friendId){
  activeFriend=friendId;activeFriendProfile=friendRows.find(x=>x.user_id===friendId);
