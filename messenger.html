@@ -492,7 +492,7 @@ async function pollLocalPresence(){
    }else if(localPresenceWasPublished){
     const {data:current}=await sb.from('community_user_statuses').select('track_provider').eq('user_id',user.id).maybeSingle();
     if(current?.track_provider!=='Spotify'){
-     const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:'',track_name:null,track_artist:null,track_image:null,track_url:null,track_provider:null,is_playing:false,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+     const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:'В сети',track_name:null,track_artist:null,track_image:null,track_url:null,track_provider:null,is_playing:false,updated_at:new Date().toISOString()},{onConflict:'user_id'});
      if(error)throw error;
     }
     localPresenceWasPublished=false;
