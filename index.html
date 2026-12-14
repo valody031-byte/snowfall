@@ -570,6 +570,29 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
 html.effects-reduced #scrollLensTop,html.effects-reduced #scrollLensBottom{display:none!important}
 @media(prefers-reduced-motion:reduce){#scrollLensTop,#scrollLensBottom{display:none!important;transition:none!important}}
 @media(max-width:700px){#scrollLensTop,#scrollLensBottom{-webkit-backdrop-filter:blur(1.5px) saturate(1.35);backdrop-filter:blur(1.5px) saturate(1.35)}}
+
+/* Phone-first performance and layout tuning */
+@media(max-width:700px),(pointer:coarse){
+ html{scroll-behavior:auto}
+ body{background-attachment:scroll}
+ .snow .flake:nth-child(n+5){display:none!important}
+ .floating-card,.game,.feature,.premium-card,.community-tile,.download-panel,.cta,
+ .header-actions button,.secondary,.eyebrow{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .game,.feature,.premium-card,.community-tile,.download-panel,.cta{box-shadow:0 8px 24px rgba(0,0,0,.16)!important}
+ .orb,.floating-card,.spark{animation-duration:24s!important}
+ img,video,canvas{max-width:100%;height:auto}
+ button,a{touch-action:manipulation}
+ #scrollLensTop,#scrollLensBottom{height:clamp(38px,6vh,58px);-webkit-backdrop-filter:blur(1px) saturate(1.2);backdrop-filter:blur(1px) saturate(1.2)}
+}
+@media(max-width:420px){
+ .wrap{width:calc(100% - 24px)}
+ .hero-buttons,.download-actions{flex-direction:column;align-items:stretch}
+ .hero-buttons .btn,.download-actions .btn{width:100%;justify-content:center}
+ .section{padding-block:34px}
+}
+.performance-lite .snow .flake:nth-child(n+3){display:none!important}
+.performance-lite .orb,.performance-lite .floating-card,.performance-lite .spark{animation-duration:30s!important}
+.performance-lite .game,.performance-lite .feature,.performance-lite .premium-card,.performance-lite .community-tile{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -933,53 +956,41 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
  const lowMemory=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4;
  const fewCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency<=4;
  const touchPhone=matchMedia('(max-width:700px) and (pointer:coarse)').matches;
- docu/* Elastic scroll pull: short velocity impulse with a smooth spring-back. */
+ ment.documentElement.classList.toggle('performance-lite',lowMemory||fewCores||touchPhone);
+ }catch(e){}
+})();
+
+/* Premium glass magnifier + elastic edge response. */
 (()=> {
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('effects-reduced'))return;
  const root=document.documentElement;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||root.classList.contains('effects-reduced'))return;
  const top=document.createElement('div'),bottom=document.createElement('div');
  top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
- let lastY=scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
- let velocity=0;
+ let lastY=window.scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
  const paint=()=>{
   raf=0;
-  const now=performance.now(),y=scrollY,dt=Math.max(8,now-lastTime);
+  const now=performance.now(),y=window.scrollY,dt=Math.max(8,now-lastTime);
   const delta=y-lastY;lastY=y;lastTime=now;
-  velocity=Math.max(-1,Math.min(1,delta/dt*1.7));
-  if(Math.abs(delta)>0.1){
-   const strength=Math.min(1,Math.abs(velocity));
-   const activeEdge=.48+strength*.9;
-   const oppositeEdge=.16+strength*.22;
-   root.style.setProperty('--elastic-top',(velocity>0?activeEdge:oppositeEdge).toFixed(2));
-   root.style.setProperty('--elastic-bottom',(velocity<0?activeEdge:oppositeEdge).toFixed(2));
-   root.classList.toggle('scroll-lens-down',velocity>0);
-   root.classList.toggle('scroll-lens-up',velocity<0);
-   root.classList.add('scroll-lens-active');
-   clearTimeout(fadeTimer);clearTimeout(releaseTimer);
-   fadeTimer=setTimeout(()=>{
-    root.style.setProperty('--elastic-top','.08');root.style.setProperty('--elastic-bottom','.08');
-    root.classList.remove('scroll-lens-down','scroll-lens-up');
-    releaseTimer=setTimeout(()=> {
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('effects-reduced'))return;
- const root=document.documentElement;
- const top=document.createElement('div'),bottom=document.createElement('div');
- top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
- let lastY=scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
- const paint=()=>{
-  raf=0;const now=performance.now(),y=scrollY,dt=Math.max(8,now-lastTime);
-  const delta=y-lastY;lastY=y;lastTime=now;
-  const velocity=Math.max(-1,Math.min(1,delta/dt*2.15));
-  if(Math.abs(delta)>0.1){
-   const strength=Math.min(1,Math.abs(velocity)),main=.58+strength*1.05,echo=.10+strength*.2;
-   root.style.setProperty('--elastic-top',(velocity>0?main:echo).toFixed(2));
-   root.style.setProperty('--elastic-bottom',(velocity<0?main:echo).toFixed(2));
-   root.classList.toggle('scroll-lens-down',velocity>0);root.classList.toggle('scroll-lens-up',velocity<0);root.classList.add('scroll-lens-active');
-   clearTimeout(fadeTimer);clearTimeout(releaseTimer);
-   fadeTimer=setTimeout(()=>{root.style.setProperty('--elastic-top','.04');root.style.setProperty('--elastic-bottom','.04');root.classList.remove('scroll-lens-down','scroll-lens-up');releaseTimer=setTimeout(()=>root.classList.remove('scroll-lens-active'),520)},110);
-  }
+  const speed=Math.max(-1,Math.min(1,delta/dt*2.0));
+  if(Math.abs(delta)<.15)return;
+  const strength=Math.min(1,Math.abs(speed));
+  const main=.62+strength*.9,echo=.10+strength*.18;
+  root.style.setProperty('--elastic-top',(speed>0?main:echo).toFixed(2));
+  root.style.setProperty('--elastic-bottom',(speed<0?main:echo).toFixed(2));
+  root.classList.toggle('scroll-lens-down',speed>0);
+  root.classList.toggle('scroll-lens-up',speed<0);
+  root.classList.add('scroll-lens-active');
+  clearTimeout(fadeTimer);clearTimeout(releaseTimer);
+  fadeTimer=setTimeout(()=>{
+   root.style.setProperty('--elastic-top','.04');
+   root.style.setProperty('--elastic-bottom','.04');
+   root.classList.remove('scroll-lens-down','scroll-lens-up');
+   releaseTimer=setTimeout(()=>root.classList.remove('scroll-lens-active'),480);
+  },100);
  };
- addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
- addEventListener('touchmove',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
+ const onScroll=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+ window.addEventListener('scroll',onScroll,{passive:true});
+ window.addEventListener('touchmove',onScroll,{passive:true});
 })();
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
