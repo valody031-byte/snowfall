@@ -55,21 +55,29 @@ select id, coalesce(nullif(btrim(raw_user_meta_data ->> 'display_name'), ''), sp
 from auth.users
 on conflict (user_id) do nothing;
 
--- Give existing profiles readable random IDs too; keep the explicitly reserved ID unchanged.
+-- Normalize all existing IDs to the same readable, searchable format: nickname_123456.
+-- Preserve the owner's reserved ID. Friend links use UUIDs, so this does not
+-- break accepted friendships or private-message history.
 do $$
 declare
   p record;
   name_part text;
   candidate text;
 begin
-  for p in select user_id, display_name, public_id from public.community_profiles
-           where public_id is null or (public_id <> 'U_UzaviqU_U' and left(public_id, 4) = 'gei_')
+  for p in
+    select user_id, display_name, public_id
+    from public.community_profiles
+    where public_id is null
+       or (public_id <> 'U_UzaviqU_U' and public_id !~ '^[a-z0-9]{2,18}_[0-9]{6}$')
   loop
     name_part := lower(trim(both '_' from regexp_replace(coalesce(p.display_name, 'user'), '[^a-zA-Z0-9]+', '_', 'g')));
     name_part := left(coalesce(nullif(name_part, ''), 'user'), 18);
     loop
       candidate := name_part || '_' || lpad(floor(random() * 1000000)::bigint::text, 6, '0');
-      exit when not exists (select 1 from public.community_profiles x where x.public_id = candidate and x.user_id <> p.user_id);
+      exit when not exists (
+        select 1 from public.community_profiles x
+        where x.public_id = candidate and x.user_id <> p.user_id
+      );
     end loop;
     update public.community_profiles set public_id = candidate where user_id = p.user_id;
   end loop;
