@@ -383,8 +383,8 @@ async function deleteCommunityMessage(id){
 async function deleteCommunityPost(id){
  const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!canDeleteContent(row))return;
  if(!confirm('Удалить свою публикацию? Её больше не увидят участники.'))return;
- const {error}=await sb.from('community_posts').delete().eq('id',id);
- if(error){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error.message||'проверь права Supabase'));return;}
+ const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
+ if(error||!deleted?.length){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error?.message||'база не разрешила удалить эту публикацию'));return;}
  lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
  if(row.storage_path){const removed=await sb.storage.from('community-images').remove([row.storage_path]);if(removed.error)console.warn('Post image cleanup failed:',removed.error);}
  toast('Твоя публикация удалена.');
