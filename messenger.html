@@ -465,16 +465,7 @@ button:disabled{filter:grayscale(.25);opacity:.58}
 const $=id=>document.getElementById(id);
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
-const supabaseTimedFetch=(input,init={})=>{
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),10000);
- const options={...init,signal:controller.signal};
- return fetch(input,options).catch(error=>{
-  if(controller.signal.aborted)throw new Error('Supabase не ответил за 10 секунд. Проверь подключение к базе.');
-  throw error;
- }).finally(()=>clearTimeout(timer));
-};
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:supabaseTimedFetch}});
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleNames={owner:'Владелец',editor:'Редактор',ic:'IC',member:'Участник'};
 const roleClass=r=>r==='owner'?'owner':r==='editor'?'editor':r==='ic'?'ic':'member';
@@ -527,8 +518,6 @@ function renderMessages(rows){
 }
 function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
- if(!user)return;
- $('friendStatus').textContent='Подключаем список друзей…';
  const [profile,blocks,requests]=await Promise.all([
   sb.from('community_profiles').select('public_id,display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
@@ -779,12 +768,12 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
    let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(200);
    if(result.error){console.warn('Extended message fields unavailable; loading standard messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,author_name,body,created_at').order('created_at',{ascending:true}).limit(1000);}
    if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(1000);}
-   if(result.error){console.error('Community chat load failed:',result.error);const message=result.error.message||'ошибка базы';setChatStatus('Не удалось загрузить чат: '+message,true);$('messages').innerHTML='<div class="empty"><span class="big">⚠</span>Не удалось загрузить сообщения.<br><small>'+esc(message)+'</small><br><button class="chat-retry" type="button" onclick="document.getElementById(\'retryChatButton\').click()">Повторить</button></div>';return;}
+   if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    const rows=result.data||[];
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
    if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;renderMessages(rows);cacheProfiles(rows).then(()=>renderMessages(rows)).catch(e=>console.warn('Profile cache:',e));}
    setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединения.',false);
-  }catch(error){console.error('Community chat load exception:',error);const message=error.message||'проверь интернет';setChatStatus('Ошибка соединения с чатом: '+message,true);$('messages').innerHTML='<div class="empty"><span class="big">⚠</span>Чат не ответил.<br><small>'+esc(message)+'</small><br><button class="chat-retry" type="button" onclick="document.getElementById(\'retryChatButton\').click()">Повторить</button></div>';}
+  }catch(error){console.error('Community chat load exception:',error);setChatStatus('Ошибка соединения с чатом: '+(error.message||'проверь интернет'),true);}
   finally{messagesLoading=false;if(messagesReloadQueued){messagesReloadQueued=false;queueMicrotask(()=>loadMessages());}}
  }
    async function prepareChatImage(file){
@@ -889,21 +878,14 @@ async function refreshAccountRole(){
  }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
 }
 async function enter(u){
- if(!u||!u.id){showLogin();return;}
  messengerInitStarted=true;
- user=u;
  updateAccountCard(u);
+ startCallSignaling();
+ await loadMyStatus();
  $('needLogin').hidden=true;$('community').hidden=false;
- showSection('chat');
- // Every feature starts independently; none can hold the community screen hostage.
- try{subscribe();}catch(error){console.error('Realtime setup:',error);}
- try{startCallSignaling();}catch(error){console.warn('Call signaling setup:',error);}
- setChatStatus('Подключаем сообщество…',false);
- Promise.resolve().then(()=>loadMessages()).catch(error=>{console.error('Initial messages load:',error);setChatStatus('Ошибка общего чата: '+(error.message||'неизвестная ошибка'),true);});
- Promise.resolve().then(()=>loadSocial()).catch(error=>{console.error('Social load:',error);$('friendStatus').textContent='Ошибка загрузки друзей: '+(error.message||'проверь соединение');});
- Promise.resolve().then(()=>loadPosts()).catch(error=>{console.error('Posts load:',error);$('posts').innerHTML='<div class="empty">Не удалось загрузить сообщество. Проверь подключение к базе.</div>';});
- Promise.resolve().then(()=>loadInbox()).catch(error=>console.error('Inbox load:',error));
- Promise.resolve().then(()=>loadMyStatus()).catch(error=>console.warn('Status load:',error));
+ showSection('chat');subscribe();
+ loadMessages();
+ Promise.allSettled([loadSocial(),loadPosts(),loadInbox()]);
 }
 
 $('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
@@ -941,19 +923,15 @@ $('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-de
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
-let messengerInitStarted=false,initInProgress=false;
+let messengerInitStarted=false;
 async function init(){
- if(initInProgress||(messengerInitStarted&&user))return;
- initInProgress=true;
- try{
-  const {data,error}=await sb.auth.getSession();
-  if(error){console.error('Session load failed:',error);showLogin();return;}
-  if(!data.session?.user){showLogin();return;}
-  // Use the already stored authenticated user immediately; getUser() added an
-  // unnecessary network round-trip and could leave the whole community hidden.
-  enter(data.session.user);
- }catch(error){console.error('Messenger initialization failed:',error);showLogin();}
- finally{initInProgress=false;}
+ if(messengerInitStarted&&user)return;
+ const {data,error}=await sb.auth.getSession();
+ if(error){console.error(error);showLogin();return;}
+ if(!data.session){showLogin();return;}
+ const {data:authData,error:authError}=await sb.auth.getUser();
+ if(authError){console.error(authError);showLogin();return;}
+ await enter(authData.user||data.session.user);
 }
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(callChannel){sb.removeChannel(callChannel);callChannel=null;}if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
