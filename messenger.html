@@ -724,7 +724,7 @@ function renderDirectMessages(rows){
  $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
 }
 async function loadDirectMessages(){if(!activeFriend)return;const id=activeFriend;const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+id+'),and(sender_id.eq.'+id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);if(!error&&activeFriend===id)renderDirectMessages(data||[]);if(!error)loadInbox();}
-async function sendDirectMessage(e){e.preventDefault();if(!activeFriend)return;const body=$('dmInput').value.trim();if(!body)return;const {error}=await sb.from('community_private_messages').insert({sender_id:user.id,receiver_id:activeFriend,body});if(error){toast('Сообщение не отправлено. Проверь дружбу и блокировки.');return;}$('dmInput').value='';await loadDirectMessages();}
+async function sendDirectMessage(e){e.preventDefault();if(!activeFriend)return;const body=$('dmInput').value.trim();if(!body)return;const friendId=activeFriend,button=$('dmSend');if(button)button.disabled=true;try{const {error}=await sb.from('community_private_messages').insert({sender_id:user.id,receiver_id:friendId,body});if(error){toast('Сообщение не отправлено: '+(error.message||'проверь дружбу и блокировки.').slice(0,140));return;}$('dmInput').value='';loadDirectMessages();}finally{if(button)button.disabled=false;}}
 async function toggleBlock(){
  if(!activeFriend)return;
  const existing=blockedIds.has(activeFriend);
@@ -757,7 +757,7 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    const rows=result.data||[];
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
-   if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;await cacheProfiles(rows);renderMessages(rows);}
+   if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;renderMessages(rows);cacheProfiles(rows).then(()=>renderMessages(rows)).catch(e=>console.warn('Profile cache:',e));}
    setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединения.',false);
   }catch(error){console.error('Community chat load exception:',error);setChatStatus('Ошибка соединения с чатом: '+(error.message||'проверь интернет'),true);}
   finally{messagesLoading=false;if(messagesReloadQueued){messagesReloadQueued=false;queueMicrotask(()=>loadMessages());}}
@@ -795,12 +795,14 @@ async function sendMessage(event){
     attachment={data:bucket.getPublicUrl(path).data,type:uploadFile.type};
    }
    const storedBody=replyDraft?encodeReplyBody(replyDraft,body):body;
+   const pendingRow={id:'pending-'+Date.now(),user_id:user.id,author_name:profileName,author_role:profileRole,body:storedBody,created_at:new Date().toISOString(),...(attachment?{attachment_url:attachment.data.publicUrl,attachment_type:attachment.type}:{})};
+   renderMessages([...(lastMessageRows||[]),pendingRow]);
    const messageRow={user_id:user.id,author_name:profileName,author_role:profileRole,body:storedBody};
    if(attachment){messageRow.attachment_url=attachment.data.publicUrl;messageRow.attachment_type=attachment.type;}
    let {error}=await sb.from('community_messages').insert(messageRow);if(error&&(/author_role|author_name|column .* does not exist|schema cache/i.test(error.message||''))){const minimal={user_id:user.id,body:storedBody};if(attachment){minimal.attachment_url=attachment.data.publicUrl;minimal.attachment_type=attachment.type;}const retry=await sb.from('community_messages').insert(minimal);error=retry.error;}
    if(error&&attachment&&(String(error.message||'').includes('attachment_url')||String(error.message||'').includes('attachment_type'))){delete messageRow.attachment_url;delete messageRow.attachment_type;error=(await sb.from('community_messages').insert(messageRow)).error;if(!error)toast('Текст отправлен. Для вложений нужно обновить SQL.');}
-   if(error){console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку: проверь INSERT-политику community_messages.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
-   input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearReplyDraft();setChatStatus('Сообщение отправлено.',false);await loadMessages();input.focus();
+   if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку: проверь INSERT-политику community_messages.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
+   input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearReplyDraft();setChatStatus('Сообщение отправлено.',false);loadMessages();input.focus();
   }catch(error){console.error(error);setChatStatus('Не удалось отправить: '+(error?.message||'ошибка сети'),true);toast(error?.message||'Не удалось связаться с сервером.');}
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
  }
