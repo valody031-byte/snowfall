@@ -52,7 +52,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 .post{width:100%;padding:16px;border-radius:19px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);border-color:#b9e2ff20;gap:10px}
 .postmeta{margin:0 0 2px}
 .post img{width:100%;max-height:680px;object-fit:contain;background:#020b16;border:1px solid #ffffff0b}
-.postcaption{font-size:14px;line-height:1.65;margin:0 0 3px}
+.postcaption{font-size:14px;line-height:1.65;margin:0 0 3px}.delete-action{border:1px solid #ff9a9a55;border-radius:9px;padding:6px 9px;background:#ff686815;color:#ffc1c1;font-size:10px;font-weight:850}.delete-action:hover{background:#ff68682b;border-color:#ff9a9a99}.msg .meta .delete-action{margin-left:auto}.post-actions{display:flex;justify-content:flex-end;margin-top:auto;padding-top:5px}
 .feedform{border-radius:18px;background:#ffffff08;border-color:#b9e2ff22}
 .feedform .send{margin-top:12px}
 .socialnav{gap:9px}
@@ -170,6 +170,8 @@ function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
 let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
 async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];if(!ids.length)return;const {data}=await sb.from('community_profiles').select('user_id,avatar_url,display_name').in('user_id',ids);(data||[]).forEach(p=>profileCache[p.user_id]=p);}
+function canModerateContent(){return ['owner','editor'].includes(profileRole);}
+function canDeleteContent(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 function renderMessages(rows){
  lastMessageRows=rows||[];
  const box=$('messages');
@@ -179,7 +181,7 @@ function renderMessages(rows){
   return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
  });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
- box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
+ box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteContent(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.scrollTop=box.scrollHeight;
 }
@@ -299,13 +301,15 @@ let messagesLoading=false;
   }catch(error){console.error(error);setChatStatus('Сбой сети. Текст сообщения сохранён — повтори отправку.',true);toast('Не удалось связаться с сервером.');}
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
  }
- function renderPosts(rows){
+ let lastPostRows=[];
+function renderPosts(rows){
+ lastPostRows=rows||[];
  const box=$('posts');
  if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">📷</span>Пока нет публикаций. Поделись первым моментом!</div>';return;}
- box.innerHTML=rows.map(p=>'<article class="post"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+'<img src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy"></article>').join('');
+ box.innerHTML=rows.map(p=>'<article class="post"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+'<img src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy">'+(canDeleteContent(p)?'<div class="post-actions"><button class="delete-action" data-delete-post="'+esc(p.id)+'" type="button">Удалить публикацию</button></div>':'')+'</article>').join('');
 }
 async function loadPosts(){
- const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,created_at').order('created_at',{ascending:false}).limit(60);
+ const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at').order('created_at',{ascending:false}).limit(60);
  if(error){console.error(error);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации. Проверь настройку базы.</div>';return;}
  await cacheProfiles(data||[]);renderPosts(data||[]);
 }
@@ -364,6 +368,26 @@ $('avatarFile').addEventListener('change',uploadAvatar);
 
 $('messageForm').addEventListener('submit',sendMessage);$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
+async function deleteCommunityMessage(id){
+ const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteContent(row))return;
+ if(!confirm('Удалить это сообщение для всех участников?'))return;
+ const {error}=await sb.from('community_messages').delete().eq('id',id);
+ if(error){console.error(error);toast('Не удалось удалить сообщение. Проверь SQL-права в Supabase.');return;}
+ lastMessageRows=lastMessageRows.filter(m=>String(m.id)!==String(id));historyRows=historyRows.filter(m=>String(m.id)!==String(id));renderMessages(lastMessageRows);toast('Сообщение удалено у всех.');
+}
+async function deleteCommunityPost(id){
+ const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!canDeleteContent(row))return;
+ if(!confirm('Удалить эту публикацию для всех участников?'))return;
+ const {error}=await sb.from('community_posts').delete().eq('id',id);
+ if(error){console.error(error);toast('Не удалось удалить публикацию. Проверь SQL-права в Supabase.');return;}
+ if(row.storage_path){const removed=await sb.storage.from('community-images').remove([row.storage_path]);if(removed.error)console.warn('Post image cleanup failed:',removed.error);}
+ lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);toast('Публикация удалена у всех.');
+}
+$('messages').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
+ const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');
+});
+$('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-delete-post]');if(b)await deleteCommunityPost(b.dataset.deletePost);});
 
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
