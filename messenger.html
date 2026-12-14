@@ -613,8 +613,8 @@ async function respondFriend(id,status){
 }
 
 /* WebRTC private calls: signaling is exchanged only between accepted friends. */
-let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[];
-const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
+const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 async function sendCallSignal(to,callId,kind,payload={}){
  const {error}=await sb.from('community_call_signals').insert({call_id:callId,from_user:user.id,to_user:to,kind,payload});
  if(error)throw error;
@@ -635,16 +635,13 @@ async function getCallMedia(video){
  try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});}
  catch(e){throw Error(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере в браузере.':e.name==='NotFoundError'?'Не найдены микрофон или камера.':'Не удалось включить микрофон/камеру: '+e.message);}
 }
-async function waitForIceGathering(pc){
- if(pc.iceGatheringState==='complete')return;
- await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve();};const check=()=>{if(pc.iceGatheringState==='complete')finish();};pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,7000);});
-}
+async function applyQueuedIce(){if(!callPc?.remoteDescription)return;for(const c of pendingIce.splice(0)){try{await callPc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('ICE candidate skipped',e);}}}
 function attachCallPeer(peerId,callId){
  callPc=new RTCPeerConnection(rtcConfig);callRemoteStream=new MediaStream();
  $('remoteCallVideo').muted=true;$('localCallVideo').muted=true;
  $('remoteCallVideo').srcObject=callRemoteStream;$('remoteCallAudio').srcObject=callRemoteStream;
- callPc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>callRemoteStream.addTrack(t));if(!e.streams[0])callRemoteStream.addTrack(e.track);};
- callPc.onicecandidate=null; // Complete SDP sent after ICE gathering.
+ callPc.ontrack=e=>{const stream=e.streams?.[0];if(stream)stream.getTracks().forEach(t=>{if(!callRemoteStream.getTracks().some(x=>x.id===t.id))callRemoteStream.addTrack(t);});else if(!callRemoteStream.getTracks().some(x=>x.id===e.track.id))callRemoteStream.addTrack(e.track);$('remoteCallVideo').play?.().catch(()=>{});$('remoteCallAudio').play?.().catch(()=>{});};
+ callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal(peerId,callId,'ice',{candidate:e.candidate.toJSON()}).catch(err=>{console.warn('ICE send failed',err);$('callStatus').textContent='Ошибка передачи сетевых данных: '+(err.message||'');});};
  callPc.onconnectionstatechange=()=>{
   const state=callPc?.connectionState;if(!state)return;
   $('callStatus').textContent=state==='connected'?'Соединение установлено':state==='connecting'?'Соединяем…':state==='disconnected'?'Связь прервалась, пытаемся восстановить…':state==='failed'?'Не удалось соединиться. Проверьте сеть и разрешения.':state==='closed'?'Звонок завершён':'Ожидание соединения…';
@@ -662,16 +659,21 @@ async function beginCall(video){
  try{
   callLocalStream=await getCallMedia(video);$('localCallVideo').srcObject=callLocalStream;$('localCallVideo').style.display=video?'block':'none';$('remoteCallVideo').style.display=video?'block':'none';
   attachCallPeer(callPeerId,activeCallId);
-  const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);$('callStatus').textContent='Подготавливаем соединение…';await waitForIceGathering(callPc);
+  const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);
   await sendCallSignal(callPeerId,activeCallId,'offer',{sdp:callPc.localDescription.toJSON(),mode:callMode,name:profileName});
   $('callStatus').textContent='Вызов отправлен. Ожидаем ответа…';$('activeCallActions').hidden=false;
  }catch(e){toast(e.message||'Не удалось начать звонок.');resetCallUi();}
 }
 async function receiveCallSignal(row){
  if(row.to_user!==user.id||row.from_user===user.id)return;
+ if(row.kind==='ice'){
+  if(row.call_id===activeCallId&&row.from_user===callPeerId&&callPc?.remoteDescription){try{await callPc.addIceCandidate(new RTCIceCandidate(row.payload.candidate));}catch(e){console.warn('ICE candidate error',e);}}
+  else{const q=pendingIceByCall[row.call_id]||(pendingIceByCall[row.call_id]=[]);if(row.payload?.candidate&&q.length<100)q.push(row.payload.candidate);}
+  return;
+ }
  if(row.kind==='offer'){
   if(callPc||activeCallId){await sendCallSignal(row.from_user,row.call_id,'busy',{}).catch(()=>{});return;}
-  activeCallId=row.call_id;callPeerId=row.from_user;callMode=row.payload?.mode==='video'?'video':'audio';callIsCaller=false;pendingCallOffer=row.payload?.sdp||null;
+  activeCallId=row.call_id;callPeerId=row.from_user;callMode=row.payload?.mode==='video'?'video':'audio';callIsCaller=false;pendingCallOffer=row.payload?.sdp||null;pendingIce=pendingIceByCall[row.call_id]||[];delete pendingIceByCall[row.call_id];
   let peer=friendRows.find(x=>x.user_id===callPeerId);if(!peer){await loadSocial();peer=friendRows.find(x=>x.user_id===callPeerId);}
   if(!peer||blockedIds.has(callPeerId)){await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();return;}
   const callerName=peer.display_name||row.payload?.name||'Друг';$('callTitle').textContent=(callMode==='video'?'Видеозвонок · ':'Аудиозвонок · ')+callerName;
@@ -679,7 +681,7 @@ async function receiveCallSignal(row){
   $('incomingCallName').textContent=callerName+' звонит тебе';$('incomingCallType').textContent=callMode==='video'?'Входящий видеозвонок':'Входящий аудиозвонок';$('incomingCallBar').hidden=false;
   $('incomingCallActions').hidden=false;$('activeCallActions').hidden=true;
  }else if(row.call_id===activeCallId&&row.from_user===callPeerId){
-  if(row.kind==='answer'&&callPc&&callIsCaller){await callPc.setRemoteDescription(new RTCSessionDescription(row.payload.sdp));applyQueuedIce().catch(e=>console.warn('Queued ICE:',e));$('callStatus').textContent='Собеседник ответил. Подключаемся…';}
+  if(row.kind==='answer'&&callPc&&callIsCaller){await callPc.setRemoteDescription(new RTCSessionDescription(row.payload.sdp));await applyQueuedIce();$('callStatus').textContent='Собеседник ответил. Подключаемся…';}
   else if(row.kind==='ice'&&row.payload?.candidate){if(callPc?.remoteDescription)await callPc.addIceCandidate(new RTCIceCandidate(row.payload.candidate));else pendingIce.push(row.payload.candidate);}
   else if(row.kind==='reject'){toast('Собеседник отклонил звонок.');resetCallUi();}
   else if(row.kind==='busy'){toast('Друг уже разговаривает.');resetCallUi();}
@@ -688,13 +690,13 @@ async function receiveCallSignal(row){
 }
 async function acceptIncomingCall(){
  if(!activeCallId||!pendingCallOffer||!callPeerId)return;
- $('incomingCallBar').hidden=true;$('incomingCallActions').hidden=true;$('callOverlay').hidden=false;$('callStatus').textContent='Открываем личный чат…';
+ $('incomingCallBar').hidden=true;$('incomingCallActions').hidden=true;$('callOverlay').hidden=false;$('callStatus').textContent='Подключаем микрофон…';
  try{
+  callLocalStream=await getCallMedia(callMode==='video');$('localCallVideo').srcObject=callLocalStream;
   await openDirectChat(callPeerId);$('callOverlay').hidden=false;$('callTitle').textContent=(callMode==='video'?'Видеозвонок · ':'Аудиозвонок · ')+$('dmTitle').textContent;
-  $('callStatus').textContent='Подключаем микрофон и соединяем…';callLocalStream=await getCallMedia(callMode==='video');$('localCallVideo').srcObject=callLocalStream;
   attachCallPeer(callPeerId,activeCallId);
-  await callPc.setRemoteDescription(new RTCSessionDescription(pendingCallOffer));
-  const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);$('callStatus').textContent='Подготавливаем ответ…';await waitForIceGathering(callPc);
+  await callPc.setRemoteDescription(new RTCSessionDescription(pendingCallOffer));await applyQueuedIce();
+  const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);
   await sendCallSignal(callPeerId,activeCallId,'answer',{sdp:callPc.localDescription.toJSON()});
   $('activeCallActions').hidden=false;$('callStatus').textContent='Ответ отправлен. Подключаемся…';
  }catch(e){toast(e.message||'Не удалось принять звонок.');await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
