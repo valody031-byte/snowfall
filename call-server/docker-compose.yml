@@ -23,7 +23,7 @@ services:
       - caddy_config:/config
     networks: [calls]
   coturn:
-    image: coturn/coturn:4.6
+    image: coturn/coturn:4.19.2-r0
     container_name: snowatmosfer-coturn
     restart: unless-stopped
     env_file: .env
