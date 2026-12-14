@@ -163,6 +163,24 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
  .settings-head{top:-13px}
 }
 
+
+/* Refined winter community visual layer */
+.settings-dialog{
+ background:radial-gradient(ellipse at 8% 0%,#3976a044,transparent 42%),radial-gradient(ellipse at 100% 100%,#2b8ab333,transparent 38%),linear-gradient(145deg,#102b49,#07172b);
+ scrollbar-gutter:stable;
+}
+.settings-dialog::-webkit-scrollbar{width:9px}
+.settings-dialog::-webkit-scrollbar-track{background:#07172b;border-radius:20px}
+.settings-dialog::-webkit-scrollbar-thumb{background:linear-gradient(#8bd5ff,#477ba4);border:2px solid #07172b;border-radius:20px}
+.settings-dialog .feature-row,.settings-dialog .music-player{position:relative}
+.settings-dialog .feature-row{padding:11px 12px;border:1px solid #b9e2ff20;border-radius:14px;background:linear-gradient(120deg,#ffffff0a,#ffffff03)}
+.settings-dialog .music-player{background:linear-gradient(135deg,#83cfff16,#ffffff05);border-color:#83cfff38}
+.music-open-link{display:block;margin:9px 2px 2px;color:#a8ddff;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.publicid{overflow-wrap:anywhere}
+#copyMyId{display:inline-flex;align-items:center;gap:5px}
+.friendadd input:focus,.inbox-search:focus-within{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}
+.frienditem{border-radius:13px}
+
 </style>
 </head>
 <body>
@@ -171,7 +189,7 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 <header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Сообщество.</h1><p>Публикуй фотографии, находи друзей по постоянному ID и общайся в личных чатах. Интерфейс автоматически подстраивается под телефон и компьютер.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Сообщество доступно зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
-<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn" id="navGeneral">💬 Общий чат</button><button class="navbtn active" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navFeed">✦ Лента</button><h3>ДОБАВИТЬ ДРУГА</h3><div class="friendadd"><input id="friendIdInput" maxlength="24" placeholder="Например, gagamemer_6752"><button id="addFriendBtn" type="button">Добавить по ID</button></div><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatus"></div></aside>
+<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn" id="navGeneral">💬 Общий чат</button><button class="navbtn active" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navFeed">✦ Лента</button><h3>ДОБАВИТЬ ДРУГА</h3><div class="friendadd"><input id="friendIdInput" maxlength="32" placeholder="Вставь ID друга, например player_123456"><button id="addFriendBtn" type="button">Добавить по ID</button></div><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatus"></div></aside>
 <div class="panel">
 
 <section class="view" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="feature-row"><label><input type="checkbox" id="historyToggle"> Показывать машину времени</label></div><div class="featurebar" id="messengerExtras">
@@ -187,7 +205,7 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 <section class="view active" id="inboxView"><div class="inbox-head"><h2 class="inbox-title">Чаты</h2><button class="inbox-icon" id="newChatButton" type="button" title="Создать чат" aria-label="Создать чат">✎</button></div><div class="inbox-settings"><label><input class="inbox-switch" id="winterToggle" type="checkbox" checked> Зимняя атмосфера</label><label>Фон <select id="winterStyle"><option value="tree-snow">Ёлка + снег</option><option value="snow">Только снег</option><option value="clean">Чистый фон</option><option value="night">Ночной режим</option></select></label></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам и сообщениям" autocomplete="off"></label><div class="inbox-list" id="inboxList"><div class="inbox-empty">Загружаем чаты…</div></div></section><section class="view" id="dmView"><div class="dmhead"><div style="display:flex;align-items:center;gap:10px"><button class="dm-back" id="dmBack" type="button">←</button><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div></div><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section></section>
 </div>
 <aside class="side">
-<div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span><div class="publicid" id="myPublicId">ID: …</div></div></div><div class="profile-tools"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">Фото профиля · до 3 МБ</span></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
+<div class="panel sidebox"><h3>Твой аккаунт</h3><div class="usercard"><div class="useravatar" id="userAvatar">?</div><div class="userdetails"><strong id="userName">Участник</strong><span id="userRole">SNOWATMOSFER</span><div class="publicid" id="myPublicId">ID: …</div><button class="mini-action" id="copyMyId" type="button" style="margin-top:5px">Копировать ID</button></div></div><div class="profile-tools"><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">Фото профиля · до 3 МБ</span></div><button class="subtle" id="signOut" style="margin-top:15px;width:100%">Выйти из аккаунта</button></div>
 <div class="panel sidebox"><h3>Правила сообщества</h3><p>Давай поддерживать дружелюбную атмосферу. Не публикуй личные данные, спам, оскорбления и запрещённый контент.</p><div class="rule"><i>✦</i><span>Пиши уважительно и по теме.</span></div><div class="rule"><i>✦</i><span>Не отправляй пароли и приватную информацию.</span></div><div class="rule"><i>✦</i><span>Фото должны быть безопасными для всех.</span></div></div>
 <div class="panel sidebox"><h3>Общение SNOWATMOSFER</h3><p>Лента и общий чат доступны всем участникам. Личные чаты открываются через кнопку «Чаты» слева. Сессия аккаунта сохраняется в браузере автоматически.</p></div>
 </aside>
@@ -216,8 +234,11 @@ function canModerateContent(){return ['owner','editor'].includes(profileRole);}
 function canDeleteContent(row){return !!user&&row.user_id===user.id;}
 function canDeleteMessage(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 function renderMessages(rows){
- lastMessageRows=rows||[];
  const box=$('messages');
+ const wasRendered=box.dataset.hasRendered==='1';
+ const wasNearBottom=wasRendered&&(box.scrollHeight-box.scrollTop-box.clientHeight<140);
+ const previousScrollTop=box.scrollTop;
+ lastMessageRows=rows||[];
  const visible=(rows||[]).filter(m=>{
   const author=String(m.author_name||profileCache[m.user_id]?.display_name||'').trim().toLocaleLowerCase('ru');
   const alwaysVisible=author.startsWith('негр')||author.startsWith('negro');
@@ -226,7 +247,9 @@ function renderMessages(rows){
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
  box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteMessage(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div>'+(m.attachment_url?(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'):'')+'</div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
- box.scrollTop=box.scrollHeight;
+ box.dataset.hasRendered='1';
+ if(!wasRendered||wasNearBottom)box.scrollTop=box.scrollHeight;
+ else box.scrollTop=previousScrollTop;
 }
 function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
@@ -235,7 +258,7 @@ async function loadSocial(){
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
   sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
  ]);
- if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='Сначала выполни supabase-social.sql в Supabase.';listSocialSetupHint();return;} if(profile.data){$('myPublicId').textContent='ID: '+profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
+ if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='Сначала выполни supabase-social.sql в Supabase.';listSocialSetupHint();return;} if(profile.data){$('myPublicId').textContent='ID: '+profile.data.public_id;$('myPublicId').dataset.publicId=profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
  blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
  const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
  const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
@@ -250,9 +273,8 @@ async function loadSocial(){
 }
 async function addFriend(){
   const rawId=$('friendIdInput').value.trim();
-  const reserved=rawId.toLowerCase()==='u_uzaviqu_u';
-  const id=reserved?'U_UzaviqU_U':rawId.toLowerCase();
-  if(!/^(?:[a-z0-9]+(?:_[a-z0-9]+)*_\d{4,6}|U_UzaviqU_U)$/i.test(id)){toast('Проверь ID. Пример: timur_player_123456');return;}
+  const id=rawId.toLowerCase()==='u_uzaviqu_u'?'U_UzaviqU_U':rawId;
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{2,31}$/.test(id)){toast('ID должен содержать 3–32 латинских символа, цифры, _ или -.');return;}
   const button=$('addFriendBtn');button.disabled=true;button.textContent='Ищем…';
   try{
    const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id,display_name').eq('public_id',id).maybeSingle();
@@ -317,7 +339,7 @@ async function uploadAvatar(){
  if(error){toast('Фото загружено, но профиль не обновился.');return;}
  $('userAvatar').innerHTML='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';toast('Фото профиля обновлено!');
 }
-let messagesLoading=false;
+let messagesLoading=false,lastMessageFetchSignature="";
  function setChatStatus(message,retry=false){const label=$('chatStatusText');if(label)label.textContent=message;const button=$('retryChatButton');if(button)button.hidden=!retry;}
  async function loadMessages(){
   if(messagesLoading||!user)return;messagesLoading=true;
@@ -326,8 +348,14 @@ let messagesLoading=false;
    if(error&&String(error.message||'').includes('attachment_url')){const fallback=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at').order('created_at',{ascending:true}).limit(1000);data=fallback.data;error=fallback.error;}
    if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(1000);data=fallback.data;error=fallback.error;}
    if(error){console.error(error);setChatStatus('Не удалось загрузить сообщения. Нажми «Повторить».',true);return;}
-   sb.from('community_messages').delete().eq('user_id',user.id).lt('expires_at',new Date().toISOString()).then(()=>{}).catch(()=>{});
-   await cacheProfiles(data||[]);renderMessages(data||[]);setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединение.',false);
+   const rows=data||[];
+   const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
+   if(signature!==lastMessageFetchSignature){
+    lastMessageFetchSignature=signature;
+    await cacheProfiles(rows);
+    renderMessages(rows);
+   }
+   setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединение.',false);
   }catch(error){console.error(error);setChatStatus('Ошибка соединения с чатом. Нажми «Повторить».',true);}
   finally{messagesLoading=false;}
  }
@@ -468,7 +496,7 @@ $('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChann
 $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
  // Realtime sends updates instantly; this short fallback keeps everyone in sync if a phone drops its realtime connection.
- window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine)loadMessages();},3000);
+ window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine)loadMessages();},15000);
  window.setInterval(()=>{if(user&&document.visibilityState==='visible'&&navigator.onLine){loadSocial().then(()=>loadInbox()).catch(error=>console.warn('Social refresh failed',error));}},15000);
 
 /* Extra chat features. Reactions/statuses require the companion SQL migration. */
@@ -508,7 +536,7 @@ async function decorateMessages(rows){
 }
 const baseRenderMessages=renderMessages;
 renderMessages=function(rows){
- const visible=(rows||[]).filter(m=>!m.expires_at||new Date(m.expires_at).getTime()>Date.now());
+ // Messages remain in the history; only an explicit user delete removes them.
  applyHistory(visible);
  const shown=historyLimit===null?visible:visible.slice(0,historyLimit);
  baseRenderMessages(shown);
@@ -531,7 +559,8 @@ function musicEmbedUrl(raw){
  let u;try{u=new URL(raw.trim())}catch{return null;}
  const host=u.hostname.toLowerCase().replace(/^www\./,'');
  if(host==='open.spotify.com'){
-  const m=u.pathname.match(/^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)(?:\/|$)/);
+  const path=u.pathname.replace(/^\/intl-[a-z]{2}(?:-[a-z]{2})?\//i,'/');
+  const m=path.match(/^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)(?:\/|$)/);
   return m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator':null;
  }
  if(host==='youtu.be'||host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){
@@ -539,12 +568,14 @@ function musicEmbedUrl(raw){
   if(id&&/^[\w-]{11}$/.test(id))return 'https://www.youtube-nocookie.com/embed/'+id+'?rel=0';
   const list=u.searchParams.get('list');if(list&&/^[\w-]+$/.test(list))return 'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(list);
  }
- if(host==='music.yandex.ru'){
+ if(host==='music.yandex.ru'||host==='music.yandex.com'||host==='yandex.ru'){
   if(u.pathname==='/iframe/')return u.href;
-  const track=u.pathname.match(/^\/album\/(\d+)\/track\/(\d+)/);
+  const track=u.pathname.match(/\/album\/(\d+)\/track\/(\d+)/);
   if(track)return 'https://music.yandex.ru/iframe/#track/'+track[2]+'/'+track[1];
-  const album=u.pathname.match(/^\/album\/(\d+)/);
+  const album=u.pathname.match(/\/album\/(\d+)/);
   if(album)return 'https://music.yandex.ru/iframe/#album/'+album[1];
+  const playlist=u.pathname.match(/\/users\/([^/]+)\/playlists\/(\d+)/);
+  if(playlist)return 'https://music.yandex.ru/iframe/#playlist/'+encodeURIComponent(playlist[1])+'/'+playlist[2];
  }
  if(host==='soundcloud.com'||host==='on.soundcloud.com')return 'https://w.soundcloud.com/player/?url='+encodeURIComponent(u.href)+'&auto_play=false&hide_related=true&show_comments=false&visual=true';
  if(host==='embed.music.apple.com')return u.href;
@@ -558,7 +589,8 @@ function playMusicEmbed(){
  const raw=$('musicUrlInput').value.trim(),src=musicEmbedUrl(raw);
  if(!src){toast('Вставь ссылку на трек, альбом или плейлист Spotify, YouTube, SoundCloud или Apple Music.');return;}
  const frame=$('musicPlayerFrame');frame.innerHTML='';
- const iframe=document.createElement('iframe');iframe.src=src;iframe.title='Музыкальный плеер SNOWATMOSFER';iframe.loading='lazy';iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;frame.appendChild(iframe);
+ const iframe=document.createElement('iframe');iframe.src=src;iframe.title='Музыкальный плеер SNOWATMOSFER';iframe.loading='eager';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;frame.appendChild(iframe);
+ const fallback=document.createElement('a');fallback.href=raw;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.className='music-open-link';fallback.textContent='Если плеер не загрузился — открыть в приложении ↗';frame.appendChild(fallback);
  try{localStorage.setItem('snow-messenger-music-url',raw)}catch{}
 }
 function initMusicPlayer(){
@@ -632,6 +664,7 @@ function startLocalPresence(){
 
 function initMessengerExtras(){
  initMusicPlayer();
+ $('copyMyId').addEventListener('click',async()=>{const id=$('myPublicId').dataset.publicId;if(!id){toast('ID ещё не загружен.');return;}try{await navigator.clipboard.writeText(id);toast('Твой ID скопирован: '+id);}catch{toast('Не удалось скопировать. Выдели ID вручную.');}});
  const historyKey='snow-messenger-history-enabled';const historyEnabled=localStorage.getItem(historyKey)==='true';$('historyToggle').checked=historyEnabled;$('historySlider').closest('div').hidden=!historyEnabled;$('historyToggle').addEventListener('change',()=>{localStorage.setItem(historyKey,String($('historyToggle').checked));$('historySlider').closest('div').hidden=!$('historyToggle').checked;if(!$('historyToggle').checked){historyLimit=null;renderMessages(lastMessageRows);}});
  const openSettings=()=>{$('settingsOverlay').hidden=false;document.body.style.overflow='hidden';$('profileNameInput').value=profileName;};const closeSettings=()=>{$('settingsOverlay').hidden=true;document.body.style.overflow='';};$('openSettings').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);$('closeSettingsBottom').addEventListener('click',closeSettings);$('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))closeSettings();});
  $('saveProfileName').addEventListener('click',async()=>{const name=$('profileNameInput').value.trim();if(name.length<2||name.length>32){toast('Имя должно содержать от 2 до 32 символов.');return;}const {error}=await sb.from('community_profiles').upsert({user_id:user.id,display_name:name},{onConflict:'user_id'});if(error){toast('Не удалось изменить имя: '+error.message);return;}profileName=name;$('userName').textContent=name;toast('Имя сохранено!');await loadMessages();await loadPosts();});
