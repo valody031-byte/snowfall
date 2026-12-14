@@ -178,6 +178,7 @@ let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=nul
 async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(Boolean))];if(!ids.length)return;const {data}=await sb.from('community_profiles').select('user_id,avatar_url,display_name').in('user_id',ids);(data||[]).forEach(p=>profileCache[p.user_id]=p);}
 function canModerateContent(){return ['owner','editor'].includes(profileRole);}
 function canDeleteContent(row){return !!user&&row.user_id===user.id;}
+function canDeleteMessage(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 function renderMessages(rows){
  lastMessageRows=rows||[];
  const box=$('messages');
@@ -187,7 +188,7 @@ function renderMessages(rows){
   return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
  });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
- box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteContent(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div>'+(m.attachment_url?(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'):'')+'</div></article>').join('');
+ box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><div class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">':esc(initials(m.author_name)))+'</div><div class="bubble"><div class="meta"><b>'+esc(m.author_name||'Участник')+'</b>'+roleBadge(m.author_role)+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteMessage(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div>'+(m.attachment_url?(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'):'')+'</div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.scrollTop=box.scrollHeight;
 }
@@ -379,7 +380,7 @@ $('avatarFile').addEventListener('change',uploadAvatar);
 $('messageForm').addEventListener('submit',sendMessage);$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
 async function deleteCommunityMessage(id){
- const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteContent(row))return;
+ const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
  if(!confirm('Удалить это сообщение для всех участников?'))return;
  const {error}=await sb.from('community_messages').delete().eq('id',id);
  if(error){console.error(error);toast('Не удалось удалить сообщение. Проверь SQL-права в Supabase.');return;}
