@@ -615,6 +615,7 @@ async function respondFriend(id,status){
 
 /* WebRTC private calls: signaling is exchanged only between accepted friends. */
 let callChannel=null,callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
+let callDisconnectTimer=null,callRecoveryAttempts=0;
 let rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 async function loadCallIceServers(){const key=localStorage.getItem('snow-messenger-turn-key')||'',domain=localStorage.getItem('snow-messenger-turn-domain')||'';if(!key||!domain){$('turnStatus').textContent='TURN не настроен: добавь домен проекта и API-ключ Metered.';return false;}try{const response=await fetch('https://'+domain+'/api/v1/turn/credentials?apiKey='+encodeURIComponent(key),{cache:'no-store'});if(!response.ok)throw new Error('TURN API вернул '+response.status);const servers=await response.json();if(!Array.isArray(servers)||!servers.some(x=>String(x.urls||'').startsWith('turn')))throw new Error('В ответе нет TURN-серверов');rtcConfig={iceServers:servers};$('turnStatus').textContent='TURN подключён. Серверы для сложных сетей готовы.';return true;}catch(error){$('turnStatus').textContent='Не удалось подключить TURN: '+error.message;throw error;}}
 async function sendCallSignal(to,callId,kind,payload={}){
@@ -623,6 +624,7 @@ async function sendCallSignal(to,callId,kind,payload={}){
 }
 function showCallWindow(title,status){$('callOverlay').hidden=false;$('callTitle').textContent=title;$('callStatus').textContent=status;}
 function stopCallMedia(){
+ if(callDisconnectTimer){clearTimeout(callDisconnectTimer);callDisconnectTimer=null;}callRecoveryAttempts=0;
  if(callPc){callPc.onicecandidate=null;callPc.ontrack=null;callPc.onconnectionstatechange=null;callPc.close();callPc=null;}
  if(callLocalStream){callLocalStream.getTracks().forEach(t=>t.stop());callLocalStream=null;}
  if(callRemoteStream){callRemoteStream.getTracks().forEach(t=>t.stop());callRemoteStream=null;}
@@ -646,8 +648,15 @@ function attachCallPeer(peerId,callId){
  callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal(peerId,callId,'ice',{candidate:e.candidate.toJSON()}).catch(err=>{console.warn('ICE send failed',err);$('callStatus').textContent='Ошибка передачи сетевых данных: '+(err.message||'');});};
  callPc.onconnectionstatechange=()=>{
   const state=callPc?.connectionState;if(!state)return;
-  $('callStatus').textContent=state==='connected'?'Соединение установлено':state==='connecting'?'Соединяем…':state==='disconnected'?'Связь прервалась, пытаемся восстановить…':state==='failed'?'Не удалось соединиться. Проверьте сеть и разрешения.':state==='closed'?'Звонок завершён':'Ожидание соединения…';
-  if(state==='failed')toast('Не удалось установить звонок. Попробуйте ещё раз.');
+  $('callStatus').textContent=state==='connected'?'Соединение установлено':state==='connecting'?'Соединяем…':state==='disconnected'?'Связь временно прервалась. Восстанавливаем…':state==='failed'?'Связь потеряна. Пробуем восстановить…':state==='closed'?'Звонок завершён':'Ожидание соединения…';
+  if(state==='failed'||state==='disconnected'){
+   if(!callDisconnectTimer)callDisconnectTimer=setTimeout(async()=>{
+    callDisconnectTimer=null;
+    if(!callPc||!activeCallId)return;
+    try{if(callRecoveryAttempts++<2){$('callStatus').textContent='Переподключаем звонок…';callPc.restartIce();}else $('callStatus').textContent='Сеть пока недоступна. Звонок оставлен открытым — проверь интернет.';
+    }catch(e){console.warn('Call recovery failed',e);}
+   },state==='disconnected'?12000:2500);
+  }else if(state==='connected'){if(callDisconnectTimer){clearTimeout(callDisconnectTimer);callDisconnectTimer=null;}callRecoveryAttempts=0;}
  };
  if(callLocalStream)callLocalStream.getTracks().forEach(t=>callPc.addTrack(t,callLocalStream));
 }
@@ -869,6 +878,7 @@ async function refreshAccountRole(){
  }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
 }
 async function enter(u){
+ messengerInitStarted=true;
  updateAccountCard(u);
  startCallSignaling();
  await loadMyStatus();
@@ -913,7 +923,9 @@ $('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-de
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
+let messengerInitStarted=false;
 async function init(){
+ if(messengerInitStarted&&user)return;
  const {data,error}=await sb.auth.getSession();
  if(error){console.error(error);showLogin();return;}
  if(!data.session){showLogin();return;}
@@ -921,7 +933,7 @@ async function init(){
  if(authError){console.error(authError);showLogin();return;}
  await enter(authData.user||data.session.user);
 }
-sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);showLogin();}else if(session&&event==='SIGNED_IN'){setTimeout(()=>init(),0);}});
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(callChannel){sb.removeChannel(callChannel);callChannel=null;}if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
 let roleRefreshBusy=false;
 async function refreshRoleOnReturn(){if(roleRefreshBusy||!user||document.visibilityState==='hidden')return;roleRefreshBusy=true;try{await refreshAccountRole();}finally{roleRefreshBusy=false;}}
