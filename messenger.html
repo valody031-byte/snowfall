@@ -291,7 +291,7 @@ let messagesLoading=false;
   const btn=$('sendButton');btn.disabled=true;btn.textContent='Отправка…';
   try{
    let {error}=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body,expires_at:messageExpiry()});
-   if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});error=fallback.error;}
+   if(error&&String(error.message||'').includes('expires_at')){const fallback=await sb.from('community_messages').insert({user_id:user.id,author_name:profileName,author_role:profileRole,body});error=fallback.error;if(Number($('expirySelect')?.value||0)>0)toast('Для таймера удаления сначала выполни messenger-extras.sql в Supabase.');}
    if(error){console.error(error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else toast(error.code==='23514'?'Сообщение не прошло проверку.':'Не удалось отправить. Текст сохранён в поле — попробуй ещё раз.');setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
    input.value='';setChatStatus('Сообщение отправлено.',false);await loadMessages();input.focus();
   }catch(error){console.error(error);setChatStatus('Сбой сети. Текст сообщения сохранён — повтори отправку.',true);toast('Не удалось связаться с сервером.');}
