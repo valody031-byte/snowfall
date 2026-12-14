@@ -475,36 +475,61 @@ async function loadSocial(){
  });
 }
 async function addFriend(){
-  const rawId=$('friendIdInput').value.trim();
-  const id=rawId.toLowerCase()==='u_uzaviqu_u'?'U_UzaviqU_U':rawId;
-  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{2,31}$/.test(id)){toast('ID должен содержать 3–32 латинских символа, цифры, _ или -.');return;}
-  const button=$('addFriendBtn');button.disabled=true;button.textContent='Ищем…';
-  try{
-   const {data:target,error:findError}=await sb.from('community_profiles').select('user_id,public_id,display_name').eq('public_id',id).maybeSingle();
-   if(findError){console.error('ID lookup failed',findError);toast('Не удалось проверить ID. Проверь SQL-настройку друзей.');return;}
-   if(!target){toast('Такой ID не найден. Проверь символы и цифры.');return;}
-   if(target.user_id===user.id){toast('Нельзя добавить самого себя.');return;}
-   const {data:existing,error:existingError}=await sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+target.user_id+'),and(requester_id.eq.'+target.user_id+',addressee_id.eq.'+user.id+')').limit(1);
-   if(existingError){console.error(existingError);toast('Не удалось проверить запросы в друзья.');return;}
-   const prior=(existing||[])[0];
-   if(prior?.status==='accepted'){toast('Вы уже друзья!');return;}
-   if(prior?.status==='pending'){
-    if(prior.addressee_id===user.id){const {error}=await sb.from('community_friend_requests').update({status:'accepted'}).eq('id',prior.id).eq('status','pending');if(error){console.error('Accept incoming request failed:',error);toast('Не удалось принять заявку: '+(error.message||'проверь SQL-права'));return;}await loadSocial();await loadInbox();toast('Вы теперь друзья!');return;}
-    toast('Заявка уже отправлена и ожидает ответа.');return;
-   }
-   if(prior?.status==='rejected'){
-    if(prior.requester_id!==user.id){toast('Этот пользователь отклонил предыдущую заявку. Он может отправить запрос тебе.');return;}
-    const {error}=await sb.from('community_friend_requests').update({status:'pending',created_at:new Date().toISOString()}).eq('id',prior.id).eq('status','rejected');
-    if(error){console.error('Resend rejected request failed:',error);toast('Не удалось отправить повторную заявку. Обнови SQL-настройки друзей.');return;}
-   }else{
-    const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
-    if(error){console.error('Friend request insert failed:',error);toast('Ошибка отправки ('+(error.code||'')+'): '+(error.message||'проверь SQL-права community_friend_requests').slice(0,190));return;}
-   }
-   $('friendIdInput').value='';await loadSocial();toast('Заявка отправлена пользователю '+(target.display_name||''));
-  }catch(error){console.error(error);toast('Сбой соединения. Попробуй ещё раз.');}
-  finally{button.disabled=false;button.textContent='Отправить запрос ↗';}
+ const input=$('friendIdInput'),status=$('friendStatus'),button=$('addFriendBtn');
+ const rawId=input.value.trim().replace(/^ID\\s*:\\s*/i,'').replace(/^@/,'').trim();
+ const id=rawId.toLowerCase()==='u_uzaviqu_u'?'U_UzaviqU_U':rawId;
+ const showStatus=(message,isError=false)=>{
+  if(status){status.textContent=message;status.style.color=isError?'#ffb8b8':'#c9e8ff';}
+  if(isError)toast(message);
+ };
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{2,31}$/.test(id)){
+  showStatus('Введи полный ID: 3–32 латинских символа, цифры, _ или -.',true);return;
  }
- async function respondFriend(id,status){
+ button.disabled=true;button.textContent='Поиск…';showStatus('Ищем пользователя '+id+'…');
+ try{
+  // Escape LIKE wildcards because underscores are literal parts of public IDs.
+  const pattern=id.replace(/[\\\\%_]/g,'\\\\$&');
+  const {data:matches,error:findError}=await sb.from('community_profiles')
+   .select('user_id,public_id,display_name').ilike('public_id',pattern).limit(3);
+  if(findError){
+   console.error('ID lookup failed',findError);
+   showStatus('Ошибка поиска: '+(findError.message||findError.code||'проверь SQL community_profiles'),true);return;
+  }
+  const target=(matches||[]).find(p=>(p.public_id||'').toLowerCase()===id.toLowerCase());
+  if(!target){
+   showStatus('Игрок с ID «'+id+'» не найден. Проверь ID и убедись, что пользователь зарегистрировался и SQL-настройка друзей выполнена.',true);return;
+  }
+  if(target.user_id===user.id){showStatus('Это твой собственный ID.',true);return;}
+  const {data:existing,error:existingError}=await sb.from('community_friend_requests')
+   .select('id,requester_id,addressee_id,status')
+   .or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+target.user_id+'),and(requester_id.eq.'+target.user_id+',addressee_id.eq.'+user.id+')').limit(1);
+  if(existingError){
+   console.error('Friend request lookup failed',existingError);
+   showStatus('Игрок найден, но проверка заявок не удалась: '+(existingError.message||existingError.code),true);return;
+  }
+  const prior=(existing||[])[0];
+  if(prior?.status==='accepted'){showStatus('Вы уже друзья: '+(target.display_name||target.public_id));return;}
+  if(prior?.status==='pending'){
+   showStatus(prior.addressee_id===user.id
+    ?'Этот игрок уже отправил тебе заявку. Открой «Заявки в друзья» и нажми «Принять» или «Отклонить».'
+    :'Заявка уже отправлена. Ожидаем ответа игрока.');return;
+  }
+  if(prior?.status==='rejected'){
+   if(prior.requester_id!==user.id){showStatus('Этот игрок отклонил предыдущую заявку. Он может отправить запрос тебе.',true);return;}
+   const {error}=await sb.from('community_friend_requests').update({status:'pending',created_at:new Date().toISOString()}).eq('id',prior.id).eq('status','rejected');
+   if(error){console.error(error);showStatus('Не удалось повторить заявку: '+(error.message||error.code)+' · проверь SQL-права.',true);return;}
+  }else{
+   const {error}=await sb.from('community_friend_requests').insert({requester_id:user.id,addressee_id:target.user_id});
+   if(error){console.error('Friend request insert failed',error);showStatus('Игрок найден, но заявка не отправлена: '+(error.message||error.code||'ошибка базы'),true);return;}
+  }
+  input.value='';
+  showStatus('Заявка отправлена игроку '+(target.display_name||target.public_id)+'. Он сможет принять или отклонить её.');
+  await loadSocial();
+ }catch(error){
+  console.error('addFriend failed:',error);showStatus('Ошибка соединения: '+(error?.message||'попробуй ещё раз'),true);
+ }finally{button.disabled=false;button.textContent='Отправить запрос ↗';}
+}
+async function respondFriend(id,status){
  const button=document.querySelector('[data-accept="'+id+'"],[data-reject="'+id+'"]');if(button)button.disabled=true;
  const {data,error}=await sb.from('community_friend_requests').update({status}).eq('id',id).eq('addressee_id',user.id).eq('status','pending').select('id');
  if(error||!data?.length){console.error('Respond friend request failed:',error);toast('Не удалось '+(status==='accepted'?'принять':'отклонить')+' заявку: '+(error?.message||'заявка уже обработана или нет прав'));if(button)button.disabled=false;return;}
