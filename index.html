@@ -941,7 +941,7 @@ async function snowAiRequest(route, payload) {
  if (!response.ok) throw new Error(data.error || 'Ошибка сервера SNOW AI.');
  return data;
 }
-assistantOpen.style.display = 'none';
+assistantOpen.style.display = snowAiOwner() ? 'block' : 'none';
 assistantOpen.addEventListener('click',()=>{
  if(!snowAiOwner()){notify('SNOW AI доступен только владельцу сайта.');return;}
  assistantPanel.style.display='block';
