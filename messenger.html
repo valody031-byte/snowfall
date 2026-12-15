@@ -1754,20 +1754,29 @@ async function deleteCommunityMessage(id){
 }
 async function deleteCommunityPost(id){
  const postId=String(id??'');
- const row=lastPostRows.find(p=>String(p.id)===postId);if(!row||!(row.user_id===user.id||canModerateContent()))return;
+ const isLocalMedia=postId.startsWith('local-');
+ const row=lastPostRows.find(p=>String(p.id)===postId);
+ // Для локальных публикаций не делаем НИ ОДНОГО запроса к Supabase.
+ if(isLocalMedia){
+  if(!confirm('Удалить эту публикацию?'))return;
+  try{
+   await deleteLocalMedia(postId);
+   lastPostRows=lastPostRows.filter(p=>String(p.id)!==postId);
+   renderPosts(lastPostRows);
+   toast('Публикация удалена с этого устройства.');
+  }catch(error){
+   console.error('Local post delete failed:',error);
+   toast('Не удалось удалить локальную публикацию: '+(error.message||'ошибка'));
+  }
+  return;
+ }
+ if(!row||!(row.user_id===user.id||canModerateContent()))return;
+ if(!/^\\d+$/.test(postId)){console.error('Blocked non-numeric community_posts ID:',postId);toast('Не удалось определить публикацию. Обнови страницу.');return;}
  if(!confirm('Удалить эту публикацию?'))return;
  try{
-  // Локальные фото и видео никогда не отправляем в таблицу Supabase.
-  const isLocalMedia=/^local-(?:video|image)-/.test(postId)||postId.startsWith('local-');
-  if(isLocalMedia){
-   await deleteLocalMedia(postId);
-  }else{
-   // В community_posts.id используется bigint: не отправляем туда строковые ID.
-   if(!/^\d+$/.test(postId))throw new Error('Некорректный ID публикации. Обнови страницу и попробуй ещё раз.');
-   const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',Number(postId)).select('id');
-   if(error||!deleted?.length)throw new Error(error?.message||'База данных не разрешила удалить публикацию.');
-   if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
-  }
+  const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',Number(postId)).select('id');
+  if(error||!deleted?.length)throw new Error(error?.message||'База данных не разрешила удалить публикацию.');
+  if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
   lastPostRows=lastPostRows.filter(p=>String(p.id)!==postId);renderPosts(lastPostRows);
   toast('Публикация удалена.');
  }catch(error){console.error('Post delete failed:',error);toast('Не удалось удалить публикацию: '+(error.message||'ошибка'));}
