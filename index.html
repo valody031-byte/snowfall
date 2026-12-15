@@ -684,6 +684,7 @@ body.intro-lock{overflow:hidden}
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 </style>
+<style id="messenger-entry-style">.messenger-entry{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent;font-weight:850;box-shadow:0 6px 20px #78cfff20}.messenger-entry:hover{filter:brightness(1.06);transform:translateY(-1px)}@media(max-width:700px){.messenger-entry{font-size:10px;padding:8px 9px;letter-spacing:-.2px}}@media(max-width:390px){.messenger-entry{font-size:9px;padding:7px 7px}.header-actions{gap:4px}}</style>
 </head>
 <body>
 
@@ -704,7 +705,7 @@ body.intro-lock{overflow:hidden}
 <header>
   <a class="brand" href="#"><span class="brandmark">❄</span> SNOWATMOSFER</a>
   <nav aria-label="Основная навигация"><a href="#">Главная</a><a href="#games">Игры</a><a href="messenger.html">Сообщество</a><a href="#download">Скачать</a><a href="#features">Платформа</a><a href="#community">Новости и идеи</a></nav>
-  <div class="header-actions"><button class="auth-btn" id="effectsToggle" type="button" aria-pressed="false" title="Уменьшить анимации">Эффекты: вкл</button><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню" aria-expanded="false">☰</button></div>
+  <div class="header-actions"><a class="auth-btn messenger-entry" href="messenger.html">💬 Зайти в мессенджер</a><button class="auth-btn" id="effectsToggle" type="button" aria-pressed="false" title="Уменьшить анимации">Эффекты: вкл</button><button class="auth-btn auth-login" id="loginOpen">Войти</button><button class="auth-btn auth-register" id="registerOpen">Регистрация</button><button class="auth-btn" id="profileOpen" style="display:none">👤 Профиль</button><button class="iconbtn" id="theme" aria-label="Сменить тему">☼</button><button class="menu-btn" id="menu" aria-label="Меню" aria-expanded="false">☰</button></div>
 </header>
 <main>
 <section class="hero">
