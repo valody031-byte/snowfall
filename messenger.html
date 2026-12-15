@@ -1298,15 +1298,26 @@ async function sendMessage(event){
   try{
    let attachment=null;
    if(mediaFile){
-    if(!mediaFile.type.startsWith('image/')&&!['video/mp4','video/webm','video/quicktime'].includes(mediaFile.type))throw new Error('Формат файла не поддерживается. Выбери фото или MP4/MOV.');
+    const rawType=String(mediaFile.type||'').toLowerCase();
+    const baseType=rawType.split(';')[0].trim();
+    const isImage=baseType.startsWith('image/');
+    const isVideo=['video/mp4','video/webm','video/quicktime'].includes(baseType);
+    const isAudio=['audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac'].includes(baseType);
+    if(!isImage&&!isVideo&&!isAudio)throw new Error('Этот формат файла не поддерживается. Для голосовых нужен audio/webm, audio/mp4 или audio/ogg.');
     if(mediaFile.size>40*1024*1024)throw new Error('Файл больше 40 МБ.');
-    const uploadFile=await prepareChatImage(mediaFile);
-    const ext=uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+    let uploadFile=isImage?await prepareChatImage(mediaFile):mediaFile;
+    // MediaRecorder may return MIME parameters (for example codecs=opus).
+    // Supabase bucket allow-lists use the normalized MIME type without parameters.
+    if(isAudio&&uploadFile.type!==baseType){
+     const audioExt=baseType==='audio/mp4'?'m4a':baseType==='audio/ogg'?'ogg':baseType==='audio/mpeg'?'mp3':baseType==='audio/aac'?'aac':'webm';
+     uploadFile=new File([uploadFile],'voice-'+Date.now()+'.'+audioExt,{type:baseType,lastModified:Date.now()});
+    }
+    const ext=isAudio?(baseType==='audio/mp4'?'m4a':baseType==='audio/ogg'?'ogg':baseType==='audio/mpeg'?'mp3':baseType==='audio/aac'?'aac':'webm'):(uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''));
     const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const bucket=sb.storage.from('community-chat-media');
-    const up=await bucket.upload(path,uploadFile,{cacheControl:'3600',upsert:false,contentType:uploadFile.type});
-    if(up.error)throw new Error('Ошибка загрузки фото: '+up.error.message+'. Проверь messenger-extras.sql в Supabase.');
-    attachment={data:bucket.getPublicUrl(path).data,type:uploadFile.type};
+    const up=await bucket.upload(path,uploadFile,{cacheControl:'3600',upsert:false,contentType:isAudio?baseType:uploadFile.type});
+    if(up.error)throw new Error('Ошибка загрузки '+(isAudio?'голосового':'файла')+': '+up.error.message+'. Проверь настройки community-chat-media в Supabase и выполни раздел голосовых из messenger-extras.sql.');
+    attachment={data:bucket.getPublicUrl(path).data,type:isAudio?baseType:uploadFile.type};
    }
    const storedBody=replyDraft?encodeReplyBody(replyDraft,body):body;
    const pendingRow={id:'pending-'+Date.now(),user_id:user.id,author_name:profileName,author_role:profileRole,body:storedBody,created_at:new Date().toISOString(),...(attachment?{attachment_url:attachment.data.publicUrl,attachment_type:attachment.type}:{})};
