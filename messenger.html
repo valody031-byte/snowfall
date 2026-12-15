@@ -607,7 +607,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 </style>
   <link rel="stylesheet" href="snow-2-theme.css">
 </head>
-<body>
+<body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
 <main class="shell">
 <div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="back" href="winter-world.html">❄ Зимний мир</a><a class="back" href="index.html">← На главную</a></div></div>
