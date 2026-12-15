@@ -839,7 +839,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
   const isOwner=appRole==='owner',isEditor=appRole==='editor';
   loginButton.style.display=user?'none':'inline-flex';registerButton.style.display=user?'none':'inline-flex';profileButton.style.display=user?'inline-flex':'none';
   const assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
-  assistantOpen.style.display='block';
+  assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';
   const ownerEdit=document.getElementById('ownerEdit');if(ownerEdit)ownerEdit.style.display=isOwner?'block':'none';
   if(user){
    const displayName=(user.user_metadata&&user.user_metadata.display_name)||user.email||'Пользователь';
@@ -933,7 +933,7 @@ async function snowAiRequest(route, payload) {
  if (SNOW_AI_API_URL.includes('YOUR-WORKER')) throw new Error('Сервер SNOW AI ещё не подключён. Сначала разверни Worker по инструкции в папке snow-ai-server.');
  const session = window.snowatmosferSession;
  if (!session || !session.access_token) throw new Error('Сессия не найдена. Войди в аккаунт заново.');
- const response = await fetch(SNOW_AI_API_URL.replace(/\\/$/, '') + '/' + route, {
+ const response = await fetch((SNOW_AI_API_URL.endsWith('/') ? SNOW_AI_API_URL.slice(0,-1) : SNOW_AI_API_URL) + '/' + route, {
   method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
   body:JSON.stringify(payload)
  });
