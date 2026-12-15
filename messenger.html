@@ -1543,7 +1543,7 @@ function ensureFeedTools(){
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.snow-comments-close'))closePostComments();});
   $('snowCommentForm').addEventListener('submit',submitPostComment);
-  $('snowCommentsList').addEventListener('click',async e=>{const b=e.target.closest('[data-comment-like]');if(b)await toggleCommentLike(b.dataset.commentLike);});
+  $('snowCommentsList').addEventListener('click',async e=>{const del=e.target.closest('[data-delete-comment]');if(del){await deletePostComment(del.dataset.deleteComment);return;}const b=e.target.closest('[data-comment-like]');if(b)await toggleCommentLike(b.dataset.commentLike);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('postCommentsDialog').hidden)closePostComments();});
  }
 }
@@ -1613,7 +1613,7 @@ async function loadPostComments(id){
  commentRows.forEach(x=>{const list=Array.isArray(likes[x.id])?likes[x.id]:[];commentLikeState[x.id]={count:list.length,mine:list.includes(me)};});
  $('snowCommentsCount').textContent=commentRows.length+' комментариев';
  if(!commentRows.length){$('snowCommentsList').innerHTML='<div class="empty">Пока нет комментариев. Начни обсуждение!</div>';return;}
- $('snowCommentsList').innerHTML=commentRows.map(x=>{const st=commentLikeState[x.id]||{count:0,mine:false};return '<article class="snow-comment"><div class="snow-comment-meta"><b>'+esc(x.author_name||'Участник')+'</b>'+roleBadge(x.author_role)+'<time>'+esc(formatTime(x.created_at))+'</time></div><p>'+esc(x.body)+'</p><button type="button" class="snow-comment-like '+(st.mine?'is-active':'')+'" data-comment-like="'+esc(x.id)+'" aria-pressed="'+st.mine+'">♥ '+st.count+'</button></article>';}).join('');
+ $('snowCommentsList').innerHTML=commentRows.map(x=>{const st=commentLikeState[x.id]||{count:0,mine:false};const own=String(x.user_id)===String(user?.id);return '<article class="snow-comment"><div class="snow-comment-meta"><b>'+esc(x.author_name||'Участник')+'</b>'+roleBadge(x.author_role)+'<time>'+esc(formatTime(x.created_at))+'</time></div><p>'+esc(x.body)+'</p><button type="button" class="snow-comment-like '+(st.mine?'is-active':'')+'" data-comment-like="'+esc(x.id)+'" aria-pressed="'+st.mine+'">♥ '+st.count+'</button>'+(own?'<button type="button" class="snow-comment-delete" data-delete-comment="'+esc(x.id)+'">Удалить</button>':'')+'</article>';}).join('');
 }
 async function submitPostComment(event){
  event.preventDefault();if(!user||!activeCommentsPost)return;
@@ -1622,6 +1622,20 @@ async function submitPostComment(event){
  list.push({id:'local-comment-'+Date.now()+'-'+Math.random().toString(36).slice(2),post_id:activeCommentsPost,user_id:user.id,author_name:profileName,author_role:profileRole,body,created_at:new Date().toISOString()});
  saved.comments[activeCommentsPost]=list;if(!writeLocalFeed(saved))return;
  input.value='';await loadPostComments(activeCommentsPost);await loadPostEngagement(lastPostRows);renderPosts(lastPostRows);
+}
+async function deletePostComment(id){
+ if(!user||!activeCommentsPost)return;
+ const saved=readLocalFeed();saved.comments=saved.comments||{};
+ const list=Array.isArray(saved.comments[String(activeCommentsPost)])?saved.comments[String(activeCommentsPost)]:[];
+ const comment=list.find(x=>String(x.id)===String(id));
+ if(!comment||String(comment.user_id)!==String(user.id))return;
+ if(!confirm('Удалить свой комментарий?'))return;
+ saved.comments[String(activeCommentsPost)]=list.filter(x=>String(x.id)!==String(id));
+ if(saved.commentLikes)delete saved.commentLikes[id];
+ if(!writeLocalFeed(saved))return;
+ await loadPostComments(activeCommentsPost);
+ await loadPostEngagement(lastPostRows);
+ renderPosts(lastPostRows);
 }
 async function toggleCommentLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы лайкать комментарии.');
