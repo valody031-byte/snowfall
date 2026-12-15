@@ -1621,13 +1621,20 @@ function openLocalVideoDB(){
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Не удалось открыть хранилище видео.'));
  });
 }
-async function saveLocalVideo(file,caption){
+async function saveLocalMedia(file,caption,mediaType){
  const db=await openLocalVideoDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(LOCAL_VIDEO_STORE,'readwrite');
-  const id='local-video-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-  tx.objectStore(LOCAL_VIDEO_STORE).put({id,user_id:user.id,author_name:profileName,author_role:profileRole,caption,blob:file,created_at:new Date().toISOString(),media_type:'video'});
-  tx.oncomplete=()=>{db.close();resolve(id);};tx.onerror=()=>{const e=tx.error;db.close();reject(e||new Error('Не удалось сохранить видео.'));};
+  const id='local-'+mediaType+'-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  tx.objectStore(LOCAL_VIDEO_STORE).put({id,user_id:user.id,author_name:profileName,author_role:profileRole,caption,blob:file,created_at:new Date().toISOString(),media_type:mediaType});
+  tx.oncomplete=()=>{db.close();resolve(id);};tx.onerror=()=>{const e=tx.error;db.close();reject(e||new Error('Не удалось сохранить публикацию.'));};
+ });
+}
+async function deleteLocalMedia(id){
+ const db=await openLocalVideoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(LOCAL_VIDEO_STORE,'readwrite');tx.objectStore(LOCAL_VIDEO_STORE).delete(String(id));
+  tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{const e=tx.error;db.close();reject(e||new Error('Не удалось удалить файл.'));};
  });
 }
 async function getLocalVideoPosts(){
@@ -1655,20 +1662,9 @@ async function publishPost(event){
    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('После сжатия фото должно быть не больше 5 МБ.');
    ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   }else ext=original.type==='video/webm'?'webm':original.type==='video/quicktime'?'mov':'mp4';
-  if(isVideo){
-   button.textContent='Сохраняем видео на этом устройстве…';
-   await saveLocalVideo(file,caption);
-   $('postForm').reset();toast('Видео добавлено в твою локальную ленту на этом устройстве.');await loadPosts();return;
-  }
-  button.textContent='Загружаем фото…';
-  const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const bucket=sb.storage.from('community-images');
-  const upload=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
-  if(upload.error)throw new Error('Не удалось загрузить фото: '+upload.error.message);
-  const publicData=bucket.getPublicUrl(path).data;
-  const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path,media_type:'image'});
-  if(error){await bucket.remove([path]);throw error;}
-  $('postForm').reset();toast('Публикация добавлена!');await loadPosts();
+    button.textContent=isVideo?'Сохраняем видео на этом устройстве…':'Сохраняем фото на этом устройстве…';
+  await saveLocalMedia(file,caption,isVideo?'video':'image');
+  $('postForm').reset();toast((isVideo?'Видео':'Фото')+' добавлено в ленту на этом устройстве.');await loadPosts();
  }catch(error){console.error(error);toast(error?.message||'Не удалось опубликовать файл.');}
  finally{button.disabled=false;button.textContent='Опубликовать ✦';}
 }
@@ -1753,12 +1749,18 @@ async function deleteCommunityMessage(id){
 }
 async function deleteCommunityPost(id){
  const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!(row.user_id===user.id||canModerateContent()))return;
- if(!confirm(row.user_id===user.id?'Удалить свою публикацию? Её больше не увидят участники.':'Удалить публикацию этого участника для всех?'))return;
- const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
- if(error||!deleted?.length){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error?.message||'база не разрешила удалить эту публикацию'));return;}
- lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
- if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
- toast(row.user_id===user.id?'Твоя публикация удалена.':'Публикация удалена модератором.');
+ if(!confirm('Удалить эту публикацию?'))return;
+ try{
+  if(String(id).startsWith('local-')){
+   await deleteLocalMedia(id);
+  }else{
+   const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
+   if(error||!deleted?.length)throw new Error(error?.message||'База данных не разрешила удалить публикацию.');
+   if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
+  }
+  lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
+  toast('Публикация удалена.');
+ }catch(error){console.error('Post delete failed:',error);toast('Не удалось удалить публикацию: '+(error.message||'ошибка'));}
 }
 $('messages').addEventListener('click',async e=>{
  const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
