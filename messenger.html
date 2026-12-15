@@ -1568,9 +1568,12 @@ function renderPosts(rows){
  observeTikTokVideos();
 }
 async function loadPosts(){
+ let remote=[];
  const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at').order('created_at',{ascending:false}).limit(40);
- if(error){console.error(error);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации.</div>';return;}
- await cacheProfiles(data||[]);await loadPostEngagement(data||[]);renderPosts(data||[]);
+ if(error)console.warn('Remote posts unavailable:',error.message);else remote=data||[];
+ const local=await getLocalVideoPosts();
+ const combined=[...local,...remote].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,60);
+ await cacheProfiles(combined);await loadPostEngagement(combined);renderPosts(combined);
 }
 async function togglePostLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
@@ -1609,6 +1612,32 @@ async function toggleCommentLike(id){
  saved.commentLikes[id]=list.includes(me)?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
  if(activeCommentsPost)await loadPostComments(activeCommentsPost);
 }
+const LOCAL_VIDEO_DB='snowatmosfer_local_videos',LOCAL_VIDEO_STORE='videos';
+function openLocalVideoDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Браузер не поддерживает локальное хранилище видео.'));return;}
+  const req=indexedDB.open(LOCAL_VIDEO_DB,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(LOCAL_VIDEO_STORE))db.createObjectStore(LOCAL_VIDEO_STORE,{keyPath:'id'});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Не удалось открыть хранилище видео.'));
+ });
+}
+async function saveLocalVideo(file,caption){
+ const db=await openLocalVideoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(LOCAL_VIDEO_STORE,'readwrite');
+  const id='local-video-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  tx.objectStore(LOCAL_VIDEO_STORE).put({id,user_id:user.id,author_name:profileName,author_role:profileRole,caption,blob:file,created_at:new Date().toISOString(),media_type:'video'});
+  tx.oncomplete=()=>{db.close();resolve(id);};tx.onerror=()=>{const e=tx.error;db.close();reject(e||new Error('Не удалось сохранить видео.'));};
+ });
+}
+async function getLocalVideoPosts(){
+ let db;try{db=await openLocalVideoDB();}catch(e){return [];}
+ return new Promise(resolve=>{
+  const tx=db.transaction(LOCAL_VIDEO_STORE,'readonly'),req=tx.objectStore(LOCAL_VIDEO_STORE).getAll();
+  req.onsuccess=()=>{const rows=req.result||[];rows.forEach(x=>{if(x.blob){if(x.objectUrl)URL.revokeObjectURL(x.objectUrl);x.objectUrl=URL.createObjectURL(x.blob);x.image_url=x.objectUrl;}});db.close();resolve(rows.filter(x=>x.image_url));};
+  req.onerror=()=>{db.close();resolve([]);};
+ });
+}
 async function publishPost(event){
  event.preventDefault();if(!user)return;
  const original=$('postImage').files[0],caption=$('postCaption').value.trim();
@@ -1626,15 +1655,20 @@ async function publishPost(event){
    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('После сжатия фото должно быть не больше 5 МБ.');
    ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   }else ext=original.type==='video/webm'?'webm':original.type==='video/quicktime'?'mov':'mp4';
-  button.textContent='Загружаем…';
+  if(isVideo){
+   button.textContent='Сохраняем видео на этом устройстве…';
+   await saveLocalVideo(file,caption);
+   $('postForm').reset();toast('Видео добавлено в твою локальную ленту на этом устройстве.');await loadPosts();return;
+  }
+  button.textContent='Загружаем фото…';
   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const bucket=sb.storage.from(isVideo?'community-videos':'community-images');
+  const bucket=sb.storage.from('community-images');
   const upload=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
-  if(upload.error)throw new Error('Не удалось загрузить файл: '+upload.error.message);
+  if(upload.error)throw new Error('Не удалось загрузить фото: '+upload.error.message);
   const publicData=bucket.getPublicUrl(path).data;
-  const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path,media_type:isVideo?'video':'image'});
+  const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path,media_type:'image'});
   if(error){await bucket.remove([path]);throw error;}
-  $('postForm').reset();toast(isVideo?'Видео опубликовано!':'Публикация добавлена!');await loadPosts();
+  $('postForm').reset();toast('Публикация добавлена!');await loadPosts();
  }catch(error){console.error(error);toast(error?.message||'Не удалось опубликовать файл.');}
  finally{button.disabled=false;button.textContent='Опубликовать ✦';}
 }
