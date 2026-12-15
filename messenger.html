@@ -1396,7 +1396,9 @@ async function toggleVoiceRecording(){
  try{
   clearVoicePreview();
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  const preferred=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+  // The existing Supabase bucket accepts video/webm and video/mp4, not audio/* MIME types.
+  // Record audio in one of those same containers so we can upload using its allowed MIME.
+  const preferred=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
   const mime=preferred.find(x=>MediaRecorder.isTypeSupported?.(x))||'';
   voiceRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
   voiceChunks=[];voiceStartedAt=Date.now();
@@ -1444,11 +1446,15 @@ async function sendMessage(event){
     }
     const audioSubtype=baseType.split('/')[1]||'webm';
     const audioExt=audioSubtype.includes('mp4')||audioSubtype.includes('m4a')?'m4a':audioSubtype.includes('ogg')?'ogg':audioSubtype.includes('mpeg')||audioSubtype==='mp3'?'mp3':audioSubtype.includes('3gpp')?'3gp':audioSubtype.includes('wav')?'wav':audioSubtype.includes('aac')?'aac':audioSubtype.includes('flac')?'flac':'webm';
+    // Existing bucket allows video/webm and video/mp4. Audio-only WebM/MP4 uses the same
+    // container, so store it under the allowed container MIME while preserving audio/* in the DB.
+    const storageAudioType=baseType==='audio/webm'?'video/webm':baseType==='audio/mp4'?'video/mp4':null;
+    if(isAudio&&!storageAudioType)throw new Error('Этот браузер записал неподдерживаемый формат ('+baseType+'). Разрешены голосовые WebM или MP4. Обнови браузер и попробуй снова.');
     const ext=isAudio?audioExt:(uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''));
     const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const bucket=sb.storage.from('community-chat-media');
-    const up=await bucket.upload(path,uploadFile,{cacheControl:'3600',upsert:false,contentType:isAudio?baseType:uploadFile.type});
-    if(up.error)throw new Error('Ошибка загрузки '+(isAudio?'голосового':'файла')+': '+up.error.message+'. Проверь настройки community-chat-media в Supabase и выполни раздел голосовых из messenger-extras.sql.');
+    const up=await bucket.upload(path,uploadFile,{cacheControl:'3600',upsert:false,contentType:isAudio?storageAudioType:uploadFile.type});
+    if(up.error)throw new Error('Не удалось загрузить '+(isAudio?'голосовое':'файл')+': '+up.error.message+'. Проверь доступ к хранилищу community-chat-media.');
     attachment={data:bucket.getPublicUrl(path).data,type:isAudio?baseType:uploadFile.type};
    }
    const storedBody=replyDraft?encodeReplyBody(replyDraft,body):body;
