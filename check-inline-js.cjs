@@ -13,3 +13,7 @@ for (const file of ["index.html", "messenger.html", "performance.html"]) {
   });
   console.log("✓ " + file + ": " + blocks.length + " inline script(s) passed syntax check");
 }
+
+const performanceCode = fs.readFileSync("performance-lite.js", "utf8");
+new vm.Script(performanceCode, { filename: "performance-lite.js" });
+console.log("✓ performance-lite.js: syntax check passed");
