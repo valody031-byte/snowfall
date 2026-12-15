@@ -10,35 +10,47 @@ body>.sa-live-atmosphere~*{position:relative;z-index:1}
 @media(max-width:700px){.sa-live-atmosphere .sa-aurora{height:52vh;filter:blur(34px);opacity:.2}.sa-live-atmosphere canvas{opacity:.56}}
 @media(prefers-reduced-motion:reduce){.sa-live-atmosphere .sa-aurora{animation:none;opacity:.14}.sa-live-atmosphere canvas{display:none}}
 
-/* Floating 3D magnifying lens — follows mouse or finger. */
+/* Compact premium 3D crystal magnifier — follows mouse or finger. */
 #sa-pointer-lens{
- position:fixed;left:0;top:0;width:124px;height:124px;z-index:9999;
+ position:fixed;left:0;top:0;width:108px;height:108px;z-index:9999;
  pointer-events:none;opacity:0;visibility:hidden;
  border-radius:50%;transform:translate3d(-50%,-50%,0) scale(.72);
  transition:opacity .18s ease,visibility .18s ease,transform .22s cubic-bezier(.2,.8,.2,1);
- will-change:transform,left,top;isolation:isolate;
+ will-change:transform,left,top;isolation:isolate;overflow:visible;
  background:
-  radial-gradient(circle at 30% 23%,rgba(255,255,255,.62),transparent 24%),
-  radial-gradient(circle at 68% 76%,rgba(90,174,255,.12),transparent 48%),
-  rgba(190,232,255,.10);
- -webkit-backdrop-filter:blur(1.2px) saturate(1.9) contrast(1.16) brightness(1.08);
- backdrop-filter:blur(1.2px) saturate(1.9) contrast(1.16) brightness(1.08);
- border:1px solid rgba(239,251,255,.9);
- box-shadow:inset 0 3px 8px rgba(255,255,255,.76),inset 0 -7px 13px rgba(36,117,190,.20),0 8px 22px rgba(0,0,0,.24),0 0 0 4px rgba(185,225,255,.16),0 0 22px rgba(113,190,255,.28);
+  radial-gradient(ellipse at 29% 18%,rgba(255,255,255,.62),transparent 25%),
+  radial-gradient(ellipse at 72% 78%,rgba(65,153,255,.22),transparent 49%),
+  radial-gradient(circle at 50% 50%,rgba(205,240,255,.12) 48%,rgba(91,169,226,.20) 76%,rgba(255,255,255,.52) 100%);
+ -webkit-backdrop-filter:blur(1.5px) saturate(2.15) contrast(1.2) brightness(1.1);
+ backdrop-filter:blur(1.5px) saturate(2.15) contrast(1.2) brightness(1.1);
+ border:1px solid rgba(246,253,255,.96);
+ box-shadow:
+  inset 0 2px 3px rgba(255,255,255,.95),
+  inset 3px 0 8px rgba(255,255,255,.38),
+  inset -5px -8px 13px rgba(25,92,157,.25),
+  inset 0 0 0 3px rgba(176,225,255,.20),
+  0 9px 22px rgba(0,0,0,.27),
+  0 0 0 3px rgba(185,225,255,.17),
+  0 0 24px rgba(113,190,255,.34);
 }
 #sa-pointer-lens::before{
- content:"";position:absolute;inset:5px;border-radius:50%;
- border:1px solid rgba(255,255,255,.58);
- background:radial-gradient(ellipse at 32% 20%,rgba(255,255,255,.42),transparent 35%),radial-gradient(ellipse at 50% 110%,rgba(76,157,235,.16),transparent 60%);
- box-shadow:inset 0 0 18px rgba(255,255,255,.20);
+ content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
+ border:1px solid rgba(255,255,255,.72);
+ background:
+  radial-gradient(ellipse at 31% 17%,rgba(255,255,255,.52),transparent 28%),
+  radial-gradient(ellipse at 67% 88%,rgba(63,147,224,.18),transparent 52%),
+  linear-gradient(145deg,rgba(255,255,255,.12),rgba(90,168,230,.04) 48%,rgba(255,255,255,.17));
+ box-shadow:inset 0 0 15px rgba(255,255,255,.28),inset 0 -5px 12px rgba(41,111,174,.13);
 }
 #sa-pointer-lens::after{
- content:"";position:absolute;left:17%;top:12%;width:34%;height:13%;
- border-radius:50%;transform:rotate(-32deg);
- background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);
- filter:blur(2px);opacity:.88;
+ content:"";position:absolute;left:14%;top:11%;width:43%;height:15%;
+ border-radius:50%;transform:rotate(-34deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.92) 42%,rgba(255,255,255,.34) 72%,transparent);
+ filter:blur(1.5px);opacity:.96;pointer-events:none;
 }
 #sa-pointer-lens.sa-lens-visible{opacity:1;visibility:visible;transform:translate3d(-50%,-50%,0) scale(1)}
-#sa-pointer-lens.sa-lens-press{transform:translate3d(-50%,-50%,0) scale(.92)}
-@media(max-width:700px),(pointer:coarse){#sa-pointer-lens{width:104px;height:104px;box-shadow:inset 0 3px 8px rgba(255,255,255,.7),inset 0 -6px 12px rgba(36,117,190,.18),0 5px 16px rgba(0,0,0,.2),0 0 0 3px rgba(185,225,255,.14)}}
+#sa-pointer-lens.sa-lens-press{transform:translate3d(-50%,-50%,0) scale(.94)}
+@media(max-width:700px),(pointer:coarse){
+ #sa-pointer-lens{width:90px;height:90px;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset -4px -6px 10px rgba(25,92,157,.22),0 6px 16px rgba(0,0,0,.22),0 0 0 3px rgba(185,225,255,.15),0 0 18px rgba(113,190,255,.28)}
+}
 @media(prefers-reduced-motion:reduce){#sa-pointer-lens{display:none!important}}
