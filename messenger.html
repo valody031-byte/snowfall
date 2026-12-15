@@ -1580,7 +1580,7 @@ async function togglePostRepost(id){
  const exists=!!postEngagement.reposted[id];
  const result=exists?await sb.from('community_post_reposts').delete().eq('post_id',id).eq('user_id',user.id):await sb.from('community_post_reposts').insert({post_id:id,user_id:user.id});
  if(result.error){console.error(result.error);toast('Не удалось сделать репост.');return;}
- toast(exists?'Репост отменён.':'Публикация добавлена в твою ленту репостов.');
+ toast(exists?'Репост отменён.':'Ты поделился публикацией.');
  await loadPosts();
 }
 async function openPostComments(id){
@@ -1649,7 +1649,7 @@ function subscribe(){
  if(inboxChannel)sb.removeChannel(inboxChannel);
  inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).on('postgres_changes',{event:'*',schema:'public',table:'community_friend_requests'},payload=>{const row=payload.new||payload.old;if(row&&(row.requester_id===user.id||row.addressee_id===user.id)){loadSocial().then(loadInbox);}}).subscribe();
  messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(historyRows.length)decorateMessages(historyRows);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Связь Realtime недоступна — чат обновляется автоматически.',false);}});
-  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
+  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_likes'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_reposts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_comments'},()=>{loadPosts();if(activeCommentsPost)loadPostComments(activeCommentsPost);}).on('postgres_changes',{event:'*',schema:'public',table:'community_comment_likes'},()=>{if(activeCommentsPost)loadPostComments(activeCommentsPost);}).subscribe();
 }
 function updateAccountCard(u){
  user=u;
