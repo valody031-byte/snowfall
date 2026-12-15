@@ -2,7 +2,7 @@ name: SNOWATMOSFER Lighthouse audit
 
 on:
   workflow_run:
-    workflows: ["Deploy SNOWATMOSFER to GitHub Pages"]
+    workflows: ["pages build and deployment"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
