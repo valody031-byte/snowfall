@@ -2057,3 +2057,67 @@ body:before{opacity:.055;background-size:46px 46px}
   #socialNav .friendlist{max-height:34vh;overflow:auto}
 }
 </style>
+
+
+<style id="snow-blue-messenger-theme">
+:root{
+ --bg:#eaf6ff!important;--panel:#f8fcff!important;--panel2:#e4f3ff!important;
+ --line:rgba(70,151,202,.22)!important;--text:#18364d!important;
+ --muted:#6d8da5!important;--blue:#168fd1!important;--cyan:#39b9dc!important;
+ --shadow:0 18px 55px rgba(45,126,174,.13)!important;
+}
+body{
+ background:radial-gradient(ellipse at 12% -5%,#d1efff 0,transparent 42%),
+ radial-gradient(ellipse at 100% 80%,#c7e9fb 0,transparent 42%),
+ linear-gradient(145deg,#f4fbff,#e6f4fc 55%,#dceefa)!important;
+ color:#18364d!important;
+}
+body:before{opacity:.12!important;background-image:radial-gradient(#69b7df88 .7px,transparent .8px)!important}
+.panel,.view,.sidebox,.post,.friend-tab-card,.requests-panel,.ai-shell,.settings-dialog{
+ background:rgba(249,253,255,.94)!important;
+ border-color:#9bcce8aa!important;
+ box-shadow:0 14px 40px rgba(56,130,174,.12)!important;
+ color:#18364d!important;
+}
+#community{background:transparent!important}
+.layout:has(#inboxView.active) #inboxView,
+.layout:has(#dmView.active) #inboxView{
+ background:rgba(240,249,255,.98)!important;border-right-color:#b6d9ee!important;
+}
+.layout:has(#inboxView.active) #dmView,
+.layout:has(#dmView.active) #dmView{
+ background:linear-gradient(155deg,#f5fbff,#eaf6ff)!important;
+}
+.inbox-row{background:linear-gradient(110deg,#f7fcff,#eaf6ff)!important;border-color:#c5e3f5!important;color:#18364d!important}
+.inbox-row:hover,.inbox-row:focus-visible{background:#dff2ff!important}
+.inbox-name,.inbox-title,#dmTitle,.inbox-icon{color:#18364d!important}
+.inbox-preview,#dmSub{color:#66849b!important}
+.inbox-avatar,#dmAvatar{background:linear-gradient(145deg,#bceaff,#65b9e5)!important;color:#103b58!important}
+#dmView .bubble{background:linear-gradient(145deg,#dceffc,#cce7f8)!important;color:#18364d!important;border:1px solid #b5d9ef!important;box-shadow:0 4px 13px #5799bd12!important}
+#dmView .msg.mine .bubble{background:linear-gradient(135deg,#249bdc,#1682c5)!important;color:#fff!important;border:1px solid #1682c5!important}
+#dmView .meta,#dmView .time{color:#66849b!important}
+#dmView .meta b,#dmView .meta .member-name{color:#214b67!important}
+#dmView .msg.mine .meta b,#dmView .msg.mine .meta .member-name,#dmView .msg.mine .time{color:#eaf8ff!important}
+#dmView .composer{background:transparent!important;border-color:#b8dced!important}
+#dmView .composer textarea{background:#f8fcff!important;color:#18364d!important;border:1px solid #a9d2eb!important;box-shadow:0 3px 14px #5799bd12!important}
+#dmView .composer textarea::placeholder{color:#7d9bb0!important}
+#dmView .send,.send,.friendadd button,.mini-action{background:linear-gradient(135deg,#54b9e9,#218fce)!important;color:white!important}
+.inbox-search,.friendadd input,.feedform,.post{background:#f3faff!important;border-color:#bfdeef!important}
+.inbox-search input,.friendadd input{color:#18364d!important}
+.inbox-settings{background:transparent!important}
+.inbox-settings label{color:#547891!important}
+.inbox-settings select{background:#f5fbff!important;color:#18364d!important;border-color:#b9d9eb!important}
+.socialnav{background:#e8f5fd!important;border-right-color:#b7d9eb!important}
+.socialnav h3,.navbtn{color:#50758e!important}
+.navbtn.active,.navbtn:hover{background:#d5efff!important;border-color:#9ccfea!important;color:#126a9e!important}
+.frienditem{color:#23465e!important}
+.frienditem:hover,.frienditem.active{background:#dff2ff!important;border-color:#b5dced!important}
+#dmView .dm-back,.dm-call-btn{color:#1688c7!important}
+.messenger-bottom{background:rgba(239,249,255,.97)!important;border-top-color:#b9dced!important}
+.messenger-bottom button{color:#66849b!important}
+.messenger-bottom button.active{color:#168fd1!important}
+@media(max-width:700px){
+ .messenger-bottom{background:rgba(239,249,255,.98)!important;border-top-color:#b9dced!important}
+ .layout:has(#dmView.active) #dmView{background:linear-gradient(155deg,#f5fbff,#eaf6ff)!important}
+}
+</style>
