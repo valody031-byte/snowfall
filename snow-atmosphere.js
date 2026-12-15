@@ -24,3 +24,32 @@ try{
  window.addEventListener('pagehide',stop,{once:true});
 }catch(_){/* Visual effects must never interrupt the site. */}
 })();
+
+/* Liquid Magnifier: liquid-glass edge lenses, visible only while the page scrolls. */
+(()=>{'use strict';
+ try{
+  if(document.getElementById('sa-liquid-magnifier'))return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root=document.createElement('div');root.id='sa-liquid-magnifier';root.className='sa-liquid-magnifier';root.setAttribute('aria-hidden','true');
+  root.innerHTML='<div class="sa-liquid-edge sa-liquid-top"></div><div class="sa-liquid-edge sa-liquid-bottom"></div>';
+  (document.body||document.documentElement).appendChild(root);
+  let hideTimer=0,lastY=window.scrollY,lastT=0,raf=0,pending=0;
+  const edges=root.querySelectorAll('.sa-liquid-edge');
+  function show(y){
+   const now=performance.now(),dt=Math.max(16,now-lastT),speed=Math.min(1,Math.abs(y-lastY)/dt*2.8);
+   const down=y>=lastY;
+   root.classList.toggle('sa-liquid-down',down);
+   root.classList.add('sa-liquid-active');
+   root.style.setProperty('--sa-liquid-power',String(.72+speed*.48));
+   root.style.setProperty('--sa-liquid-stretch',String(1+speed*.13));
+   lastY=y;lastT=now;
+   clearTimeout(hideTimer);hideTimer=setTimeout(()=>root.classList.remove('sa-liquid-active'),420);
+  }
+  function schedule(){pending=window.scrollY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;show(pending)})}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('wheel',schedule,{passive:true});
+  window.addEventListener('touchmove',schedule,{passive:true});
+  window.addEventListener('pagehide',()=>{clearTimeout(hideTimer);if(raf)cancelAnimationFrame(raf)},{once:true});
+  if(reduce)root.classList.add('sa-liquid-reduced');
+ }catch(_){}
+})();
