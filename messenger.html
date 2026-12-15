@@ -1282,7 +1282,43 @@ function renderDirectMessages(rows){
  $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
 }
 async function loadDirectMessages(){if(!activeFriend)return;const id=activeFriend;const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+id+'),and(sender_id.eq.'+id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(150);if(!error&&activeFriend===id)renderDirectMessages((data||[]).reverse());if(!error)loadInbox();}
-async function sendDirectMessage(e){e.preventDefault();if(!activeFriend)return;const body=$('dmInput').value.trim();if(!body)return;const friendId=activeFriend,button=$('dmSend');if(button)button.disabled=true;try{const {error}=await sb.from('community_private_messages').insert({sender_id:user.id,receiver_id:friendId,body});if(error){toast('Сообщение не отправлено: '+(error.message||'проверь дружбу и блокировки.').slice(0,140));return;}$('dmInput').value='';loadDirectMessages();}finally{if(button)button.disabled=false;}}
+async function insertChatRowWithSessionRetry(table,row){
+ let result=await sb.from(table).insert(row);
+ const error=result?.error;
+ const message=String(error?.message||'').toLowerCase();
+ const expired=error&&(error.status===401||error.code==='PGRST301'||error.code==='JWT_EXPIRED'||/jwt expired|expired token|invalid jwt|token is expired|refresh token/.test(message));
+ if(expired){
+  const refreshed=await sb.auth.refreshSession();
+  if(!refreshed.error&&refreshed.data?.session)result=await sb.from(table).insert(row);
+ }
+ return result;
+}
+async function sendDirectMessage(e){
+ e.preventDefault();
+ if(!user||!activeFriend)return;
+ const input=$('dmInput'),body=input.value.trim();
+ if(!body)return;
+ if(!navigator.onLine){$('dmStatus').textContent='Нет интернета. Сообщение осталось в поле.';return;}
+ const friendId=activeFriend,button=$('dmSend');
+ if(button)button.disabled=true;
+ $('dmStatus').textContent='Отправляем сообщение…';
+ try{
+  const {error}=await insertChatRowWithSessionRetry('community_private_messages',{sender_id:user.id,receiver_id:friendId,body});
+  if(error){
+   console.error('Direct message insert failed:',error);
+   $('dmStatus').textContent='Не отправлено: '+(error.message||'проверь доступ к личным сообщениям').slice(0,180);
+   toast('Сообщение не отправлено: '+(error.message||'проверь дружбу и блокировки.').slice(0,140));
+   return;
+  }
+  input.value='';
+  $('dmStatus').textContent='Сообщение отправлено.';
+  await loadDirectMessages();
+ }catch(error){
+  console.error('Direct message send exception:',error);
+  $('dmStatus').textContent='Ошибка отправки: '+(error?.message||'проверь интернет').slice(0,160);
+  toast(error?.message||'Не удалось отправить сообщение.');
+ }finally{if(button)button.disabled=false;}
+}
 async function toggleBlock(){
  if(!activeFriend)return;
  const existing=blockedIds.has(activeFriend);
@@ -1420,7 +1456,7 @@ async function sendMessage(event){
    renderMessages([...(lastMessageRows||[]),pendingRow]);
    const messageRow={user_id:user.id,author_name:profileName,author_role:profileRole,body:storedBody};
    if(attachment){messageRow.attachment_url=attachment.data.publicUrl;messageRow.attachment_type=attachment.type;}
-   let {error}=await sb.from('community_messages').insert(messageRow);if(error&&(/author_role|author_name|column .* does not exist|schema cache/i.test(error.message||''))){const minimal={user_id:user.id,body:storedBody};if(attachment){minimal.attachment_url=attachment.data.publicUrl;minimal.attachment_type=attachment.type;}const retry=await sb.from('community_messages').insert(minimal);error=retry.error;}
+   let {error}=await insertChatRowWithSessionRetry('community_messages',messageRow);if(error&&(/author_role|author_name|column .* does not exist|schema cache/i.test(error.message||''))){const minimal={user_id:user.id,body:storedBody};if(attachment){minimal.attachment_url=attachment.data.publicUrl;minimal.attachment_type=attachment.type;}const retry=await insertChatRowWithSessionRetry('community_messages',minimal);error=retry.error;}
    if(error&&attachment&&(String(error.message||'').includes('attachment_url')||String(error.message||'').includes('attachment_type'))){delete messageRow.attachment_url;delete messageRow.attachment_type;error=(await sb.from('community_messages').insert(messageRow)).error;if(!error)toast('Текст отправлен. Для вложений нужно обновить SQL.');}
    if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку: проверь INSERT-политику community_messages.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Проверь соединение и повтори попытку.',true);return;}
    input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearVoicePreview();clearReplyDraft();setChatStatus('Сообщение отправлено.',false);loadMessages();input.focus();
