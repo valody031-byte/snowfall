@@ -1989,3 +1989,32 @@ body:before{opacity:.055;background-size:46px 46px}
 <script src="snow-atmosphere.js" defer></script>
 <script src="snow-social-plus.js?v=3.1.0" defer></script>
 </body></html>
+<style id="snow-desktop-social-sidebar-restore">
+@media (min-width:701px){
+  .layout:has(#inboxView.active),.layout:has(#dmView.active){
+    grid-template-columns:230px minmax(270px,330px) minmax(0,1fr)!important;
+    gap:0!important;
+  }
+  .layout:has(#inboxView.active)>.socialnav,
+  .layout:has(#dmView.active)>.socialnav{
+    display:flex!important;
+    grid-column:1!important;grid-row:1!important;
+    position:sticky;top:0;height:100dvh;min-width:0;
+    overflow-y:auto;border:0;border-right:1px solid #ffffff13;
+    border-radius:0;background:rgba(20,29,39,.97);
+    padding:22px 14px;
+  }
+  .layout:has(#inboxView.active) #inboxView,
+  .layout:has(#dmView.active) #inboxView{
+    grid-column:2!important;grid-row:1!important;
+    width:auto;min-width:0;height:100dvh;
+  }
+  .layout:has(#inboxView.active) #dmView,
+  .layout:has(#dmView.active) #dmView{
+    grid-column:3!important;grid-row:1!important;
+    width:auto;min-width:0;height:100dvh;
+  }
+  #socialNav .navbtn{display:block!important;text-align:left}
+  #socialNav .friendlist{max-height:34vh;overflow:auto}
+}
+</style>
