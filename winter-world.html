@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07182b">
+<title>Зимний мир — SNOWATMOSFER</title>
+<style>
+:root{color-scheme:dark;--bg:#061426;--panel:#102b46;--line:rgba(177,225,255,.2);--ice:#a9e3ff;--muted:#a9c5d9;--white:#f2faff;--accent:#65bfea}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24547a 0,transparent 48%),linear-gradient(180deg,#07192d,#030b17);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer;color:inherit}.shell{width:min(1120px,calc(100% - 28px));margin:auto;padding:16px 0 42px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:18px;background:rgba(10,31,52,.86)}
+.brand{font-weight:900;letter-spacing:.4px}.brand b{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:12px;background:linear-gradient(145deg,#d9f5ff,#69b8e9);color:#08243c}
+.toplinks{display:flex;gap:9px;flex-wrap:wrap}.toplinks a,.pill,button{border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:rgba(160,218,250,.08)}button:hover,.toplinks a:hover{background:rgba(121,202,247,.18)}
+.hero{padding:42px 12px 28px;text-align:center}.eyebrow{color:var(--ice);font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(34px,7vw,62px);line-height:1.04;letter-spacing:-2px;margin:12px 0;background:linear-gradient(100deg,#fff,#a9e7ff 55%,#aebeff);color:transparent;background-clip:text}.hero p{max-width:620px;margin:0 auto;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}.card{min-width:0;padding:19px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(20,54,82,.9),rgba(8,27,47,.9));box-shadow:0 12px 34px rgba(0,0,0,.14)}.card h2{margin:0 0 5px;font-size:19px}.muted{color:var(--muted);font-size:13px}.town-card{grid-row:span 2}.town{height:290px;position:relative;overflow:hidden;margin-top:14px;border:1px solid rgba(187,231,255,.16);border-radius:16px;background:linear-gradient(#102d52 0%,#315f82 48%,#d4efff 49%,#a9d2e8 100%)}
+.aurora{position:absolute;inset:0 0 auto;height:48%;background:radial-gradient(ellipse at 20% 20%,rgba(83,255,201,.24),transparent 40%),radial-gradient(ellipse at 65% 0%,rgba(115,167,255,.38),transparent 42%);opacity:.85}
+.stars{position:absolute;top:13%;left:10%;color:#e2f6ff;letter-spacing:20px;font-size:12px}
+.moon{position:absolute;right:13%;top:13%;width:48px;height:48px;border-radius:50%;background:#e8f7ff;box-shadow:0 0 32px #c9efff}
+.hill{position:absolute;bottom:30px;width:75%;height:100px;border-radius:50% 50% 0 0;background:#e8f6ff}.hill.one{left:-15%;bottom:16px}.hill.two{right:-20%;bottom:8px;background:#d7edfa}
+.building{position:absolute;bottom:51px;width:94px;height:115px;border:3px solid #d5f1ff;border-bottom:0;background:#245477;clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%);filter:drop-shadow(0 6px 6px #163c59)}.building:after{content:"";position:absolute;left:40%;bottom:0;width:22px;height:43px;background:#9bd7f2;border:2px solid #e8f8ff}.building .win{position:absolute;top:49px;left:13px;width:17px;height:19px;background:#ffe6a4;box-shadow:48px 0 #ffe6a4}.b1{left:15%;transform:scale(.82)}.b2{left:42%;height:143px;width:110px;background:#32698c}.b3{right:12%;transform:scale(.9);background:#214b70}
+.tree{position:absolute;bottom:40px;color:#164b54;font-size:66px;text-shadow:0 3px #d7f0ff}.t1{left:4%}.t2{right:3%;font-size:54px}
+.town-label{position:absolute;left:12px;bottom:10px;padding:5px 9px;border-radius:20px;background:rgba(5,27,46,.7);font-size:11px}
+.building-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.building-buttons button{font-size:12px}
+.weather-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.weather-icon{font-size:32px}.stat{display:flex;gap:12px;align-items:center}.stat strong{font-size:25px}
+.profile-row{display:flex;align-items:center;gap:12px;margin:14px 0}.avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#d5f4ff,#6bb7e5);color:#10324c;font-size:24px;font-weight:900}.profile-edit{display:flex;gap:7px}.profile-edit input{min-width:0;flex:1;background:#06182a;color:white;border:1px solid var(--line);border-radius:10px;padding:9px}
+.progress{height:8px;border-radius:20px;background:#061827;overflow:hidden;margin:12px 0}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#61bfe9,#c8f2ff);transition:width .2s}
+.achievement{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(177,225,255,.1)}.achievement .badge{font-size:22px}.achievement small{display:block;color:var(--muted)}.locked{opacity:.42}
+.gamebox{text-align:center}.snow-count{font-size:38px;font-weight:900;color:var(--ice)}.catch{display:inline-block;margin-top:8px;padding:12px 18px;background:linear-gradient(120deg,#c8f1ff,#65b8e8);color:#08233a;border:0;font-weight:900}
+.sound-toggle{width:100%;margin-top:8px}.sound-toggle[aria-pressed=true]{background:rgba(105,220,184,.17);border-color:rgba(105,220,184,.4)}
+.notice{min-height:23px;margin-top:9px;color:var(--ice);font-size:13px}.footer{text-align:center;color:#8daec5;font-size:12px;padding:24px 0 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.town-card{grid-row:auto}.town{height:250px}.hero{padding:32px 8px 22px}.card{padding:16px}.top{align-items:flex-start}.toplinks a{padding:7px 9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body><div class="shell">
+<div class="top"><a class="brand" href="index.html"><b>❄</b>SNOWATMOSFER</a><nav class="toplinks"><a href="index.html">← Главная</a><a href="messenger.html">💬 Сообщество</a></nav></div>
+<header class="hero"><div class="eyebrow">✦ ТВОЁ МЕСТО ЗИМНЕГО СПОКОЙСТВИЯ ✦</div><h1>Зимний мир</h1><p>Загляни в маленький снежный городок, настрой погоду, собирай достижения и отдыхай. Всё работает прямо в браузере — без тяжёлых библиотек и фоновых эффектов.</p></header>
+<div class="grid">
+<section class="card town-card"><h2>🏘️ Снежный городок</h2><p class="muted">Выбери место, чтобы узнать, что там интересного.</p>
+<div class="town" id="town"><div class="aurora"></div><div class="stars">✦　·　✧　　·　✦</div><div class="moon"></div><div class="hill one"></div><div class="hill two"></div><div class="building b1"><i class="win"></i></div><div class="building b2"><i class="win"></i></div><div class="building b3"><i class="win"></i></div><span class="tree t1">♠</span><span class="tree t2">♠</span><span class="town-label" id="townWeather">Ясная морозная ночь</span></div>
+<div class="building-buttons"><button data-place="Кафе «Снежинка»">☕ Кафе</button><button data-place="Домик смотрителя">🏡 Домик</button><button data-place="Ледовый каток">⛸️ Каток</button></div><div class="notice" id="placeInfo" aria-live="polite">Нажми на место в городке.</div></section>
+<section class="card"><h2>🌨️ Погода</h2><p class="muted">Переключай настроение городка вручную.</p><div class="weather-row"><div class="stat"><span class="weather-icon" id="weatherIcon">❄️</span><div><strong id="weatherName">Снег</strong><div class="muted" id="weatherDesc">Тихий снегопад</div></div></div><button id="weatherNext">Сменить</button></div><div class="notice" id="weatherHint">Погода меняется только по нажатию — никаких бесконечных анимаций.</div></section>
+<section class="card"><h2>👤 Мой профиль</h2><div class="profile-row"><div class="avatar" id="avatar">❄</div><div><strong id="profileName">Путешественник</strong><div class="muted">Локальный профиль этого браузера</div></div></div><div class="profile-edit"><input id="nickname" maxlength="20" placeholder="Твоё имя" aria-label="Имя профиля"><button id="saveName">Сохранить</button></div><div class="notice" id="profileNotice"></div></section>
+<section class="card"><h2>🏆 Достижения</h2><p class="muted">Собирай снежинки и открывай значки.</p><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText">0 из 3 достижений</div><div id="achievements"></div></section>
+<section class="card gamebox"><h2>❄️ Лови снежинки</h2><p class="muted">Нажми кнопку, чтобы поймать снежинку.</p><div class="snow-count" id="snowCount">0</div><div class="muted">собрано снежинок</div><button class="catch" id="catchSnow">Поймать снежинку ✨</button><div class="notice" id="gameNotice" aria-live="polite">Никаких таймеров и автозапуска — игра ждёт твоего нажатия.</div></section>
+<section class="card"><h2>🎵 Зимний саунд</h2><p class="muted">Небольшая спокойная мелодия создаётся браузером. Звук выключен при входе.</p><button class="sound-toggle" id="soundToggle" aria-pressed="false">▶ Включить мелодию</button><div class="notice" id="soundNotice">Музыка запускается только по твоему нажатию.</div></section>
+</div><footer class="footer">SNOWATMOSFER · Зимний мир · Экономный режим: без canvas, внешних библиотек и фонового снега.</footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const safeRead=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}};
+const safeWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+let data=safeRead("snowWorldData",{name:"Путешественник",snow:0,weather:0});
+if(!data||typeof data!=="object")data={name:"Путешественник",snow:0,weather:0};
+data.name=typeof data.name==="string"?data.name.slice(0,20):"Путешественник";
+data.snow=Number.isFinite(data.snow)?Math.max(0,data.snow):0;
+data.weather=Number.isInteger(data.weather)?((data.weather%4)+4)%4:0;
+const weather=[["❄️","Снег","Тихий снегопад","Мягкий снег укрывает крыши"],["🌌","Сияние","Северное сияние","Небо переливается холодными цветами"],["🌫️","Туман","Морозная дымка","Городок окутан лёгким туманом"],["☀️","Ясно","Зимнее утро","Солнце отражается в снегу"]];
+const awards=[["❄️","Первая снежинка","Поймай 1 снежинку",n=>n>=1],["🌟","Снежный коллекционер","Поймай 10 снежинок",n=>n>=10],["💎","Хранитель зимы","Поймай 30 снежинок",n=>n>=30]];
+function render(){
+$("profileName").textContent=data.name;$("nickname").value=data.name;$("avatar").textContent=(data.name.trim()[0]||"❄").toUpperCase();
+const w=weather[data.weather];$("weatherIcon").textContent=w[0];$("weatherName").textContent=w[1];$("weatherDesc").textContent=w[2];$("townWeather").textContent=w[3];
+$("snowCount").textContent=data.snow;
+const done=awards.filter(a=>a[3](data.snow)).length;$("progressBar").style.width=(done/awards.length*100)+"%";$("progressText").textContent=done+" из "+awards.length+" достижений";
+$("achievements").innerHTML=awards.map(a=>'<div class="achievement '+(a[3](data.snow)?"":"locked")+'"><span class="badge">'+a[0]+'</span><div><strong>'+a[1]+'</strong><small>'+a[2]+'</small></div><span style="margin-left:auto">'+(a[3](data.snow)?"✓":"🔒")+'</span></div>').join("");
+}
+function persist(){safeWrite("snowWorldData",data);render()}
+$("weatherNext").addEventListener("click",()=>{data.weather=(data.weather+1)%weather.length;persist()});
+$("saveName").addEventListener("click",()=>{const name=$("nickname").value.trim().slice(0,20);if(!name){$("profileNotice").textContent="Введи имя.";return}data.name=name;persist();$("profileNotice").textContent="Имя сохранено на этом устройстве."});
+$("nickname").addEventListener("keydown",e=>{if(e.key==="Enter")$("saveName").click()});
+$("catchSnow").addEventListener("click",()=>{data.snow++;persist();$("gameNotice").textContent=data.snow%10===0?"Уже "+data.snow+" снежинок! Отличная коллекция.":"Снежинка поймана! Продолжай, если хочется."});
+document.querySelectorAll("[data-place]").forEach(b=>b.addEventListener("click",()=>{$("placeInfo").textContent=b.dataset.place+" — место открыто для исследования. Скоро здесь появятся новые активности!"}));
+let audio=null,oscillators=[],soundTimer=null,step=0;
+const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+function playNote(){
+ if(!audio||audio.state!=="running")return;
+ const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type="sine";osc.frequency.value=notes[step++%notes.length];gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.022,now+.16);gain.gain.exponentialRampToValueAtTime(.0001,now+1.6);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+1.7);oscillators.push(osc);osc.onended=()=>{oscillators=oscillators.filter(x=>x!==osc)};
+}
+function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null}oscillators.forEach(o=>{try{o.stop()}catch{}});oscillators=[];if(audio){audio.close().catch(()=>{});audio=null} $("soundToggle").textContent="▶ Включить мелодию";$("soundToggle").setAttribute("aria-pressed","false")}
+$("soundToggle").addEventListener("click",async()=>{
+ if(audio){stopSound();$("soundNotice").textContent="Мелодия остановлена.";return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$("soundNotice").textContent="Этот браузер не поддерживает аудио.";return}
+ try{audio=new AC();await audio.resume();step=0;playNote();soundTimer=setInterval(playNote,1900);$("soundToggle").textContent="Ⅱ Выключить мелодию";$("soundToggle").setAttribute("aria-pressed","true");$("soundNotice").textContent="Тихая мелодия играет. Можно выключить в любой момент."}catch{$("soundNotice").textContent="Не удалось включить звук в этом браузере.";stopSound()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&audio)stopSound()});
+window.addEventListener("pagehide",stopSound);
+render();
+})();
+</script></body></html>
