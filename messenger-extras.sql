@@ -248,3 +248,15 @@ end $$;
 create policy "Only authors delete their own community posts"
 on public.community_posts for delete to authenticated
 using (user_id = auth.uid());
+
+
+-- Voice notes use the existing community-chat-media bucket and owner-folder policies.
+-- Run this section in Supabase SQL Editor to permit browser-recorded audio uploads.
+update storage.buckets
+set allowed_mime_types = array[
+  'image/png','image/jpeg','image/webp',
+  'video/mp4','video/webm','video/quicktime',
+  'audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac'
+],
+file_size_limit = 41943040
+where id = 'community-chat-media';
