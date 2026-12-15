@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "messenger.html"
       - "check-inline-js.cjs"
+      - ".github/workflows/snow-ai-check.yml"
   push:
     paths:
       - "snow-ai-server/**"
