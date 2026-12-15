@@ -1,3 +1,4 @@
+// SNOW Helper backend — deterministic checks and confirmed GitHub pull requests.
 const ALLOWED_ORIGIN="https://valody031-byte.github.io";
 const corsHeaders={"Access-Control-Allow-Origin":ALLOWED_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"86400"};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,"Content-Type":"application/json; charset=utf-8"}});
