@@ -1,0 +1,61 @@
+name: SNOWATMOSFER Lighthouse audit
+
+on:
+  workflow_run:
+    workflows: ["Deploy SNOWATMOSFER to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse-mobile:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Lighthouse
+        run: npm install --global lighthouse@12
+      - name: Audit mobile homepage
+        run: |
+          lighthouse https://valody031-byte.github.io/snowfall/ \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --form-factor=mobile \
+            --throttling-method=simulate \
+            --only-categories=performance \
+            --output=json --output-path=./lighthouse-mobile.json --quiet
+      - name: Print measured results
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const report = JSON.parse(fs.readFileSync('./lighthouse-mobile.json', 'utf8'));
+          const a = report.audits;
+          const score = Math.round(report.categories.performance.score * 100);
+          const ms = id => a[id]?.numericValue == null ? 'n/a' : Math.round(a[id].numericValue) + ' ms';
+          const cls = a['cumulative-layout-shift']?.numericValue;
+          const rows = [
+            ['Performance score', score + '/100'],
+            ['First Contentful Paint', ms('first-contentful-paint')],
+            ['Largest Contentful Paint', ms('largest-contentful-paint')],
+            ['Total Blocking Time', ms('total-blocking-time')],
+            ['Speed Index', ms('speed-index')],
+            ['Cumulative Layout Shift', cls == null ? 'n/a' : cls.toFixed(3)]
+          ];
+          console.log('LIGHTHOUSE MOBILE RESULTS');
+          for (const [k,v] of rows) console.log(k + ': ' + v);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '# SNOWATMOSFER — Lighthouse mobile\n\n' + rows.map(([k,v]) => '| ' + k + ' | ' + v + ' |').join('\n') + '\n');
+          NODE
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: snowatmosfer-lighthouse-mobile
+          path: lighthouse-mobile.json
+          retention-days: 14
