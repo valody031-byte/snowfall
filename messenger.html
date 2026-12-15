@@ -635,6 +635,46 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
   <link rel="stylesheet" href="snow-2-theme.css">
  <link rel="stylesheet" href="snow-atmosphere.css?v=1">
 <link rel="stylesheet" href="snow-social-plus.css?v=3.0.0">
+<style id="snow-dark-chat-final-fix">
+html[data-ui-mode="dark"] #inboxView,
+html[data-ui-mode="dark"] #dmView{
+ background:linear-gradient(155deg,#1c2a38,#152331 72%,#111d29)!important;
+ color:#edf6ff!important;
+ border-color:#3b5368!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-head,
+html[data-ui-mode="dark"] #inboxView .inbox-settings,
+html[data-ui-mode="dark"] #dmView .dmhead{
+ background:#1b2937!important;color:#edf6ff!important;border-color:#3b5368!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-settings label,
+html[data-ui-mode="dark"] #inboxView .inbox-title,
+html[data-ui-mode="dark"] #dmView .dm-person,
+html[data-ui-mode="dark"] #dmView #dmTitle{color:#edf6ff!important}
+html[data-ui-mode="dark"] #inboxView .inbox-list,
+html[data-ui-mode="dark"] #dmView .dmstream{background:#152331!important;color:#edf6ff!important}
+html[data-ui-mode="dark"] #inboxView .inbox-row{background:#1d2c3a!important;color:#edf6ff!important;border-color:#344b60!important}
+html[data-ui-mode="dark"] #inboxView .inbox-row:hover{background:#263e53!important}
+html[data-ui-mode="dark"] #inboxView .inbox-name,
+html[data-ui-mode="dark"] #inboxView .inbox-preview,
+html[data-ui-mode="dark"] #inboxView .inbox-time,
+html[data-ui-mode="dark"] #dmView #dmSub,
+html[data-ui-mode="dark"] #dmView .empty{color:#a9bfd1!important}
+html[data-ui-mode="dark"] #inboxView .inbox-search{background:#101b27!important;border-color:#405a70!important}
+html[data-ui-mode="dark"] #inboxView .inbox-search input{background:transparent!important;color:#edf6ff!important}
+html[data-ui-mode="dark"] #inboxView .inbox-settings select{background:#101e2b!important;color:#edf6ff!important;border-color:#405a70!important}
+html[data-ui-mode="dark"] #dmView .bubble{background:#26394b!important;color:#edf6ff!important;border-color:#405a70!important}
+html[data-ui-mode="dark"] #dmView .msg.mine .bubble{background:linear-gradient(135deg,#168ff0,#086dce)!important;color:white!important;border-color:#168ff0!important}
+html[data-ui-mode="dark"] #dmView #dmForm,
+html[data-ui-mode="dark"] #dmView .composer{background:#1b2b3a!important;border-color:#405a70!important}
+html[data-ui-mode="dark"] #dmView #dmInput,
+html[data-ui-mode="dark"] #dmView .composer textarea{background:#101b27!important;color:#edf6ff!important;border-color:#405a70!important}
+html[data-ui-mode="dark"] #dmView #dmInput::placeholder,
+html[data-ui-mode="dark"] #dmView .composer textarea::placeholder{color:#91a9bd!important}
+html[data-ui-mode="dark"] #dmView .dm-call-btn,
+html[data-ui-mode="dark"] #dmView .dm-back{background:#1d405c!important;color:#c5eaff!important;border-color:#397eae!important}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
