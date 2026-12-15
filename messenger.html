@@ -1753,17 +1753,22 @@ async function deleteCommunityMessage(id){
  lastMessageRows=lastMessageRows.filter(m=>String(m.id)!==String(id));historyRows=historyRows.filter(m=>String(m.id)!==String(id));renderMessages(lastMessageRows);toast('Сообщение удалено у всех.');
 }
 async function deleteCommunityPost(id){
- const row=lastPostRows.find(p=>String(p.id)===String(id));if(!row||!(row.user_id===user.id||canModerateContent()))return;
+ const postId=String(id??'');
+ const row=lastPostRows.find(p=>String(p.id)===postId);if(!row||!(row.user_id===user.id||canModerateContent()))return;
  if(!confirm('Удалить эту публикацию?'))return;
  try{
-  if(String(id).startsWith('local-')){
-   await deleteLocalMedia(id);
+  // Локальные фото и видео никогда не отправляем в таблицу Supabase.
+  const isLocalMedia=/^local-(?:video|image)-/.test(postId)||postId.startsWith('local-');
+  if(isLocalMedia){
+   await deleteLocalMedia(postId);
   }else{
-   const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
+   // В community_posts.id используется bigint: не отправляем туда строковые ID.
+   if(!/^\d+$/.test(postId))throw new Error('Некорректный ID публикации. Обнови страницу и попробуй ещё раз.');
+   const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',Number(postId)).select('id');
    if(error||!deleted?.length)throw new Error(error?.message||'База данных не разрешила удалить публикацию.');
    if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
   }
-  lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
+  lastPostRows=lastPostRows.filter(p=>String(p.id)!==postId);renderPosts(lastPostRows);
   toast('Публикация удалена.');
  }catch(error){console.error('Post delete failed:',error);toast('Не удалось удалить публикацию: '+(error.message||'ошибка'));}
 }
