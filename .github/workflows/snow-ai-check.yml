@@ -6,7 +6,7 @@ on:
       - "index.html"
       - "messenger.html"
       - "performance.html"
-      - "performance.html"
+      - "performance-lite.js"
       - "check-inline-js.cjs"
       - ".github/workflows/snow-ai-check.yml"
   push:
@@ -16,6 +16,7 @@ on:
       - "index.html"
       - "messenger.html"
       - "performance.html"
+      - "performance-lite.js"
       - "check-inline-js.cjs"
 jobs:
   syntax:
