@@ -502,6 +502,16 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 :where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #9bdcff!important;outline-offset:3px!important}
 @media(max-width:760px),(pointer:coarse){#winterCanvas{opacity:.28!important}.snow-decor .snowflake:nth-child(n+7){display:none!important}.panel,.sidebox,.post,.friend-tab-card,.layout-edit-toolbar,.ai-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.panel,.sidebox,.post,.friend-tab-card{box-shadow:0 7px 20px rgba(0,0,0,.18)!important}.view.active{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#winterCanvas,.snow-decor .snowflake{display:none!important}}
+
+/* Desktop polish: reduce costly blur/filter animation while preserving the winter look. */
+@media (min-width:761px) and (hover:hover) and (pointer:fine){
+ .shell{width:min(1440px,calc(100% - 48px))}
+ .panel{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(0,0,0,.2)}
+ .view.active{animation:viewEnter .22s ease-out both}
+ .msg{animation:messageEnter .18s ease-out both}
+ .post,.friend-tab-card,.sidebox{box-shadow:0 10px 28px rgba(0,0,0,.16)}
+}
+@media(prefers-reduced-motion:reduce){.view.active,.msg{animation:none!important}}
 </style>
 </head>
 <body>
