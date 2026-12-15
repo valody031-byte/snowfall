@@ -24,3 +24,15 @@ try{
  window.addEventListener('pagehide',stop,{once:true});
 }catch(_){/* Visual effects must never interrupt the site. */}
 })();
+/* Reliable auth entry fallback + premium elastic scroll on touch and desktop. */
+(()=>{'use strict';try{
+ const modal=document.getElementById('authModal'),login=document.getElementById('loginOpen'),register=document.getElementById('registerOpen'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
+ if(modal&&login&&loginTab)login.addEventListener('click',()=>{modal.classList.add('open');loginTab.click();});
+ if(modal&&register&&registerTab)register.addEventListener('click',()=>{modal.classList.add('open');registerTab.click();});
+ [login,register].forEach(b=>{if(b){b.type='button';b.style.pointerEvents='auto';b.style.position='relative';b.style.zIndex='6';}});
+ const root=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!document.getElementById('scrollLensTop')){const t=document.createElement('div'),b=document.createElement('div');t.id='scrollLensTop';b.id='scrollLensBottom';t.setAttribute('aria-hidden','true');b.setAttribute('aria-hidden','true');document.body.append(t,b);}
+ let py=scrollY,pt=performance.now(),raf=0,fade=0,release=0;
+ const paint=()=>{raf=0;const now=performance.now(),y=scrollY,dt=Math.max(8,now-pt),d=y-py;py=y;pt=now;if(Math.abs(d)<.15)return;const v=Math.max(-1,Math.min(1,d/dt*1.65)),s=.10+Math.abs(v)*.82;root.style.setProperty('--elastic-top',v>0?s.toFixed(2):'.08');root.style.setProperty('--elastic-bottom',v<0?s.toFixed(2):'.08');root.classList.toggle('scroll-lens-down',v>0);root.classList.toggle('scroll-lens-up',v<0);root.classList.add('scroll-lens-active');clearTimeout(fade);clearTimeout(release);fade=setTimeout(()=>{root.style.setProperty('--elastic-top','.04');root.style.setProperty('--elastic-bottom','.04');root.classList.remove('scroll-lens-down','scroll-lens-up');release=setTimeout(()=>root.classList.remove('scroll-lens-active'),430);},115);};
+ const onScroll=()=>{if(!raf)raf=requestAnimationFrame(paint);};addEventListener('scroll',onScroll,{passive:true});addEventListener('touchmove',onScroll,{passive:true});
+ }catch(e){console.warn('SNOWATMOSFER interaction fallback:',e);}})();
