@@ -10,20 +10,20 @@ body>.sa-live-atmosphere~*{position:relative;z-index:1}
 @media(max-width:700px){.sa-live-atmosphere .sa-aurora{height:52vh;filter:blur(34px);opacity:.2}.sa-live-atmosphere canvas{opacity:.56}}
 @media(prefers-reduced-motion:reduce){.sa-live-atmosphere .sa-aurora{animation:none;opacity:.14}.sa-live-atmosphere canvas{display:none}}
 
-/* Liquid Magnifier — subtle liquid-glass refraction at the screen edges, never in the center. */
-.sa-liquid-magnifier{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .28s ease;contain:strict}
+/* Liquid Magnifier — clearly visible liquid-glass edge refraction during scroll. */
+.sa-liquid-magnifier{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .18s ease;isolation:isolate}
 .sa-liquid-magnifier.sa-liquid-active{opacity:1}
-.sa-liquid-edge{position:absolute;left:50%;width:min(76vw,920px);height:64px;transform:translateX(-50%) scaleY(.72);border:1px solid rgba(218,246,255,.32);border-radius:50%;opacity:0;backdrop-filter:blur(11px) saturate(1.8) brightness(1.14);-webkit-backdrop-filter:blur(11px) saturate(1.8) brightness(1.14);background:linear-gradient(180deg,rgba(235,250,255,.23),rgba(115,190,235,.055) 42%,rgba(225,248,255,.14));box-shadow:inset 0 2px 8px rgba(255,255,255,.38),inset 0 -7px 16px rgba(105,190,245,.13),0 8px 26px rgba(105,190,255,.10);filter:drop-shadow(0 0 12px rgba(140,220,255,.12));transition:opacity .22s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-.sa-liquid-edge:before{content:"";position:absolute;inset:5px 12% auto;height:13px;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),rgba(255,255,255,.12),transparent);filter:blur(3px)}
-.sa-liquid-edge:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),transparent 58%);opacity:.8}
-.sa-liquid-top{top:-31px;transform:translateX(-50%) scaleY(.72) rotate(180deg)}
-.sa-liquid-bottom{bottom:-31px}
-.sa-liquid-active .sa-liquid-edge{opacity:.88;transform:translateX(-50%) scaleY(var(--sa-liquid-stretch,1))}
+.sa-liquid-edge{position:absolute;left:50%;width:100%;height:112px;transform:translateX(-50%) scaleY(.78);border:1px solid rgba(220,248,255,.55);opacity:0;backdrop-filter:blur(18px) saturate(2.1) brightness(1.22);-webkit-backdrop-filter:blur(18px) saturate(2.1) brightness(1.22);background:linear-gradient(180deg,rgba(228,248,255,.32),rgba(115,190,235,.10) 48%,rgba(225,248,255,.25));box-shadow:inset 0 3px 14px rgba(255,255,255,.55),inset 0 -12px 25px rgba(105,190,245,.24),0 8px 36px rgba(105,190,255,.22);filter:drop-shadow(0 0 18px rgba(140,220,255,.22));transition:opacity .16s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.sa-liquid-edge:before{content:"";position:absolute;inset:8px 4% auto;height:24px;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,255,255,.20),rgba(255,255,255,.66),transparent);filter:blur(5px)}
+.sa-liquid-edge:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.42),transparent 65%),linear-gradient(90deg,rgba(135,213,255,.12),transparent 24%,rgba(255,255,255,.13) 50%,transparent 76%,rgba(135,213,255,.12))}
+.sa-liquid-top{top:-54px;border-radius:0 0 50% 50% / 0 0 48% 48%;transform:translateX(-50%) scaleY(.78) rotate(180deg)}
+.sa-liquid-bottom{bottom:-54px;border-radius:50% 50% 0 0 / 48% 48% 0 0}
+.sa-liquid-active .sa-liquid-edge{opacity:.96;transform:translateX(-50%) scaleY(var(--sa-liquid-stretch,1))}
 .sa-liquid-active .sa-liquid-top{transform:translateX(-50%) scaleY(var(--sa-liquid-stretch,1)) rotate(180deg)}
 .sa-liquid-down .sa-liquid-top{opacity:1}
-.sa-liquid-down .sa-liquid-bottom{opacity:.48}
+.sa-liquid-down .sa-liquid-bottom{opacity:.58}
 .sa-liquid-magnifier:not(.sa-liquid-down) .sa-liquid-bottom{opacity:1}
-.sa-liquid-magnifier:not(.sa-liquid-down) .sa-liquid-top{opacity:.48}
+.sa-liquid-magnifier:not(.sa-liquid-down) .sa-liquid-top{opacity:.58}
 .sa-liquid-reduced{display:none}
-@media(max-width:700px){.sa-liquid-edge{width:88vw;height:44px;backdrop-filter:blur(7px) saturate(1.45);-webkit-backdrop-filter:blur(7px) saturate(1.45)}.sa-liquid-top{top:-22px}.sa-liquid-bottom{bottom:-22px}}
+@media(max-width:700px){.sa-liquid-edge{height:88px;backdrop-filter:blur(13px) saturate(1.8);-webkit-backdrop-filter:blur(13px) saturate(1.8)}.sa-liquid-top{top:-42px}.sa-liquid-bottom{bottom:-42px}}
 @media(prefers-reduced-motion:reduce){.sa-liquid-magnifier{display:none!important}}
