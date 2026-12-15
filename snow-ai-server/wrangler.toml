@@ -1,8 +1,7 @@
-name = "snow-ai-server"
+name = "snow-helper-server"
 main = "src/index.js"
 compatibility_date = "2026-12-15"
 
 [vars]
 GITHUB_REPO = "valody031-byte/snowfall"
 SUPABASE_URL = "https://veymprtsfnrhbfkcuhcs.supabase.co"
-OPENAI_MODEL = "gpt-4.1-mini"
