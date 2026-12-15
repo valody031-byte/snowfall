@@ -1,4 +1,4 @@
-name: Check SNOW AI Worker
+name: Check SNOW Helper Worker
 on:
   pull_request:
     paths:
