@@ -775,6 +775,7 @@ footer{border-color:rgba(170,220,255,.16)}
   <div class="hero-note"><div><b>03</b> игры в браузере</div><div><b>LIVE</b> общий чат и фотолента</div><div><b>ТВОЙ МИР</b> профиль и достижения</div></div>
  </div>
  <div class="art" aria-label="Зимний пейзаж">
+  <img class="hero-landscape" src="assets/snow-hero.svg" alt="Заснеженные горы под северным сиянием" fetchpriority="high" decoding="async" width="1600" height="1000">
   <div class="moon"></div><div class="orb"></div><div class="mountain back"></div><div class="mountain"></div>
   <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
   <div class="floating-card fc1"><strong>❄ Зимняя магия</strong><small>Атмосфера включена</small></div>
@@ -784,9 +785,9 @@ footer{border-color:rgba(170,220,255,.16)}
 <section class="section" id="games">
  <div class="section-head"><div><div class="kicker">ВЫБИРАЙ ПРИКЛЮЧЕНИЕ</div><h2>Играй в своём ритме.</h2></div><p class="sub">Три направления для разного настроения — от спокойного отдыха до настоящего зимнего челленджа.</p></div>
  <div class="games">
-  <article class="game"><div class="game-art aurora"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-details"><span>Исследование</span><span>2–5 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art ice"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art night"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art aurora"><img src="assets/aurora-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-details"><span>Исследование</span><span>2–5 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art ice"><img src="assets/ice-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art night"><img src="assets/snow-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
  </div>
 </section>
 <section class="section" id="features">
@@ -837,7 +838,7 @@ footer{border-color:rgba(170,220,255,.16)}
  </div>
 </section>
 </main>
-<footer><span>© 2026 SNOWATMOSFER · Создано для зимнего настроения.</span><span><a href="legal.html">Конфиденциальность и правила</a> · Сделано с ❄</span></footer>
+<footer><span>© 2026 SNOWATMOSFER · Создано для зимнего настроения.</span><span><a href="legal.html">Конфиденциальность и правила</a> · <a href="performance.html">Проверить скорость сайта</a> · Сделано с ❄</span></footer>
 </div>
 
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -1280,5 +1281,20 @@ body{background:radial-gradient(ellipse at 15% 0%,#1b5879 0,transparent 36%),rad
 @media(hover:hover) and (pointer:fine){.feature-card:hover,.game-card:hover{transform:translateY(-3px);border-color:#a6eaff66}}
 @media(max-width:700px){button,a,.feature-card,.game-card{transition:none}.feature-card:hover,.game-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style><style id="snow-real-art-and-lite">
+.art{overflow:hidden;border-radius:30px;background:#102b48}
+.art .hero-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:30px;z-index:-1;opacity:.96}
+.art .moon,.art .orb,.art .mountain,.art .spark{display:none!important}
+.art .floating-card{z-index:2}
+.game-art{background:#102b48}
+.game-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.game-art>.tag,.game-art>.emoji{position:relative;z-index:1}
+.game-art:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(3,12,25,.08),rgba(3,12,25,.42));pointer-events:none}
+@media(max-width:700px),(pointer:coarse){
+ html.performance-lite .hero-landscape{opacity:.9}
+ html.performance-lite .floating-card{backdrop-filter:none!important;box-shadow:0 5px 16px #0003}
+ html.performance-lite *,html.performance-lite *:before,html.performance-lite *:after{scroll-behavior:auto!important}
+}
+@media(prefers-reduced-motion:reduce){.hero-landscape,.game-art>img{animation:none!important;transition:none!important}}
 </style></body>
 </html>
