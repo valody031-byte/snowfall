@@ -685,6 +685,64 @@ body.intro-lock{overflow:hidden}
 }
 </style>
 <style id="messenger-entry-style">.messenger-entry{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-color:transparent;font-weight:850;box-shadow:0 6px 20px #78cfff20}.messenger-entry:hover{filter:brightness(1.06);transform:translateY(-1px)}@media(max-width:700px){.messenger-entry{font-size:10px;padding:8px 9px;letter-spacing:-.2px}}@media(max-width:390px){.messenger-entry{font-size:9px;padding:7px 7px}.header-actions{gap:4px}}</style>
+
+<style id="winter-seasonal-refresh">
+
+/* WINTER 2026 — Northern Lights visual refresh */
+:root{--frost-line:rgba(174,225,255,.22);--frost-glow:rgba(89,190,255,.18)}
+body:not(.light){background-image:
+ radial-gradient(ellipse at 50% -22%,rgba(80,171,226,.28),transparent 42%),
+ radial-gradient(ellipse at 8% 44%,rgba(37,111,164,.16),transparent 34%),
+ radial-gradient(ellipse at 94% 72%,rgba(73,116,208,.12),transparent 36%),
+ linear-gradient(180deg,#020817 0%,#071a30 47%,#030b18 100%)}
+body.light{background-image:
+ radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.98),transparent 36%),
+ radial-gradient(ellipse at 88% 12%,rgba(113,200,246,.34),transparent 38%),
+ linear-gradient(180deg,#edf9ff 0%,#dceefa 54%,#f8fcff 100%)}
+header{margin-top:9px;padding:0 15px;border:1px solid var(--frost-line);border-radius:20px;
+ background:linear-gradient(110deg,rgba(8,28,51,.76),rgba(22,57,86,.48));
+ box-shadow:0 12px 38px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px)}
+body.light header{background:linear-gradient(110deg,rgba(255,255,255,.82),rgba(222,243,255,.66))}
+.brandmark{border:1px solid rgba(255,255,255,.58);box-shadow:0 0 0 5px rgba(120,205,255,.08),0 8px 26px rgba(90,190,255,.3)}
+header .brand:after,.top .brand:after{content:"WINTER EDITION";display:inline-flex;align-items:center;margin-left:5px;padding:5px 8px;border:1px solid rgba(160,220,255,.25);border-radius:30px;background:rgba(115,193,239,.1);color:#a8ddff;font-size:8px;font-weight:900;letter-spacing:1.15px}
+body.light header .brand:after{color:#2b7dac;background:rgba(87,174,223,.1)}
+.hero{isolation:isolate}
+.hero:after{content:"";position:absolute;z-index:-1;right:5%;top:5%;width:390px;height:330px;pointer-events:none;
+ background:radial-gradient(ellipse,rgba(42,151,213,.16),rgba(55,111,187,.07) 42%,transparent 72%);filter:blur(18px)}
+.eyebrow{border-color:rgba(155,220,255,.28);background:linear-gradient(110deg,rgba(118,199,244,.13),rgba(255,255,255,.045));box-shadow:0 8px 26px rgba(56,158,218,.08)}
+.gradient{background-image:linear-gradient(100deg,#ffffff 0%,#c9f0ff 35%,#7bcfff 67%,#b4c6ff 100%);background-size:180% auto;filter:drop-shadow(0 8px 28px rgba(105,195,255,.15))}
+body.light .gradient{background-image:linear-gradient(100deg,#123b5a 0%,#167cb8 54%,#5482ce 100%);filter:none}
+.art:after{content:"";position:absolute;z-index:-1;inset:8% 4%;border:1px solid rgba(190,235,255,.13);border-radius:48%;
+ box-shadow:0 0 0 18px rgba(137,207,248,.025),0 0 80px rgba(79,170,235,.12);transform:rotate(-13deg);pointer-events:none}
+.orb{border:1px solid rgba(225,249,255,.34);box-shadow:inset -22px -25px 55px #03142c,0 0 110px #6acbff55,0 0 190px #3a9fe522,0 0 0 10px rgba(162,225,255,.035)}
+.moon{border:1px solid rgba(255,255,255,.75);box-shadow:0 0 22px rgba(208,242,255,.8),0 0 75px rgba(155,220,255,.68)}
+.floating-card{border-color:rgba(212,243,255,.38);background:linear-gradient(145deg,rgba(235,249,255,.22),rgba(87,154,203,.12));box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.17)}
+.section-head{position:relative}
+.section-head:after{content:"";width:72px;height:2px;position:absolute;left:0;bottom:-13px;border-radius:3px;background:linear-gradient(90deg,#9de3ff,transparent);opacity:.75}
+.game,.feature,.download-panel,.cta{border-color:rgba(172,222,255,.2);box-shadow:0 16px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.055)}
+.game{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(102,170,218,.045));position:relative}
+.game:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(210,243,255,.48),transparent);z-index:2;pointer-events:none}
+.game-art{background-size:cover}
+.aurora{background-image:radial-gradient(ellipse at 48% 0%,#b5f1ff 0%,#3b9dd2 34%,#16446e 72%,#0b1d38 100%)}
+.ice{background-image:radial-gradient(ellipse at 25% 0%,#f2ffff 0%,#81caeb 35%,#286c9c 72%,#0e2948 100%)}
+.night{background-image:radial-gradient(ellipse at 70% 0%,#e0e8ff 0%,#788bd1 34%,#344b8a 68%,#101d43 100%)}
+.game-info{background:linear-gradient(180deg,rgba(255,255,255,.018),transparent)}
+.game-title{letter-spacing:-.35px}
+.play{box-shadow:0 5px 18px rgba(91,184,239,.2);border:1px solid rgba(255,255,255,.5)}
+.feature{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(101,164,206,.045))}
+.download-panel{background:radial-gradient(ellipse at 90% 0%,rgba(112,202,255,.24),transparent 42%),linear-gradient(130deg,rgba(13,42,70,.97),rgba(21,72,108,.9))}
+.cta{background:radial-gradient(ellipse at 82% 10%,rgba(140,219,255,.18),transparent 40%),linear-gradient(115deg,#102e4c,#1c527b 55%,#172f58)}
+footer{border-color:rgba(170,220,255,.16)}
+::selection{background:rgba(119,205,255,.35);color:#fff}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:rgba(3,14,27,.45)}
+::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:20px;background:rgba(140,205,241,.35);background-clip:padding-box}
+@media(max-width:800px){header{margin-top:6px;padding:0 10px;border-radius:16px}.hero:after{right:0;width:270px;height:230px}.art:after{inset:12% 8%}}
+@media(max-width:650px){header .brand:after{display:none}.header-actions{gap:5px}.art:after{border-color:rgba(190,235,255,.09);box-shadow:0 0 0 10px rgba(137,207,248,.02)}.game,.feature,.download-panel,.cta{box-shadow:0 12px 30px rgba(0,0,0,.12)}}
+@media(hover:none),(pointer:coarse){header,.game,.feature,.download-panel,.cta{backdrop-filter:none}.game:before{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.gradient{background-size:auto}.orb,.floating-card,.spark{animation:none!important}}
+
+</style>
 </head>
 <body>
 
