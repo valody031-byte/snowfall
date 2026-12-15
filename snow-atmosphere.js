@@ -24,31 +24,36 @@ try{
  window.addEventListener('pagehide',stop,{once:true});
 }catch(_){/* Visual effects must never interrupt the site. */}
 })();
-/* Auth entry fallback + floating 3D magnifying lens. */
+/* Auth entry fallback + 3D magnifier activated by page scrolling (not cursor). */
 (()=>{'use strict';try{
  const modal=document.getElementById('authModal'),login=document.getElementById('loginOpen'),register=document.getElementById('registerOpen'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
  if(modal&&login&&loginTab)login.addEventListener('click',()=>{modal.classList.add('open');loginTab.click();});
  if(modal&&register&&registerTab)register.addEventListener('click',()=>{modal.classList.add('open');registerTab.click();});
  [login,register].forEach(b=>{if(b){b.type='button';b.style.pointerEvents='auto';b.style.position='relative';b.style.zIndex='6';}});
- const root=document.documentElement;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const lens=document.createElement('div');lens.id='sa-pointer-lens';lens.setAttribute('aria-hidden','true');document.body.appendChild(lens);
- let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,raf=0,hideTimer=0,lastX=x,lastY=y;
- const mobile=matchMedia('(pointer:coarse)').matches;
- function move(e){
-  tx=e.clientX;ty=e.clientY;
-  const dx=tx-lastX,dy=ty-lastY;lastX=tx;lastY=ty;
-  lens.style.left=tx+'px';lens.style.top=ty+'px';
-  lens.style.rotate=(Math.max(-10,Math.min(10,dx*.12))+'deg');
-  lens.style.setProperty('--lens-tilt',Math.max(-8,Math.min(8,-dy*.10))+'deg');
-  lens.style.transform='translate3d(-50%,-50%,0) perspective(500px) rotateX('+Math.max(-8,Math.min(8,-dy*.10))+'deg) rotateY('+Math.max(-8,Math.min(8,dx*.10))+'deg) scale(1)';
-  lens.classList.add('sa-lens-visible');
-  clearTimeout(hideTimer);
-  if(mobile)hideTimer=setTimeout(()=>lens.classList.remove('sa-lens-visible'),950);
+ let previousY=scrollY,previousTime=performance.now(),raf=0,hideTimer=0;
+ function onScroll(){
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{
+   raf=0;
+   const now=performance.now(),currentY=scrollY,dt=Math.max(8,now-previousTime),delta=currentY-previousY;
+   previousY=currentY;previousTime=now;
+   if(Math.abs(delta)<.2)return;
+   const velocity=Math.max(-1,Math.min(1,delta/dt*1.5));
+   const tilt=Math.max(-13,Math.min(13,velocity*13));
+   lens.style.left='50vw';lens.style.top='50vh';
+   lens.style.transform='translate3d(-50%,-50%,0) perspective(520px) rotateX('+(-tilt*.55)+'deg) rotateY('+(tilt*.8)+'deg) scale('+(1+Math.abs(velocity)*.055)+')';
+   lens.classList.add('sa-lens-visible');
+   clearTimeout(hideTimer);
+   hideTimer=setTimeout(()=>{
+    lens.classList.remove('sa-lens-visible');
+    lens.style.transform='translate3d(-50%,-50%,0) perspective(520px) rotateX(0deg) rotateY(0deg) scale(.94)';
+   },240);
+  });
  }
- addEventListener('pointermove',move,{passive:true});
- addEventListener('pointerdown',e=>{move(e);lens.classList.add('sa-lens-press');},{passive:true});
- addEventListener('pointerup',()=>lens.classList.remove('sa-lens-press'),{passive:true});
- addEventListener('pointerleave',()=>lens.classList.remove('sa-lens-visible'),{passive:true});
+ addEventListener('scroll',onScroll,{passive:true});
+ addEventListener('wheel',onScroll,{passive:true});
+ addEventListener('touchmove',onScroll,{passive:true});
  addEventListener('blur',()=>lens.classList.remove('sa-lens-visible'));
  }catch(e){console.warn('SNOWATMOSFER interaction fallback:',e);}})();
