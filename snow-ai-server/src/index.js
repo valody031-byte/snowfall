@@ -10,14 +10,12 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 function safePath(path) {
-  return typeof path === "string" &&
-    path.length <= 180 &&
-    !path.startsWith("/") &&
-    !path.includes("..") &&
-    !path.includes("\\") &&
-    /^(index\\.html|[a-zA-Z0-9_./-]+\\.(html|css|js|json))$/.test(path) &&
-    !/(^|\\/)\\.github\\//.test(path) &&
-    !/(^|\\/)(package-lock|wrangler)\\.json$/.test(path);
+  if (typeof path !== "string" || path.length > 180 || path.startsWith("/") || path.includes("\\\\")) return false;
+  const parts = path.split("/");
+  if (parts.some(part => !part || part === "." || part === ".." || !/^[A-Za-z0-9_.-]+$/.test(part))) return false;
+  if (parts.includes(".github") || parts.includes("node_modules")) return false;
+  if (parts[parts.length - 1] === "wrangler.toml") return false;
+  return [".html", ".css", ".js", ".json"].some(ext => path.endsWith(ext));
 }
 
 async function requireOwner(request, env) {
@@ -69,7 +67,7 @@ async function github(env, path, options = {}) {
 function b64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
 }
 function unb64url(value) {
   const base = value.replace(/-/g, "+").replace(/_/g, "/");
