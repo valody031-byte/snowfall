@@ -700,7 +700,7 @@ let user=null,profileName='Участник',profileRole='member',messageChannel
 
 // Owner/IC-only visual layout editor. Shared configuration is stored in Supabase.
 let layoutEditMode=false,layoutConfig={elements:{}},layoutChannel=null,layoutSelected=null;
-const layoutAllowed=()=>['owner','ic'].includes(profileRole);
+const layoutAllowed=()=>['owner','ic'].includes(String(profileRole||'').trim().toLowerCase());
 const layoutTargets=()=>[...document.querySelectorAll('.hero h1,.hero p,.eyebrow,#community .viewhead h2,#community .viewhead .hint,#community .socialnav h3,#community .navbtn,#messengerBottom button,.sidebox h3,.sidebox p,.sidebox .rule span,.foot')];
 function layoutKey(el,i){if(!el.dataset.layoutKey)el.dataset.layoutKey='layout-'+i;return el.dataset.layoutKey;}
 function applyLayoutConfig(){layoutTargets().forEach((el,i)=>{const k=layoutKey(el,i),v=layoutConfig.elements?.[k];if(!v)return;if(typeof v.text==='string')el.textContent=v.text;el.style.translate=(Number(v.x)||0)+'px '+(Number(v.y)||0)+'px';el.style.textDecorationLine=v.underline?'underline':'none';if(v.underline){el.style.textDecorationStyle=v.underlineStyle||'solid';el.style.textDecorationColor=v.underlineColor||'#8bd5ff';el.style.textDecorationThickness=(Number(v.underlineWidth)||2)+'px';el.style.textUnderlineOffset=(Number(v.underlineOffset)||4)+'px';}});}
@@ -1514,13 +1514,15 @@ function subscribe(){
 function updateAccountCard(u){
  user=u;
  profileName=(u.user_metadata&&u.user_metadata.display_name)||(u.email||'').split('@')[0]||'Участник';
- profileRole=(u.app_metadata&&u.app_metadata.role)||'member';
+ profileRole=String((u.app_metadata&&u.app_metadata.role)||(u.user_metadata&&u.user_metadata.role)||'member').trim().toLowerCase();
  if($('navAI'))$('navAI').hidden=false;
  $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
 }
 function syncLayoutEditorAccess(){
- if(layoutAllowed()){
+ const allowed=!!user&&layoutAllowed();
+ if(allowed){
   if(!$('layoutEditButton'))initLayoutEditor();
+  if($('layoutEditButton'))$('layoutEditButton').hidden=false;
  }else{
   $('layoutEditButton')?.remove();
   $('layoutEditToolbar')?.remove();
@@ -1897,6 +1899,19 @@ function initMessengerExtras(){
  applyUiMode(storageGet(uiModeKey)||'light');
  uiMode.addEventListener('change',()=>applyUiMode(uiMode.value));
  quickThemeToggle?.addEventListener('click',()=>applyUiMode(document.documentElement.dataset.uiMode==='dark'?'light':'dark'));
+ // Put the same theme switch beside the global Performance shortcut when that header is present.
+ const placeThemeBesidePerformance=()=>{
+  const candidates=[...document.querySelectorAll('a,button')].filter(el=>/производительност/i.test(el.textContent||''));
+  const target=candidates.find(el=>el!==quickThemeToggle&&!el.closest('.top-actions'));
+  if(target&&quickThemeToggle&&target.parentElement){
+   if(quickThemeToggle.parentElement!==target.parentElement||quickThemeToggle.previousElementSibling!==target){
+    target.insertAdjacentElement('afterend',quickThemeToggle);
+   }
+  }
+ };
+ placeThemeBesidePerformance();
+ const themeNavObserver=new MutationObserver(placeThemeBesidePerformance);
+ themeNavObserver.observe(document.body,{childList:true,subtree:true});
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
  const theme=$('themeSelect'),savedTheme=storageGet(themeKey)||'snow';
  theme.value=['snow','matrix','retro','pixel'].includes(savedTheme)?savedTheme:'snow';
@@ -2290,4 +2305,10 @@ html[data-ui-mode="dark"] .member-page-role{background:#183c59!important;color:#
 #quickThemeToggle:hover{transform:translateY(-1px);filter:brightness(1.04)}
 html[data-ui-mode="dark"] #quickThemeToggle{background:linear-gradient(135deg,#1d405c,#15314a);border-color:#397eae;color:#e4f5ff}
 @media(max-width:600px){.top{align-items:flex-start!important;gap:8px!important;flex-wrap:wrap}.top-actions{width:100%;display:flex;justify-content:flex-start}.top-actions .back{font-size:11px;padding:8px 10px}}
+</style>
+
+
+<style id="snow-theme-near-performance-and-role-guard">
+#quickThemeToggle{white-space:nowrap;cursor:pointer}
+#layoutEditButton[hidden],#layoutEditToolbar[hidden]{display:none!important}
 </style>
