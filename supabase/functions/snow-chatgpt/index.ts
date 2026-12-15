@@ -34,10 +34,6 @@ Deno.serve(async (req: Request) => {
   });
   const { data, error: authError } = await supabase.auth.getUser(token);
   if (authError || !data.user) return json({ error: "Сессия истекла. Перезайди в аккаунт." }, 401);
-  if (data.user.app_metadata?.role !== "owner") {
-    return json({ error: "ChatGPT доступен только владельцу сайта." }, 403);
-  }
-
   let body: { messages?: Array<{ role?: string; content?: string }> };
   try {
     body = await req.json();
