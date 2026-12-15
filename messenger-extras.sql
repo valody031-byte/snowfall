@@ -256,7 +256,9 @@ update storage.buckets
 set allowed_mime_types = array[
   'image/png','image/jpeg','image/webp',
   'video/mp4','video/webm','video/quicktime',
-  'audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac'
+  'audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac',
+  'audio/x-m4a','audio/m4a','audio/3gpp','audio/3gpp2',
+  'audio/wav','audio/x-wav','audio/x-aac','audio/flac','audio/x-caf'
 ],
 file_size_limit = 41943040
 where id = 'community-chat-media';
