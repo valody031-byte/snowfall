@@ -1,197 +1,107 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://valody031-byte.github.io",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Access-Control-Max-Age": "86400"
-};
-
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" }
-});
-
-function safePath(path) {
-  if (typeof path !== "string" || path.length > 180 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
-  const parts = path.split("/");
-  if (parts.some(part => !part || part === "." || part === ".." || !/^[A-Za-z0-9_.-]+$/.test(part))) return false;
-  if (parts.includes(".github") || parts.includes("node_modules")) return false;
-  if (parts[parts.length - 1] === "wrangler.toml") return false;
-  return [".html", ".css", ".js", ".json"].some(ext => path.endsWith(ext));
+const ALLOWED_ORIGIN="https://valody031-byte.github.io";
+const corsHeaders={"Access-Control-Allow-Origin":ALLOWED_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"86400"};
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,"Content-Type":"application/json; charset=utf-8"}});
+function safePath(path){
+ if(typeof path!=="string"||path.length>180||path.startsWith("/")||path.includes(String.fromCharCode(92)))return false;
+ const parts=path.split("/");
+ if(parts.some(p=>!p||p==="."||p===".."||! /^[A-Za-z0-9_.-]+$/.test(p)))return false;
+ if(parts.includes(".github")||parts.includes("node_modules")||path==="wrangler.toml")return false;
+ return [".html",".css",".js",".json",".md"].some(ext=>path.endsWith(ext));
 }
-
-async function requireOwner(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) throw new Error("Войди в аккаунт владельца SNOWATMOSFER.");
-  const response = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
-    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth }
-  });
-  if (!response.ok) throw new Error("Сессия истекла. Войди в аккаунт заново.");
-  const user = await response.json();
-  if (!user?.id || user.app_metadata?.role !== "owner") {
-    throw new Error("SNOW AI доступен только владельцу сайта.");
-  }
-  return user;
+async function requireOwner(request,env){
+ const auth=request.headers.get("Authorization")||"";
+ if(!auth.startsWith("Bearer "))throw new Error("Сначала войди в аккаунт владельца сайта.");
+ const response=await fetch(env.SUPABASE_URL+"/auth/v1/user",{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:auth}});
+ if(!response.ok)throw new Error("Сессия истекла. Войди заново.");
+ const user=await response.json();
+ if(!user?.id||user.app_metadata?.role!=="owner")throw new Error("Эта функция доступна только владельцу сайта.");
+ return user;
 }
-
-async function ai(env, messages, jsonMode = false) {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: env.OPENAI_MODEL || "gpt-4.1-mini",
-      messages,
-      temperature: 0.2,
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {})
-    })
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error?.message || "Ошибка подключения к ИИ.");
-  return data.choices?.[0]?.message?.content || "";
+async function github(env,path,options={}){
+ const response=await fetch("https://api.github.com"+path,{...options,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+env.GITHUB_TOKEN,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||"Не удалось обратиться к GitHub.");
+ return data;
 }
-
-async function github(env, path, options = {}) {
-  const response = await fetch("https://api.github.com" + path, {
-    ...options,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: "Bearer " + env.GITHUB_TOKEN,
-      "X-GitHub-Api-Version": "2022-11-28",
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || "GitHub API вернул ошибку.");
-  return data;
+function decodeFile(content){const binary=atob(content.replace(/\\s/g,""));return new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)));}
+function encodeFile(content){const bytes=new TextEncoder().encode(content);let binary="";for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary);}
+function b64url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+function unb64url(value){const base=value.replace(/-/g,"+").replace(/_/g,"/");const s=atob(base+"=".repeat((4-base.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));}
+async function sign(value,secret){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value))));}
+async function makeProposal(change,secret){const payload=b64url(new TextEncoder().encode(JSON.stringify({exp:Date.now()+15*60*1000,change})));return payload+"."+await sign(payload,secret);}
+async function readProposal(token,secret){
+ const [payload,signature]=String(token||"").split(".");
+ if(!payload||!signature||await sign(payload,secret)!==signature)throw new Error("Предложение недействительно. Подготовь его заново.");
+ const data=JSON.parse(new TextDecoder().decode(unb64url(payload)));
+ if(data.exp<Date.now())throw new Error("Время подтверждения истекло. Подготовь изменение заново.");
+ const c=data.change;
+ if(!c||!safePath(c.path)||typeof c.content!=="string"||c.content.length>250000)throw new Error("Недопустимое изменение.");
+ return c;
 }
-
-function b64url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).split("+").join("-").split("/").join("_").replace(/=+$/g, "");
+async function getRepoFile(env,path,branch){
+ const repo=env.GITHUB_REPO||"valody031-byte/snowfall";
+ const file=await github(env,"/repos/"+repo+"/contents/"+path.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(branch));
+ return {sha:file.sha,content:decodeFile(file.content)};
 }
-function unb64url(value) {
-  const base = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base + "=".repeat((4 - base.length % 4) % 4));
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+async function analyze(env){
+ const repo=env.GITHUB_REPO||"valody031-byte/snowfall";
+ const meta=await github(env,"/repos/"+repo);
+ const branch=meta.default_branch||"main";
+ const {content}=await getRepoFile(env,"index.html",branch);
+ const checks=[];
+ const add=(ok,good,bad)=>checks.push(ok?"✓ "+good:"⚠ "+bad);
+ add(/<meta[^>]+name=["']viewport["'][^>]+content=/i.test(content),"Мобильный viewport найден.","Не найден meta viewport — мобильная версия может отображаться неправильно.");
+ add(/<title>[^<]+<\\/title>/i.test(content),"Заголовок страницы найден.","Проверь заголовок страницы <title>.");
+ add(/id=["']assistantPanel["']/.test(content),"Блок SNOW помощника присутствует.","Блок SNOW помощника не найден.");
+ const ids=[...content.matchAll(/\\bid=["']([^"']+)["']/g)].map(m=>m[1]);
+ const duplicates=ids.filter((id,i)=>ids.indexOf(id)!==i);
+ add(!duplicates.length,"Повторяющихся HTML id не обнаружено.","Повторяются HTML id: "+[...new Set(duplicates)].slice(0,8).join(", "));
+ add(!/YOUR-WORKER\\.workers\\.dev/.test(content),"Адрес backend указан или не используется.","Адрес Worker не настроен — серверные проверки и GitHub PR пока недоступны.");
+ add(!/console\\.(?:error|warn)\\(/.test(content),"В исходнике нет явных console.error/console.warn.","В коде есть console.error или console.warn — проверь, не скрывают ли они проблему.");
+ return {reply:"Автоматическая проверка репозитория "+repo+" ("+branch+"):\\n\\n"+checks.join("\\n")+"\\n\\nЭто статические проверки HTML, а не полноценный запуск сайта в браузере."};
 }
-async function sign(value, secret) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value))));
+async function createPullRequest(env,change){
+ const repo=env.GITHUB_REPO||"valody031-byte/snowfall";
+ const meta=await github(env,"/repos/"+repo);
+ const base=meta.default_branch||"main";
+ const ref=await github(env,"/repos/"+repo+"/git/ref/heads/"+base);
+ const branch="snow-helper/fix-"+Date.now();
+ await github(env,"/repos/"+repo+"/git/refs",{method:"POST",body:JSON.stringify({ref:"refs/heads/"+branch,sha:ref.object.sha})});
+ const existing=await getRepoFile(env,change.path,base);
+ await github(env,"/repos/"+repo+"/contents/"+change.path.split("/").map(encodeURIComponent).join("/"),{method:"PUT",body:JSON.stringify({message:"SNOW helper: update "+change.path,content:encodeFile(change.content),branch,sha:existing.sha})});
+ const pr=await github(env,"/repos/"+repo+"/pulls",{method:"POST",body:JSON.stringify({title:"SNOW помощник: изменение "+change.path,head:branch,base,body:"Изменение подготовлено SNOW помощником после подтверждения владельца.\\n\\nФайл: "+change.path+"\\n\\nПроверьте diff перед объединением."})});
+ return {url:pr.html_url,number:pr.number,branch};
 }
-async function makeProposal(changes, secret) {
-  const payload = b64url(new TextEncoder().encode(JSON.stringify({ exp: Date.now() + 15 * 60 * 1000, changes })));
-  return payload + "." + await sign(payload, secret);
-}
-async function readProposal(token, secret) {
-  const [payload, signature] = String(token || "").split(".");
-  if (!payload || !signature || await sign(payload, secret) !== signature) throw new Error("Предложение недействительно. Запусти анализ заново.");
-  const data = JSON.parse(new TextDecoder().decode(unb64url(payload)));
-  if (data.exp < Date.now()) throw new Error("Время подтверждения истекло. Запусти анализ заново.");
-  if (!Array.isArray(data.changes) || !data.changes.length || data.changes.length > 5) throw new Error("Некорректный список изменений.");
-  for (const item of data.changes) {
-    if (!safePath(item.path) || typeof item.content !== "string" || item.content.length > 250000) throw new Error("Недопустимый файл или слишком большой размер.");
-  }
-  return data.changes;
-}
-
-async function readSite(env) {
-  const repo = env.GITHUB_REPO || "valody031-byte/snowfall";
-  const meta = await github(env, "/repos/" + repo);
-  const branch = meta.default_branch || "main";
-  const file = await github(env, "/repos/" + repo + "/contents/index.html?ref=" + encodeURIComponent(branch));
-  const html = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g, "")), c => c.charCodeAt(0)));
-  return { repo, branch, html: html.slice(0, 85000) };
-}
-
-async function createPullRequest(env, changes) {
-  const repo = env.GITHUB_REPO || "valody031-byte/snowfall";
-  const meta = await github(env, "/repos/" + repo);
-  const base = meta.default_branch || "main";
-  const ref = await github(env, "/repos/" + repo + "/git/ref/heads/" + base);
-  const baseSha = ref.object.sha;
-  const branch = "snow-ai/fix-" + Date.now();
-  await github(env, "/repos/" + repo + "/git/refs", {
-    method: "POST", body: JSON.stringify({ ref: "refs/heads/" + branch, sha: baseSha })
-  });
-
-  for (const item of changes) {
-    let sha;
-    try {
-      const existing = await github(env, "/repos/" + repo + "/contents/" + item.path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(base));
-      sha = existing.sha;
-    } catch (error) {
-      if (!String(error.message).includes("Not Found")) throw error;
-    }
-    const content = btoa(unescape(encodeURIComponent(item.content)));
-    await github(env, "/repos/" + repo + "/contents/" + item.path.split("/").map(encodeURIComponent).join("/"), {
-      method: "PUT",
-      body: JSON.stringify({
-        message: "SNOW AI: update " + item.path,
-        content,
-        branch,
-        ...(sha ? { sha } : {})
-      })
-    });
-  }
-
-  const pr = await github(env, "/repos/" + repo + "/pulls", {
-    method: "POST",
-    body: JSON.stringify({
-      title: "SNOW AI: предложенные исправления сайта",
-      head: branch,
-      base,
-      body: "Изменения подготовлены SNOW AI и отправлены отдельной веткой. Проверьте diff и тесты перед слиянием.\n\nФайлы:\n" + changes.map(x => "- " + x.path).join("\n")
-    })
-  });
-  return { url: pr.html_url, number: pr.number, branch };
-}
-
-export default {
-  async fetch(request, env) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-    if (request.method !== "POST") return json({ error: "Используй POST." }, 405);
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== "https://valody031-byte.github.io") return json({ error: "Origin запрещён." }, 403);
-    try {
-      await requireOwner(request, env);
-      const body = await request.json();
-      const route = new URL(request.url).pathname;
-      if (route === "/chat") {
-        const message = String(body.message || "").slice(0, 6000);
-        if (!message.trim()) return json({ error: "Напиши сообщение." }, 400);
-        const answer = await ai(env, [
-          { role: "system", content: "Ты SNOW AI — русскоязычный помощник-разработчик проекта SNOWATMOSFER. Отвечай понятно, помогай разбирать ошибки HTML/CSS/JavaScript и не утверждай, что изменил файлы без создания pull request." },
-          { role: "user", content: message }
-        ]);
-        return json({ reply: answer });
-      }
-      if (route === "/analyze" || route === "/propose") {
-        const message = String(body.message || (route === "/analyze" ? "Проведи проверку сайта: найди вероятные ошибки, проблемы мобильной версии, авторизации и производительности." : "Исправь найденные ошибки сайта."));
-        const site = await readSite(env);
-        const system = route === "/analyze"
-          ? "Ты старший веб-разработчик. Проанализируй предоставленный index.html проекта SNOWATMOSFER. Найди конкретные вероятные баги, проблемы мобильной адаптации, JS, авторизации, производительности и безопасности. Не выдумывай ошибки. Дай приоритеты и проверяемые рекомендации. Не предлагай раскрывать секреты."
-          : 'Ты старший веб-разработчик проекта SNOWATMOSFER. Верни строго JSON вида {"reply":"краткое описание и причины","changes":[{"path":"index.html","content":"ПОЛНОЕ новое содержимое файла","reason":"почему"}]}. Меняй только необходимые файлы. Не включай секреты, токены и ключи. Максимум 5 файлов. Путь каждого файла должен быть относительным. Если правки не нужны, верни пустой changes.';
-        const result = await ai(env, [
-          { role: "system", content: system },
-          { role: "user", content: "Запрос владельца: " + message + "\n\nФайл index.html (" + site.html.length + " символов):\n" + site.html }
-        ], route === "/propose");
-        if (route === "/analyze") return json({ reply: result });
-        let parsed;
-        try { parsed = JSON.parse(result); } catch { throw new Error("ИИ вернул некорректный формат. Попробуй ещё раз."); }
-        const changes = (parsed.changes || []).filter(x => safePath(x.path) && typeof x.content === "string" && x.content.length <= 250000);
-        if (changes.length > 5) throw new Error("ИИ предложил слишком много файлов. Раздели задачу на несколько запросов.");
-        if (!changes.length) return json({ reply: parsed.reply || "Изменения не требуются.", changes: [], proposal: null });
-        const proposal = await makeProposal(changes, env.PROPOSAL_SECRET);
-        return json({ reply: parsed.reply || "Подготовил изменения.", changes: changes.map(x => ({ path: x.path, reason: x.reason || "" })), proposal });
-      }
-      if (route === "/apply") {
-        const changes = await readProposal(body.proposal, env.PROPOSAL_SECRET);
-        const pullRequest = await createPullRequest(env, changes);
-        return json({ reply: "Готово! Создал отдельную ветку и Pull Request. Основной сайт пока не изменён — проверь изменения и сам нажми Merge на GitHub.", pullRequest });
-      }
-      return json({ error: "Неизвестный endpoint." }, 404);
-    } catch (error) {
-      return json({ error: error.message || "Внутренняя ошибка SNOW AI." }, 400);
-    }
-  }
+export default{
+ async fetch(request,env){
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders});
+  if(request.method!=="POST")return json({error:"Используй POST."},405);
+  const origin=request.headers.get("Origin");if(origin&&origin!==ALLOWED_ORIGIN)return json({error:"Origin запрещён."},403);
+  try{
+   await requireOwner(request,env);
+   const body=await request.json();
+   const route=new URL(request.url).pathname;
+   if(route==="/analyze")return json(await analyze(env));
+   if(route==="/propose"){
+    const path=String(body.path||"").trim(),find=String(body.find||""),replace=String(body.replace??"");
+    if(!safePath(path))return json({error:"Разрешены только файлы HTML, CSS, JS, JSON или MD в репозитории."},400);
+    if(!find||find.length>100000||replace.length>100000)return json({error:"Укажи точный фрагмент для поиска и замену (до 100 000 символов)."},400);
+    if(/(?:api[_-]?key|access[_-]?token|secret|password)\\s*[:=]/i.test(find+"\\n"+replace))return json({error:"Похоже, в тексте есть секретные данные. Удали их перед продолжением."},400);
+    const repo=env.GITHUB_REPO||"valody031-byte/snowfall";const meta=await github(env,"/repos/"+repo);const branch=meta.default_branch||"main";
+    const file=await getRepoFile(env,path,branch);const first=file.content.indexOf(find);
+    if(first<0)return json({error:"Такой фрагмент не найден в файле. Скопируй его из GitHub без изменений."},404);
+    if(file.content.indexOf(find,first+find.length)>=0)return json({error:"Фрагмент встречается несколько раз. Сделай запрос точнее, чтобы не изменить не то место."},400);
+    const content=file.content.slice(0,first)+replace+file.content.slice(first+find.length);
+    if(content===file.content)return json({reply:"Текст совпадает — изменений нет.",proposal:null});
+    const proposal=await makeProposal({path,content},env.PROPOSAL_SECRET);
+    return json({reply:"Нашёл точное совпадение. Изменение подготовлено, но пока ничего не отправлено в GitHub.",summary:"Файл: "+path+"\\nНайденный фрагмент встречается один раз.\\nРазмер нового файла: "+content.length+" символов.",proposal});
+   }
+   if(route==="/apply"){
+    const change=await readProposal(body.proposal,env.PROPOSAL_SECRET);
+    const pullRequest=await createPullRequest(env,change);
+    return json({reply:"Готово! Создан отдельный Pull Request. Основной сайт не изменён — проверь изменения и сам реши, объединять ли их.",pullRequest});
+   }
+   return json({error:"Неизвестный адрес запроса."},404);
+  }catch(error){return json({error:error.message||"Внутренняя ошибка помощника."},400);}
+ }
 };
