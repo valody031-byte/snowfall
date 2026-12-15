@@ -12,7 +12,7 @@ function render(){list.replaceChildren();const q=input.value.trim().toLowerCase(
 function open(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');input.value='';render();setTimeout(()=>input.focus(),30)}
 function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
 input.addEventListener('input',render);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}if(e.key==='Escape')close()});
-const header=$('.top');if(header){const b=make('button',{type:'button',class:'sa-top-btn','aria-label':'Быстрый переход',title:'Быстрый переход (Ctrl+K)'},'⌕ Переход');b.addEventListener('click',open);const right=header.lastElementChild;if(right)right.append(b);else header.append(b)}
+const header=$('.top')||$('header');if(header){const b=make('button',{type:'button',class:'sa-top-btn','aria-label':'Быстрый переход',title:'Быстрый переход (Ctrl+K)'},'⌕ Переход');b.addEventListener('click',open);const right=header.querySelector('.header-actions')||header.lastElementChild;if(right)right.append(b);else header.append(b)}
 }
 function addMessengerEnhancements(){if(!isMessenger)return;const community=$('#community');if(!community)return;const observer=new MutationObserver(()=>{if(!community.hidden){addQuickbar();observer.disconnect()}});observer.observe(community,{attributes:true,attributeFilter:['hidden']});if(!community.hidden)addQuickbar()}
 function init(){addDashboard();addQuickbar();addCommand();addMessengerEnhancements()}
