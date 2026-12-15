@@ -1680,11 +1680,11 @@ function initMessengerCanvas(){
  const canvas=$('winterCanvas');if(!canvas||!canvas.getContext)return;
  const ctx=canvas.getContext('2d',{alpha:true});let w=0,h=0,flakes=[],raf=0,last=0;
  const mobile=matchMedia('(max-width:700px)').matches,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const count=reduced?0:(mobile?3:8),frameGap=mobile?110:66;
+ const count=reduced||mobile?0:4,frameGap=100;
  function resize(){const d=Math.min(devicePixelRatio||1,mobile?1:1.25);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*(mobile?1:1.5),v:.25+Math.random()*.45,drift:(Math.random()-.5)*.25,a:.18+Math.random()*.3}));}
  function draw(t){raf=0;if(document.hidden)return;if(t-last<frameGap){raf=requestAnimationFrame(draw);return;}last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.a;ctx.fillStyle='#d9efff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.v;f.x+=f.drift;if(f.y>h+4){f.y=-4;f.x=Math.random()*w;}if(f.x<-4)f.x=w+4;if(f.x>w+4)f.x=-4;}ctx.globalAlpha=1;raf=requestAnimationFrame(draw);}
  function run(){if(!reduced&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);}function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
- resize();run();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
+ if(count){resize();run();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());}
 }
 function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let saved={enabled:true,style:'tree-snow'};try{saved={...saved,...JSON.parse(storageGet(KEY)||'{}')}}catch{}const toggle=$('winterToggle'),select=$('winterStyle'),layer=$('snowDecor');const apply=()=>{try{storageSet(KEY,JSON.stringify({enabled:toggle.checked,style:select.value}))}catch{}document.documentElement.classList.toggle('inbox-winter-off',!toggle.checked);document.documentElement.dataset.inboxTheme=toggle.checked?select.value:'clean';};toggle.checked=saved.enabled!==false;select.value=['tree-snow','snow','clean','night'].includes(saved.style)?saved.style:'tree-snow';for(let i=0;i<(matchMedia('(max-width:700px)').matches?8:18);i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['❄','✦','❅','·'][i%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(10+Math.random()*17)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',((Math.random()-.5)*130)+'px');layer.appendChild(f);}toggle.addEventListener('change',apply);select.addEventListener('change',()=>{if(select.value==='clean')toggle.checked=true;apply();});apply();}
 $('chatSearch').addEventListener('input',e=>{inboxSearchText=e.target.value;renderInbox();});
@@ -1909,7 +1909,7 @@ function initMessengerExtras(){
 
 }
 
-initButtonWaterPhysics();
+/* Disabled the per-button water canvas effect: it caused extra work during touch interactions. */
 initWinterSettings();
 initMessengerCanvas();
 initMessengerExtras();
