@@ -592,6 +592,20 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
 .performance-lite .snow .flake:nth-child(n+3){display:none!important}
 .performance-lite .orb,.performance-lite .floating-card,.performance-lite .spark{animation-duration:30s!important}
 .performance-lite .game,.performance-lite .feature,.performance-lite .premium-card,.performance-lite .community-tile{box-shadow:none!important}
+
+/* Mobile authentication: keep the complete form reachable above the virtual keyboard. */
+@media(max-width:650px){
+ .auth-modal{align-items:flex-start!important;justify-items:center;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:12px!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ .auth-box{width:100%!important;max-width:430px!important;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto 0!important;padding:20px!important}
+ .auth-input{font-size:16px!important;min-height:46px;touch-action:manipulation}
+ .auth-submit{min-height:46px}
+ #authForm{padding-bottom:8px}
+}
+@media(max-height:560px) and (max-width:850px){
+ .auth-modal{align-items:flex-start!important;overflow-y:auto!important}
+ .auth-box{max-height:none;margin:8px 0!important}
+}
+
 </style>
 </head>
 <body>
@@ -711,7 +725,7 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
   <p class="game-help" id="gameHelp">Управление: мышь или клавиатура.</p>
  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script>
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
@@ -809,7 +823,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
   const isOwner=appRole==='owner',isEditor=appRole==='editor';
   loginButton.style.display=user?'none':'inline-flex';registerButton.style.display=user?'none':'inline-flex';profileButton.style.display=user?'inline-flex':'none';
   const assistantOpen=document.getElementById('assistantOpen'),assistantPanel=document.getElementById('assistantPanel');
-  assistantOpen.style.display=isOwner?'block':'none';if(!isOwner)assistantPanel.style.display='none';
+  assistantOpen.style.display='block';
   const ownerEdit=document.getElementById('ownerEdit');if(ownerEdit)ownerEdit.style.display=isOwner?'block':'none';
   if(user){
    const displayName=(user.user_metadata&&user.user_metadata.display_name)||user.email||'Пользователь';
@@ -889,7 +903,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 const assistantPanel=document.getElementById('assistantPanel');
 const assistantOpen=document.getElementById('assistantOpen');
 assistantOpen.style.display='none';
-assistantOpen.addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;const owner=!!(user&&user.app_metadata&&user.app_metadata.role==='owner');if(!owner){notify('Доступно только аккаунту с ролью владельца.');return;}assistantPanel.style.display='block';});
+assistantOpen.addEventListener('click',()=>{assistantPanel.style.display='block';});
 document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
 document.getElementById('assistantSend').addEventListener('click',async()=>{const v=document.getElementById('assistantInput').value.trim();const reply=document.getElementById('assistantReply');if(!v){reply.textContent='Сначала напиши сообщение.';return;}reply.textContent='Для настоящих ответов нужен защищённый сервер с ключом OpenAI API. GitHub Pages не запускает серверный код — подключение API ещё не настроено.';});
 
