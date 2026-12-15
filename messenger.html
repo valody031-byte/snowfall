@@ -1569,8 +1569,13 @@ function renderPosts(rows){
 }
 async function loadPosts(){
  let remote=[];
- const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at').order('created_at',{ascending:false}).limit(40);
- if(error)console.warn('Remote posts unavailable:',error.message);else remote=data||[];
+ let result=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at').order('created_at',{ascending:false}).limit(40);
+ // Старые базы могут не иметь media_type. В таком случае загружаем обычные фото без этого поля.
+ if(result.error&&/media_type|schema cache|column/i.test(result.error.message||'')){
+  result=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at').order('created_at',{ascending:false}).limit(40);
+  if(!result.error)remote=(result.data||[]).map(p=>({...p,media_type:'image'}));
+ }
+ if(result.error)console.warn('Remote posts unavailable:',result.error.message);else if(!remote.length)remote=result.data||[];
  const local=await getLocalVideoPosts();
  const combined=[...local,...remote].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,60);
  await cacheProfiles(combined);await loadPostEngagement(combined);renderPosts(combined);
