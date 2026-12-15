@@ -76,3 +76,29 @@ body{
 .sa-lite-mode .panel{backdrop-filter:none!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important}
 .sa-lite-mode .art:after{display:none}
 .sa-lite-mode .btn,.sa-lite-mode .tab{transition:none}
+
+/* Branded startup transition. The overlay is removed as soon as the DOM is ready. */
+html.sa-booting{overflow:hidden}
+html.sa-booting::before{
+  content:"SNOWATMOSFER\\A\\A ЗАГРУЖАЕМ ЗИМНИЙ МИР";
+  white-space:pre;
+  position:fixed;inset:0;z-index:99999;
+  display:grid;place-content:center;text-align:center;
+  color:#eaf8ff;font:800 16px/1.8 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:3px;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(55,139,194,.32),transparent 38%),
+    radial-gradient(ellipse at 15% 10%,rgba(66,104,193,.18),transparent 38%),
+    linear-gradient(155deg,#020814,#081d35 58%,#030a17);
+  animation:saBootFade .24s ease both;
+}
+html.sa-booting::after{
+  content:"";position:fixed;z-index:100000;left:calc(50% - 19px);top:calc(50% - 75px);
+  width:38px;height:38px;border-radius:50%;
+  border:3px solid rgba(184,226,255,.2);border-top-color:#a9e4ff;
+  box-shadow:0 0 25px rgba(93,188,245,.2);
+  animation:saBootSpin .8s linear infinite;
+}
+@keyframes saBootSpin{to{transform:rotate(360deg)}}
+@keyframes saBootFade{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html.sa-booting::after{animation:none;border-top-color:#a9e4ff}}
