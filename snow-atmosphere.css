@@ -10,7 +10,7 @@ body>.sa-live-atmosphere~*{position:relative;z-index:1}
 @media(max-width:700px){.sa-live-atmosphere .sa-aurora{height:52vh;filter:blur(34px);opacity:.2}.sa-live-atmosphere canvas{opacity:.56}}
 @media(prefers-reduced-motion:reduce){.sa-live-atmosphere .sa-aurora{animation:none;opacity:.14}.sa-live-atmosphere canvas{display:none}}
 
-/* Compact premium 3D crystal magnifier — follows mouse or finger. */
+/* Compact premium 3D crystal magnifier — appears on page scroll. */
 #sa-pointer-lens{
  position:fixed;left:50vw;top:50vh;width:108px;height:108px;z-index:9999;
  pointer-events:none;opacity:0;visibility:hidden;
