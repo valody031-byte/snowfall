@@ -1694,6 +1694,8 @@ $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[dat
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
  // Realtime is primary; quiet polling is fallback. The signature check prevents redraws if nothing changed.
  let chatFallbackTimer=setInterval(()=>{if(document.visibilityState==="visible")loadMessages();},30000);
+ // Mobile WebView fallback: refresh the open private conversation even if Realtime is blocked by the device network.
+ let privateChatFallbackTimer=setInterval(()=>{if(document.visibilityState!=='visible'||!user)return;if(activeFriend)loadDirectMessages();else if($('inboxView')?.classList.contains('active'))loadInbox();},15000);
  window.addEventListener('online',()=>{loadMessages();if(chatFallbackTimer)clearInterval(chatFallbackTimer);chatFallbackTimer=setInterval(()=>{if(document.visibilityState==="visible")loadMessages();},30000);});
 
 /* Extra chat features. Reactions/statuses require the companion SQL migration. */
