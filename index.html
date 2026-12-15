@@ -59,6 +59,13 @@ header,.hero,.section,footer{position:relative;z-index:1}
 @media(max-width:800px){nav{display:none}.menu-btn{display:grid}.hero{grid-template-columns:1fr;padding-top:48px;gap:0}.hero-copy{text-align:center}.lead{margin:auto}.hero-buttons,.hero-note{justify-content:center}.art{height:390px}.orb{width:290px;height:290px}.moon{right:8%;top:20px}.fc1{left:4%}.fc2{right:3%}.games{grid-template-columns:1fr 1fr}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 @media(max-width:540px){.wrap{width:min(100% - 28px,1160px)}header{height:66px}.hero{min-height:auto;padding:45px 0 30px}h1{letter-spacing:-3px;font-size:58px}.lead{font-size:15px}.art{height:330px}.orb{width:245px;height:245px}.mountain{height:130px}.floating-card{padding:11px 13px}.fc1{top:65px}.fc2{bottom:50px}.games{grid-template-columns:1fr}.game-art{height:190px}.section{padding:48px 0}.section-head{margin-bottom:20px}.cta{padding:27px;align-items:flex-start;flex-direction:column}.cta h2{font-size:27px}footer{flex-direction:column}}
 
+
+/* Premium winter forest background — lightweight SVG, no external requests */
+body{background:linear-gradient(180deg,rgba(3,10,20,.72),rgba(4,16,30,.78)),url("assets/winter-atmosphere.svg") center center/cover fixed!important;background-color:#071426}
+body.light{background:linear-gradient(180deg,rgba(215,239,252,.58),rgba(224,242,252,.76)),url("assets/winter-atmosphere.svg") center center/cover fixed!important;background-color:#dceefa}
+@media(max-width:800px){body{background-attachment:scroll!important}body.light{background-attachment:scroll!important}}
+@media(prefers-reduced-motion:reduce){.flake{animation:none!important;display:none}}
+
 /* SNOWATMOSFER visual upgrade */
 :root{--mx:50vw;--my:50vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(210px circle at var(--mx) var(--my),rgba(255,255,255,.15),rgba(235,249,255,.055) 30%,transparent 68%);mix-blend-mode:screen;transition:background .08s linear}
