@@ -639,7 +639,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
 <main class="shell">
-<div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="back" href="winter-world.html">❄ Зимний мир</a><a class="back" href="index.html">← На главную</a></div></div>
+<div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><div class="top-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="back" id="quickThemeToggle" type="button" aria-label="Переключить тему" title="Переключить светлую или тёмную тему">🌙 Тёмная тема</button><a class="back" href="winter-world.html">❄ Зимний мир</a><a class="back" href="index.html">← На главную</a></div></div>
 <header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Мессенджер.</h1><p>Общий чат открывается сразу. Публикуй фотографии, находи друзей по постоянному ID и общайся в личных чатах.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Мессенджер доступен зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
@@ -1886,9 +1886,11 @@ function initMessengerExtras(){
  $('saveProfileName').addEventListener('click',async()=>{const name=$('profileNameInput').value.trim();if(name.length<2||name.length>32){toast('Имя должно содержать от 2 до 32 символов.');return;}const {error}=await sb.from('community_profiles').upsert({user_id:user.id,display_name:name},{onConflict:'user_id'});if(error){toast('Не удалось изменить имя: '+error.message);return;}profileName=name;$('userName').textContent=name;toast('Имя сохранено!');await loadMessages();await loadPosts();});
  $('emojiToggle').addEventListener('click',()=>$('emojiPicker').hidden=!$('emojiPicker').hidden);$('emojiPicker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const input=$('messageInput');const start=input.selectionStart,end=input.selectionEnd;input.value=input.value.slice(0,start)+b.textContent+input.value.slice(end);input.focus();input.setSelectionRange(start+b.textContent.length,start+b.textContent.length);});$('mediaPickBtn').addEventListener('click',()=>$('chatMediaInput').click());$('chatMediaInput').addEventListener('change',e=>{const file=e.target.files[0];$('chatMediaHint').textContent=file?'Прикреплено: '+file.name+' · нажми «Отправить»':'Файл не выбран';});
  const uiModeKey='snowatmosfer-messenger-ui-mode-v1',uiMode=$('uiModeSelect');
- const applyUiMode=value=>{const mode=value==='dark'?'dark':'light';document.documentElement.dataset.uiMode=mode;uiMode.value=mode;storageSet(uiModeKey,mode);};
+ const quickThemeToggle=$('quickThemeToggle');
+ const applyUiMode=value=>{const mode=value==='dark'?'dark':'light';document.documentElement.dataset.uiMode=mode;uiMode.value=mode;storageSet(uiModeKey,mode);if(quickThemeToggle){quickThemeToggle.textContent=mode==='dark'?'☀️ Светлая тема':'🌙 Тёмная тема';quickThemeToggle.setAttribute('aria-label',mode==='dark'?'Включить светлую тему':'Включить тёмную тему');}};
  applyUiMode(storageGet(uiModeKey)||'light');
  uiMode.addEventListener('change',()=>applyUiMode(uiMode.value));
+ quickThemeToggle?.addEventListener('click',()=>applyUiMode(document.documentElement.dataset.uiMode==='dark'?'light':'dark'));
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
  const theme=$('themeSelect'),savedTheme=storageGet(themeKey)||'snow';
  theme.value=['snow','matrix','retro','pixel'].includes(savedTheme)?savedTheme:'snow';
@@ -2274,4 +2276,12 @@ html[data-ui-mode="dark"] .member-page-role{background:#183c59!important;color:#
 .member-page-actions button{flex:1;min-width:140px;border-radius:14px;padding:12px 15px;font-weight:850}
 .member-page-feedback{min-height:18px}
 @media(max-width:560px){.member-page-card{padding:20px 15px;margin:12px auto;border-radius:22px}.member-page-details{grid-template-columns:1fr 1fr}.member-page-photo{width:96px;height:96px}}
+</style>
+
+
+<style id="snow-top-theme-toggle">
+#quickThemeToggle{cursor:pointer;font:inherit;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #168fe0;border-radius:13px;background:linear-gradient(135deg,#e6f5ff,#c5e7ff);color:#075b9d;box-shadow:0 6px 18px #087fe822;transition:transform .18s,filter .18s}
+#quickThemeToggle:hover{transform:translateY(-1px);filter:brightness(1.04)}
+html[data-ui-mode="dark"] #quickThemeToggle{background:linear-gradient(135deg,#1d405c,#15314a);border-color:#397eae;color:#e4f5ff}
+@media(max-width:600px){.top{align-items:flex-start!important;gap:8px!important;flex-wrap:wrap}.top-actions{width:100%;display:flex;justify-content:flex-start}.top-actions .back{font-size:11px;padding:8px 10px}}
 </style>
