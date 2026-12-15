@@ -1235,7 +1235,7 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
     return new File([blob],'photo-'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
    }catch(error){console.warn('Image compression unavailable:',error);if(file.type==='image/heic'||file.type==='image/heif')throw new Error('Телефон прислал HEIC. Выбери в настройках камеры формат JPG и отправь фото снова.');return file;}
   }
-let voiceRecorder=null,voiceChunks=[],recordedVoiceFile=null,voiceStartedAt=0,voiceClock=null;
+let voiceRecorder=null,voiceChunks=[],recordedVoiceFile=null,voiceDiscardOnStop=false;
 function setVoiceButton(recording){
  const b=$('voiceRecordBtn');if(!b)return;
  b.classList.toggle('recording',recording);
@@ -1406,7 +1406,7 @@ $('dmForm').addEventListener('submit',sendDirectMessage);
 $('blockFriendBtn').addEventListener('click',toggleBlock);
 $('avatarFile').addEventListener('change',uploadAvatar);
 
-$('messageForm').addEventListener('submit',sendMessage);$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording')voiceRecorder.stop();clearVoicePreview();$('chatMediaHint').textContent='';});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
+$('messageForm').addEventListener('submit',sendMessage);$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording'){voiceDiscardOnStop=true;voiceRecorder.stop();}clearVoicePreview();$('chatMediaHint').textContent='';});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
