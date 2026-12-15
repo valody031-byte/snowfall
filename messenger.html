@@ -1183,7 +1183,9 @@ async function openDirectChat(friendId){
  if(dmChannel)sb.removeChannel(dmChannel);
  dmChannel=sb.channel('dm-'+[user.id,friendId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===friendId)||(m.sender_id===friendId&&m.receiver_id===user.id)){loadDirectMessages();loadInbox();}}).subscribe();
 }
+let lastDirectMessageRows=[];
 function renderDirectMessages(rows){
+ lastDirectMessageRows=rows||[];
  $('dmMessages').innerHTML=(rows||[]).map(m=>{const mine=m.sender_id===user.id;const profile=profileCache[m.sender_id]||(mine?{display_name:profileName}:activeFriendProfile)||{};const photo=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" loading="lazy">':esc(initials(mine?profileName:(profile.display_name||'Друг')));return '<article class="msg '+(mine?'mine':'')+'"><button class="member-profile-trigger" type="button" data-profile-user="'+esc(m.sender_id)+'" aria-label="Открыть профиль"><span class="avatar dm-msg-avatar">'+photo+'</span></button><div class="bubble"><div class="meta"><button type="button" class="member-name" data-profile-user="'+esc(m.sender_id)+'">'+(mine?'Ты':esc(profile.display_name||'Друг'))+'</button><time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>';}).join('')||'<div class="empty">Напиши первое сообщение другу.</div>';
  $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
 }
@@ -1200,15 +1202,22 @@ async function toggleBlock(){
  await loadMessages();toast(existing?'Пользователь разблокирован.':'Сообщения этого пользователя скрыты только у тебя.');
 }
 async function uploadAvatar(){
- const file=$('avatarFile').files[0];if(!file)return;
- if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){toast('Фото должно быть PNG, JPG или WEBP до 3 МБ.');return;}
- const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/avatar-'+Date.now()+'.'+ext;
- const up=await sb.storage.from('community-avatars').upload(path,file,{upsert:true,contentType:file.type});
- if(up.error){toast('Не удалось загрузить фото. Сначала выполни SQL-настройку.');return;}
- const url=sb.storage.from('community-avatars').getPublicUrl(path).data.publicUrl;
- const {error}=await sb.from('community_profiles').update({avatar_url:url}).eq('user_id',user.id);
- if(error){toast('Фото загружено, но профиль не обновился.');return;}
- $('userAvatar').innerHTML='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';toast('Фото профиля обновлено!');
+ const original=$('avatarFile').files[0];if(!original)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(original.type)||original.size>3*1024*1024){toast('Фото должно быть PNG, JPG или WEBP до 3 МБ.');return;}
+ try{
+  const file=await prepareChatImage(original);
+  if(file.size>2*1024*1024){toast('Не удалось достаточно уменьшить фото. Выбери изображение поменьше.');return;}
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/avatar-'+Date.now()+'.'+ext;
+  const up=await sb.storage.from('community-avatars').upload(path,file,{upsert:true,contentType:file.type});
+  if(up.error){toast('Не удалось загрузить фото. Проверь настройки хранилища Supabase.');return;}
+  const url=sb.storage.from('community-avatars').getPublicUrl(path).data.publicUrl;
+  const {error}=await sb.from('community_profiles').update({avatar_url:url}).eq('user_id',user.id);
+  if(error){toast('Фото загружено, но профиль не обновился.');return;}
+  profileCache[user.id]={...(profileCache[user.id]||{}),user_id:user.id,avatar_url:url,display_name:profileName};
+  $('userAvatar').innerHTML='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="">';
+  if(activeFriend===user.id)renderDirectMessages(lastDirectMessageRows||[]);
+  toast('Фото профиля обновлено!');
+ }catch(error){console.warn('Avatar upload:',error);toast(error?.message||'Не удалось обработать фото профиля.');}
 }
 let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="";
  function setChatStatus(message,retry=false){const label=$('chatStatusText');if(label)label.textContent=message;const button=$('retryChatButton');if(button)button.hidden=!retry;}
