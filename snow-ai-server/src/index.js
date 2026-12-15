@@ -99,7 +99,7 @@ async function readSite(env) {
   const meta = await github(env, "/repos/" + repo);
   const branch = meta.default_branch || "main";
   const file = await github(env, "/repos/" + repo + "/contents/index.html?ref=" + encodeURIComponent(branch));
-  const html = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\\n/g, "")), c => c.charCodeAt(0)));
+  const html = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\\s/g, "")), c => c.charCodeAt(0)));
   return { repo, branch, html: html.slice(0, 85000) };
 }
 
