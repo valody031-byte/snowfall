@@ -164,6 +164,8 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 }
 
 
+
+.general-message-search{width:min(190px,34vw);min-width:0;height:38px;padding:0 11px;border:1px solid #9bdcff45;border-radius:12px;background:#071a30;color:var(--text);font:inherit;font-size:12px;outline:none}.general-message-search:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff20}.msg[hidden]{display:none!important}@media(max-width:560px){.general-message-search{width:min(145px,38vw);height:35px;font-size:11px}}
 /* Refined winter community visual layer */
 .settings-dialog{
  background:radial-gradient(ellipse at 8% 0%,#3976a044,transparent 42%),radial-gradient(ellipse at 100% 100%,#2b8ab333,transparent 38%),linear-gradient(145deg,#102b49,#07172b);
@@ -605,8 +607,9 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 @media(prefers-reduced-motion:reduce){.view.active,.msg{animation:none!important}}
 
 </style>
+  <link rel="stylesheet" href="snow-2-theme.css">
 </head>
-<body>
+<body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
 <main class="shell">
 <div class="top"><a class="brand" href="index.html"><span class="mark">❄</span> SNOWATMOSFER</a><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="back" href="winter-world.html">❄ Зимний мир</a><a class="back" href="index.html">← На главную</a></div></div>
@@ -616,7 +619,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 <aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navAddFriend">＋ Добавить друга</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
 <div class="panel">
 
-<section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
+<section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="inbox-icon" id="toggleGeneralSearch" type="button" aria-label="Поиск по сообщениям" title="Поиск по сообщениям" aria-expanded="false">⌕</button><input id="generalMessageSearch" class="general-message-search" type="search" placeholder="Найти в чате…" aria-label="Поиск по сообщениям" autocomplete="off" hidden><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
 
 <div class="feature-row"><label for="statusInput">Мой статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button><span class="feature-muted" id="savedStatusHint">Статус виден участникам сообщества.</span></div>
 <div class="music-player"><div class="music-player-head"><b>🎵 Музыка прямо в мессенджере</b><span class="feature-muted">Яндекс Музыка · Spotify · YouTube · SoundCloud · Apple Music</span></div><div class="music-player-controls"><input id="musicUrlInput" type="url" placeholder="Вставь ссылку на трек, альбом или плейлист"><button class="feature-btn" id="musicPlayBtn" type="button">Открыть</button><button class="feature-btn" id="musicClearBtn" type="button">Очистить</button></div><div id="musicPlayerFrame" class="music-frame"><div class="music-placeholder">Вставь ссылку на Яндекс Музыка, Spotify, YouTube, SoundCloud или Apple Music — плеер появится здесь.</div></div></div>
@@ -842,8 +845,16 @@ function renderMessages(rows){
  box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><button class="member-profile-trigger" type="button" data-profile-user="'+esc(m.user_id)+'" aria-label="Открыть профиль"><span class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">':esc(initials(m.author_name)))+'</span></button><div class="bubble"><div class="meta"><button type="button" class="member-name" data-profile-user="'+esc(m.user_id)+'">'+esc(m.author_name||profileCache[m.user_id]?.display_name||'Участник')+'</button>'+roleBadge(m.author_role)+'<button class="mini-action reply-action" data-reply-message="'+esc(m.id)+'" type="button">↩ Ответить</button>'+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteMessage(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div>'+renderMessageBody(m.body)+(m.attachment_url?(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'):'')+'</div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.dataset.hasRendered='1';
+ applyGeneralMessageSearch();
  if(!wasRendered||wasNearBottom)box.scrollTop=box.scrollHeight;
  else box.scrollTop=previousScrollTop;
+}
+function applyGeneralMessageSearch(){
+ const input=$('generalMessageSearch'),box=$('messages');if(!input||!box)return;
+ const query=input.value.trim().toLocaleLowerCase('ru');let total=0,matched=0;
+ box.querySelectorAll('.msg[data-message-id]').forEach(row=>{total++;const ok=!query||row.textContent.toLocaleLowerCase('ru').includes(query);row.hidden=!ok;if(ok)matched++;});
+ if(query)$('messageCount').textContent=matched+' из '+total+' сообщений';
+ else $('messageCount').textContent=total+' сообщений';
 }
 function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
@@ -1150,9 +1161,9 @@ async function openDirectChat(friendId){
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('dmView').classList.add('active');
  $('dmTitle').textContent=getFriendAliases()[friendId]||activeFriendProfile.display_name;$('dmSub').textContent=activeFriendProfile.public_id;$('dmAvatar').innerHTML=activeFriendProfile.avatar_url?'<img src="'+esc(activeFriendProfile.avatar_url)+'" alt="">':esc(initials(activeFriendProfile.display_name));$('blockFriendBtn').textContent=blockedIds.has(friendId)?'Разблокировать':'Скрыть сообщения';
  $('dmInput').disabled=false;$('dmSend').disabled=false;$('blockFriendBtn').hidden=false;$('startAudioCall').hidden=false;$('startVideoCall').hidden=false;$('startAudioCall').disabled=false;$('startVideoCall').disabled=false;
- const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+friendId+'),and(sender_id.eq.'+friendId+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);
+ const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+friendId+'),and(sender_id.eq.'+friendId+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(150);
  if(error){$('dmStatus').textContent='Не удалось загрузить переписку.';return;}
- renderDirectMessages(data||[]);
+ renderDirectMessages((data||[]).reverse());
  if(dmChannel)sb.removeChannel(dmChannel);
  dmChannel=sb.channel('dm-'+[user.id,friendId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===friendId)||(m.sender_id===friendId&&m.receiver_id===user.id)){loadDirectMessages();loadInbox();}}).subscribe();
 }
@@ -1160,7 +1171,7 @@ function renderDirectMessages(rows){
  $('dmMessages').innerHTML=(rows||[]).map(m=>'<article class="msg '+(m.sender_id===user.id?'mine':'')+'"><div class="bubble"><div class="meta"><button type="button" class="member-name" data-profile-user="'+esc(m.sender_id)+'">'+ (m.sender_id===user.id?'Ты':esc(activeFriendProfile?.display_name||'Друг'))+'</button><time class="time">'+esc(formatTime(m.created_at))+'</time></div><div class="msgtext">'+esc(m.body)+'</div></div></article>').join('')||'<div class="empty">Напиши первое сообщение другу.</div>';
  $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
 }
-async function loadDirectMessages(){if(!activeFriend)return;const id=activeFriend;const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+id+'),and(sender_id.eq.'+id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);if(!error&&activeFriend===id)renderDirectMessages(data||[]);if(!error)loadInbox();}
+async function loadDirectMessages(){if(!activeFriend)return;const id=activeFriend;const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+id+'),and(sender_id.eq.'+id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(150);if(!error&&activeFriend===id)renderDirectMessages((data||[]).reverse());if(!error)loadInbox();}
 async function sendDirectMessage(e){e.preventDefault();if(!activeFriend)return;const body=$('dmInput').value.trim();if(!body)return;const friendId=activeFriend,button=$('dmSend');if(button)button.disabled=true;try{const {error}=await sb.from('community_private_messages').insert({sender_id:user.id,receiver_id:friendId,body});if(error){toast('Сообщение не отправлено: '+(error.message||'проверь дружбу и блокировки.').slice(0,140));return;}$('dmInput').value='';loadDirectMessages();}finally{if(button)button.disabled=false;}}
 async function toggleBlock(){
  if(!activeFriend)return;
@@ -1393,7 +1404,7 @@ init();
 /* Inbox powered by existing Supabase direct-message tables */
 let inboxRows=[],inboxSearchText='',inboxChannel=null;
 function inboxClock(v){return v?new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';}
-async function loadInbox(){const box=$('inboxList');if(!user||!box)return;if(!friendRows.length){inboxRows=[];box.innerHTML='<div class="inbox-empty">Пока нет личных чатов.<br>Нажми ✎ и добавь друга по его ID.</div>';return;}const ids=friendRows.map(x=>x.user_id);const {data,error}=await sb.from('community_private_messages').select('id,sender_id,receiver_id,body,created_at').or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id).order('created_at',{ascending:false}).limit(150);if(error){console.warn(error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить список переписок.</div>';return;}const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===user.id?m.receiver_id:m.sender_id;if(ids.includes(other)&&!latest.has(other))latest.set(other,m);});inboxRows=friendRows.map(p=>({profile:p,last:latest.get(p.user_id)||null})).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));renderInbox();}
+async function loadInbox(){const box=$('inboxList');if(!user||!box)return;if(!friendRows.length){inboxRows=[];box.innerHTML='<div class="inbox-empty">Пока нет личных чатов.<br>Нажми ✎ и добавь друга по его ID.</div>';return;}const ids=friendRows.map(x=>x.user_id);const idList='('+ids.join(',')+')';const {data,error}=await sb.from('community_private_messages').select('id,sender_id,receiver_id,body,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.in.'+idList+'),and(receiver_id.eq.'+user.id+',sender_id.in.'+idList+')').order('created_at',{ascending:false}).limit(1500);if(error){console.warn(error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить список переписок.</div>';return;}const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===user.id?m.receiver_id:m.sender_id;if(ids.includes(other)&&!latest.has(other))latest.set(other,m);});inboxRows=friendRows.map(p=>({profile:p,last:latest.get(p.user_id)||null})).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));renderInbox();}
 function renderInbox(){const box=$('inboxList');if(!box)return;const aliases=getFriendAliases();const q=inboxSearchText.trim().toLocaleLowerCase('ru');const rows=inboxRows.filter(x=>(aliases[x.profile.user_id]||x.profile.display_name||'').toLocaleLowerCase('ru').includes(q)||(x.profile.public_id||'').toLocaleLowerCase('ru').includes(q)||(x.last?.body||'').toLocaleLowerCase('ru').includes(q));if(!rows.length){box.innerHTML='<div class="inbox-empty">'+(q?'Ничего не найдено.':'Пока нет переписок. Нажми ✎, чтобы добавить друга.')+'</div>';return;}box.innerHTML=rows.map(x=>{const p=x.profile,m=x.last,photo=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(aliases[p.user_id]||p.display_name));const preview=m?(m.sender_id===user.id?'<span class="inbox-check">✓</span>':'')+esc(m.body):'Начните переписку';return '<button class="inbox-row" type="button" data-inbox-friend="'+esc(p.user_id)+'"><span class="inbox-avatar">'+photo+'</span><span class="inbox-copy"><span class="inbox-line"><span class="inbox-name">'+esc(aliases[p.user_id]||p.display_name||'Участник')+'</span><time class="inbox-time">'+(m?esc(inboxClock(m.created_at)):'')+'</time></span><span class="inbox-preview">'+preview+'</span></span></button>';}).join('');box.querySelectorAll('[data-inbox-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.inboxFriend)));}
 function showSection(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));$('navGeneral').classList.toggle('active',id==='chat');$('navChats').classList.toggle('active',id==='inboxView'||id==='dmView');$('navAddFriend').classList.toggle('active',id==='addFriendView');$('navFeed').classList.toggle('active',id==='feed');if($('navAI'))$('navAI').classList.toggle('active',id==='aiView');$('messengerBottom').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.bottom===(id==='chat'?'general':id==='feed'?'feed':'inbox')));}function showInbox(){showSection('inboxView');}
 
@@ -1644,6 +1655,10 @@ function startLocalPresence(){
 function initMessengerExtras(){
  initMusicPlayer();
  const composer=$('messageForm'),replyBar=document.createElement('div');replyBar.id='replyDraftBar';replyBar.className='reply-draft';replyBar.hidden=true;
+ const generalSearch=$('generalMessageSearch'),searchToggle=$('toggleGeneralSearch');
+ searchToggle.addEventListener('click',()=>{generalSearch.hidden=!generalSearch.hidden;if(generalSearch.hidden){generalSearch.value='';applyGeneralMessageSearch();searchToggle.setAttribute('aria-expanded','false');}else{searchToggle.setAttribute('aria-expanded','true');generalSearch.focus();}});
+ generalSearch.addEventListener('input',applyGeneralMessageSearch);
+ generalSearch.addEventListener('keydown',e=>{if(e.key==='Escape'){generalSearch.value='';generalSearch.hidden=true;searchToggle.setAttribute('aria-expanded','false');applyGeneralMessageSearch();searchToggle.focus();}});
  replyBar.innerHTML='<div><b>Ответ для <span data-reply-name></span></b><span data-reply-text></span></div><button type="button" aria-label="Отменить ответ">×</button>';
  composer.parentNode.insertBefore(replyBar,composer);replyBar.querySelector('button').addEventListener('click',clearReplyDraft);
  $('messages').addEventListener('click',e=>{const b=e.target.closest('[data-reply-message]');if(!b)return;const row=lastMessageRows.find(m=>String(m.id)===String(b.dataset.replyMessage));if(row)showReplyDraft(row);});
@@ -1712,4 +1727,5 @@ body{background:radial-gradient(ellipse at 18% 0%,#1d5272 0,transparent 36%),rad
  html.performance-lite img{content-visibility:auto}
 }
 @media(prefers-reduced-motion:reduce){.view.active,.msg,.bubble{animation:none!important;transition:none!important}}
-</style></body></html>
+</style><script src="performance-lite.js" defer></script>
+</body></html>

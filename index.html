@@ -750,8 +750,9 @@ footer{border-color:rgba(170,220,255,.16)}
 @media(prefers-reduced-motion:reduce){.gradient{background-size:auto}.orb,.floating-card,.spark{animation:none!important}}
 
 </style>
+  <link rel="stylesheet" href="snow-2-theme.css">
 </head>
-<body>
+<body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 
 <div id="snowIntro" role="status" aria-label="Загрузка SNOWATMOSFER">
  <span class="intro-flake f1" aria-hidden="true">❄</span><span class="intro-flake f2" aria-hidden="true">✦</span><span class="intro-flake f3" aria-hidden="true">❄</span><span class="intro-flake f4" aria-hidden="true">✧</span>
@@ -1303,5 +1304,6 @@ body{background:radial-gradient(ellipse at 15% 0%,#1b5879 0,transparent 36%),rad
  html.performance-lite *,html.performance-lite *:before,html.performance-lite *:after{scroll-behavior:auto!important}
 }
 @media(prefers-reduced-motion:reduce){.hero-landscape,.game-art>img{animation:none!important;transition:none!important}}
-</style></body>
+</style><script src="performance-lite.js" defer></script>
+</body>
 </html>
