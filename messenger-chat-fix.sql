@@ -4,6 +4,7 @@
 
 grant usage on schema public to authenticated;
 grant select, insert on table public.community_messages to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
 alter table public.community_messages enable row level security;
 
 drop policy if exists "snow_chat_authenticated_read" on public.community_messages;
