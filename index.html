@@ -751,7 +751,7 @@ footer{border-color:rgba(170,220,255,.16)}
 
 </style>
   <link rel="stylesheet" href="snow-2-theme.css">
- <link rel="stylesheet" href="snow-atmosphere.css?v=5">
+ <link rel="stylesheet" href="snow-atmosphere.css?v=6">
 <link rel="stylesheet" href="snow-social-plus.css?v=3.0.0">
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
@@ -976,8 +976,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 /* Mountain hover: icy glow and tiny sparkling particles trailing the pointer */
 (()=>{const art=document.querySelector('.art');if(!art||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let last=0;art.addEventListener('pointerenter',()=>art.classList.add('magic-hover'));art.addEventListener('pointerleave',()=>{art.classList.remove('magic-hover');const card=art.querySelector('.fc1');if(card)card.style.transform='';});art.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const now=performance.now();if(now-last<38)return;last=now;const r=art.getBoundingClientRect();const p=document.createElement('span');p.className='magic-trail';p.textContent=Math.random()>.45?'✦':'❄';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';p.style.setProperty('--tx',((Math.random()-.5)*34)+'px');art.appendChild(p);setTimeout(()=>p.remove(),900);});})();
 
-/* Soft white cursor-follow glow */
-(()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
+/* Cursor-follow glow disabled; the 3D lens is scroll-only. */
 
 
 /* Облачная авторизация SNOWATMOSFER через Supabase Auth */
@@ -1289,7 +1288,7 @@ body{background:radial-gradient(ellipse at 15% 0%,#1b5879 0,transparent 36%),rad
 @media(prefers-reduced-motion:reduce){.hero-landscape,.game-art>img{animation:none!important;transition:none!important}}
 </style><script src="performance-lite.js" defer></script>
 
-<script src="snow-atmosphere.js?v=5" defer></script>
+<script src="snow-atmosphere.js?v=6" defer></script>
 <script src="snow-social-plus.js?v=3.1.0" defer></script>
 </body>
 </html>
