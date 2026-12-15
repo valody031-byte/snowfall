@@ -1,0 +1,78 @@
+/* SNOWATMOSFER 2.0 — shared visual refinement layer.
+   Progressive enhancement: no external fonts, images, or runtime dependencies. */
+:root{
+  --sa-glass:rgba(13,31,55,.66);
+  --sa-glass-strong:rgba(12,29,52,.88);
+  --sa-border:rgba(177,220,255,.18);
+  --sa-glow:0 18px 54px rgba(35,126,190,.16);
+  --sa-focus:0 0 0 3px rgba(126,205,255,.28);
+}
+html{scroll-padding-top:24px}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(53,137,196,.19),transparent 36%),
+    radial-gradient(ellipse at 92% 22%,rgba(83,105,210,.12),transparent 32%),
+    linear-gradient(155deg,#030b18 0%,#071a31 52%,#030a16 100%);
+}
+::selection{background:rgba(115,201,255,.32);color:#fff}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:none;box-shadow:var(--sa-focus)}
+:where(button,a){-webkit-tap-highlight-color:transparent}
+:where(input,textarea,select){accent-color:#83cfff}
+:where(img,video){max-width:100%}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(130,190,231,.22);border:3px solid transparent;background-clip:padding-box;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(150,211,249,.38);border:3px solid transparent;background-clip:padding-box}
+
+/* Homepage surfaces */
+.wrap>header,.top{
+  border-bottom:1px solid rgba(186,224,255,.08);
+}
+.brandmark,.mark{box-shadow:0 0 0 1px rgba(255,255,255,.16) inset,0 8px 28px rgba(87,183,246,.22)}
+.eyebrow{box-shadow:0 8px 28px rgba(70,160,220,.08)}
+.btn,.iconbtn,.menu-btn,.back,.subtle,.tab{
+  transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease;
+}
+.btn:hover,.iconbtn:hover,.menu-btn:hover,.back:hover,.subtle:hover,.tab:hover{border-color:rgba(159,219,255,.36);box-shadow:0 10px 28px rgba(65,156,216,.13)}
+.btn:active,.iconbtn:active,.menu-btn:active,.tab:active{transform:scale(.98)}
+.primary{box-shadow:0 9px 28px rgba(92,190,255,.22),inset 0 1px rgba(255,255,255,.65)}
+.art:after{content:"";position:absolute;inset:8% 4%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,rgba(85,179,239,.12),transparent 66%);pointer-events:none}
+
+/* Messenger / community */
+.panel{
+  border-color:var(--sa-border);
+  background:linear-gradient(145deg,rgba(17,40,68,.82),rgba(7,21,40,.84));
+  box-shadow:var(--sa-glow),0 24px 80px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045);
+}
+.tabs{background:linear-gradient(90deg,rgba(126,202,255,.055),transparent)}
+.tab.active{box-shadow:inset 0 1px rgba(255,255,255,.1),0 5px 18px rgba(75,159,220,.1)}
+.bubble{box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.mine .bubble{box-shadow:inset 0 1px rgba(255,255,255,.09),0 7px 20px rgba(22,91,147,.12)}
+.avatar{box-shadow:0 0 0 2px rgba(208,241,255,.1),0 6px 18px rgba(0,0,0,.16)}
+.chatlist{overscroll-behavior:contain}
+:where(input,textarea,select){
+  border-color:rgba(172,215,248,.2);
+}
+:where(input,textarea):focus{
+  border-color:rgba(134,207,255,.55)!important;
+  box-shadow:var(--sa-focus)!important;
+}
+
+/* Subtle motion only; reduced-motion and low-power modes win. */
+@media (prefers-reduced-motion:no-preference){
+  .panel,.hero .art{animation:saSoftAppear .55s ease both}
+  @keyframes saSoftAppear{from{opacity:.86;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:760px){
+  .wrap{width:min(100% - 28px,1160px)}
+  .shell{width:calc(100% - 22px);padding-top:14px}
+  .panel{border-radius:18px}
+  .hero{gap:18px}
+  .btn:hover,.iconbtn:hover,.menu-btn:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+.sa-lite-mode .panel{backdrop-filter:none!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important}
+.sa-lite-mode .art:after{display:none}
+.sa-lite-mode .btn,.sa-lite-mode .tab{transition:none}
