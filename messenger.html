@@ -1506,7 +1506,8 @@ async function enter(u){
  initLayoutEditor();
  $('needLogin').hidden=true;
  $('community').hidden=false;
- showSection('inboxView');
+ // При входе открываем главный раздел «Общий чат», а не список личных переписок.
+ showSection('chat');
  setChatStatus('Подключаем общий чат…',false);
  // Показываем интерфейс сразу: медленные запросы не блокируют кнопки и разделы.
  try{subscribe();}catch(e){console.warn('Realtime:',e);}
