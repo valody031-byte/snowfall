@@ -655,6 +655,35 @@ body.intro-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#snowIntro::before,#snowIntro::after,#snowIntro .intro-mark,#snowIntro .intro-flake{animation:none!important}#snowIntro{transition:opacity .2s ease,visibility .2s ease}}
 
 </style>
+<style id="snow-mobile-performance">
+/* Mobile performance pass: reduce paint, blur, shadows and background motion */
+@media (max-width:700px), (pointer:coarse) {
+  html { scroll-behavior:auto; }
+  body { background:linear-gradient(180deg,#061326 0%,#030a17 100%) !important; }
+  body:before, body:after { display:none !important; }
+  .snow .flake:nth-child(n+3) { display:none !important; }
+  .snow .flake { opacity:.28 !important; font-size:9px !important; text-shadow:none !important; animation-duration:28s !important; }
+  .orb, .floating-card, .spark { animation:none !important; }
+  .orb { box-shadow:inset -12px -14px 28px #03142c,0 0 30px #6acbff22 !important; }
+  .game,.feature,.download-panel,.cta,.floating-card,.eyebrow,.secondary,.iconbtn,
+  .auth-btn,.auth-modal,.game-modal,.auth-box {
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  }
+  .game,.feature,.download-panel,.cta { box-shadow:0 6px 18px rgba(0,0,0,.12) !important; }
+  .game,.feature,.btn,.play,.iconbtn,.auth-btn { transition:none !important; }
+  .game:hover,.feature:hover,.btn:hover,.play:hover,.iconbtn:hover,.auth-btn:hover { transform:none !important; }
+  #snowIntro::before,#snowIntro::after { animation:none !important; box-shadow:none !important; }
+  #snowIntro .intro-mark { animation:none !important; box-shadow:0 0 22px rgba(103,193,255,.16) !important; }
+  .magic-trail { display:none !important; }
+}
+@media (max-width:700px) {
+  .section { content-visibility:auto; contain-intrinsic-size:auto 480px; }
+  .game-art { contain:layout paint; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
 </head>
 <body>
 
