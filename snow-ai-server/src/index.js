@@ -10,7 +10,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 function safePath(path) {
-  if (typeof path !== "string" || path.length > 180 || path.startsWith("/") || path.includes("\\\\")) return false;
+  if (typeof path !== "string" || path.length > 180 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
   const parts = path.split("/");
   if (parts.some(part => !part || part === "." || part === ".." || !/^[A-Za-z0-9_.-]+$/.test(part))) return false;
   if (parts.includes(".github") || parts.includes("node_modules")) return false;
@@ -170,10 +170,10 @@ export default {
         const site = await readSite(env);
         const system = route === "/analyze"
           ? "Ты старший веб-разработчик. Проанализируй предоставленный index.html проекта SNOWATMOSFER. Найди конкретные вероятные баги, проблемы мобильной адаптации, JS, авторизации, производительности и безопасности. Не выдумывай ошибки. Дай приоритеты и проверяемые рекомендации. Не предлагай раскрывать секреты."
-          : "Ты старший веб-разработчик проекта SNOWATMOSFER. Верни строго JSON вида {\\"reply\\":\\"краткое описание и причины\\",\\"changes\\":[{\\"path\\":\\"index.html\\",\\"content\\":\\"ПОЛНОЕ новое содержимое файла\\",\\"reason\\":\\"почему\\\"}]}. Меняй только необходимые файлы. Не включай секреты, токены и ключи. Максимум 5 файлов. Путь каждого файла должен быть относительным. Если правки не нужны, верни пустой changes.";
+          : 'Ты старший веб-разработчик проекта SNOWATMOSFER. Верни строго JSON вида {"reply":"краткое описание и причины","changes":[{"path":"index.html","content":"ПОЛНОЕ новое содержимое файла","reason":"почему"}]}. Меняй только необходимые файлы. Не включай секреты, токены и ключи. Максимум 5 файлов. Путь каждого файла должен быть относительным. Если правки не нужны, верни пустой changes.';
         const result = await ai(env, [
           { role: "system", content: system },
-          { role: "user", content: "Запрос владельца: " + message + "\\n\\nФайл index.html (" + site.html.length + " символов):\\n" + site.html }
+          { role: "user", content: "Запрос владельца: " + message + "\n\nФайл index.html (" + site.html.length + " символов):\n" + site.html }
         ], route === "/propose");
         if (route === "/analyze") return json({ reply: result });
         let parsed;
