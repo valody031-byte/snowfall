@@ -1302,7 +1302,9 @@ async function sendMessage(event){
     const baseType=rawType.split(';')[0].trim();
     const isImage=baseType.startsWith('image/');
     const isVideo=['video/mp4','video/webm','video/quicktime'].includes(baseType);
-    const isAudio=['audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac'].includes(baseType);
+    // Android/WebView may report vendor-specific audio MIME types (for example audio/3gpp or audio/x-m4a).
+    // Accept audio/* recordings instead of rejecting valid MediaRecorder output by an incomplete allow-list.
+    const isAudio=baseType.startsWith('audio/');
     if(!isImage&&!isVideo&&!isAudio)throw new Error('Этот формат файла не поддерживается. Для голосовых нужен audio/webm, audio/mp4 или audio/ogg.');
     if(mediaFile.size>40*1024*1024)throw new Error('Файл больше 40 МБ.');
     let uploadFile=isImage?await prepareChatImage(mediaFile):mediaFile;
@@ -1312,7 +1314,9 @@ async function sendMessage(event){
      const audioExt=baseType==='audio/mp4'?'m4a':baseType==='audio/ogg'?'ogg':baseType==='audio/mpeg'?'mp3':baseType==='audio/aac'?'aac':'webm';
      uploadFile=new File([uploadFile],'voice-'+Date.now()+'.'+audioExt,{type:baseType,lastModified:Date.now()});
     }
-    const ext=isAudio?(baseType==='audio/mp4'?'m4a':baseType==='audio/ogg'?'ogg':baseType==='audio/mpeg'?'mp3':baseType==='audio/aac'?'aac':'webm'):(uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''));
+    const audioSubtype=baseType.split('/')[1]||'webm';
+    const audioExt=audioSubtype.includes('mp4')||audioSubtype.includes('m4a')?'m4a':audioSubtype.includes('ogg')?'ogg':audioSubtype.includes('mpeg')||audioSubtype==='mp3'?'mp3':audioSubtype.includes('3gpp')?'3gp':audioSubtype.includes('wav')?'wav':audioSubtype.includes('aac')?'aac':audioSubtype.includes('flac')?'flac':'webm';
+    const ext=isAudio?audioExt:(uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''));
     const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const bucket=sb.storage.from('community-chat-media');
     const up=await bucket.upload(path,uploadFile,{cacheControl:'3600',upsert:false,contentType:isAudio?baseType:uploadFile.type});
