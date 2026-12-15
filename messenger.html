@@ -513,6 +513,31 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 }
 @media(prefers-reduced-motion:reduce){.view.active,.msg{animation:none!important}}
 </style>
+<style id="snow-mobile-performance">
+/* Mobile performance pass: keep messenger responsive on mid-range phones */
+@media (max-width:700px), (pointer:coarse) {
+  html { scroll-behavior:auto; }
+  body { background:#071426 !important; }
+  body:before,body:after { display:none !important; }
+  *,*::before,*::after { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+  .magic-trail,.cursor-glow,.pointer-glow,.mouse-trail,.snow-particle { display:none !important; }
+  .snow,.snowfall,.snow-container { opacity:.25 !important; }
+  .snow .flake:nth-child(n+3),.snowfall>*:nth-child(n+3),.snow-container>*:nth-child(n+3) { display:none !important; }
+  .message,.message-card,.chat-card,.sidebar,.panel,.modal,.glass,.glass-panel {
+    box-shadow:0 4px 14px rgba(0,0,0,.12) !important;
+  }
+  .message,.message-card,.chat-card,.sidebar,.panel,.glass,.glass-panel {
+    transition:none !important;
+  }
+  .message:hover,.message-card:hover,.chat-card:hover,.sidebar:hover,.panel:hover {
+    transform:none !important;
+  }
+  .snow * { animation-duration:28s !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
 </head>
 <body>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
