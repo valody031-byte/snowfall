@@ -497,6 +497,11 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
  .brand{font-size:14px;letter-spacing:1px}
  .top{gap:7px}
 }
+
+/* SNOW Messenger polish and low-power profile */
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #9bdcff!important;outline-offset:3px!important}
+@media(max-width:760px),(pointer:coarse){#winterCanvas{opacity:.28!important}.snow-decor .snowflake:nth-child(n+7){display:none!important}.panel,.sidebox,.post,.friend-tab-card,.layout-edit-toolbar,.ai-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.panel,.sidebox,.post,.friend-tab-card{box-shadow:0 7px 20px rgba(0,0,0,.18)!important}.view.active{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#winterCanvas,.snow-decor .snowflake{display:none!important}}
 </style>
 </head>
 <body>
@@ -535,6 +540,9 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+const storageGet=(key,fallback=null)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
+const storageSet=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{return false}};
+const storageRemove=key=>{try{localStorage.removeItem(key)}catch{}};
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -575,7 +583,7 @@ function initLayoutEditor(){
   v.x=(Number(v.x)||0)+dx;v.y=(Number(v.y)||0)+dy;layoutConfig.elements[k]=v;
   el.style.translate=v.x+'px '+v.y+'px';$('layoutSaveState').textContent='Есть несохранённые изменения';
  };
- const dirty=()=>{try{localStorage.setItem('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='Есть несохранённые изменения';};
+ const dirty=()=>{try{storageSet('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='Есть несохранённые изменения';};
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();p.classList.toggle('open');mark();});
  $('layoutEditToggle').addEventListener('click',()=>{layoutEditMode=!layoutEditMode;document.body.classList.toggle('layout-edit-active',layoutEditMode);$('layoutEditToggle').textContent=layoutEditMode?'✓ Перемещение включено':'✥ Включить перемещение';mark();});
  document.addEventListener('click',e=>{if(!layoutEditMode||e.target.closest('#layoutEditToolbar')||e.target.closest('#layoutEditButton'))return;const el=e.target.closest('[data-layout-editable="1"]');if(!el)return;e.preventDefault();e.stopPropagation();layoutSelected=el;mark();},true);
@@ -586,14 +594,14 @@ function initLayoutEditor(){
   const k=el.dataset.layoutKey,v=layoutConfig.elements[k]||{},sx=e.clientX,sy=e.clientY,ox=Number(v.x)||0,oy=Number(v.y)||0;
   el.style.cursor='grabbing';
   const move=ev=>{v.x=ox+ev.clientX-sx;v.y=oy+ev.clientY-sy;layoutConfig.elements[k]=v;el.style.translate=v.x+'px '+v.y+'px';dirty();};
-  const up=()=>{el.style.cursor='';window.removeEventListener('pointermove',move);};
-  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});
+  const up=()=>{el.style.cursor='';window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);window.removeEventListener('blur',up);};
+  window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});window.addEventListener('blur',up,{once:true});
  },true);
  p.querySelectorAll('[data-layout-snap]').forEach(btn=>btn.addEventListener('click',()=>{setPosition(layoutSelected,btn.dataset.layoutSnap);dirty();}));
  $('layoutResetPosition').addEventListener('click',()=>{if(!layoutSelected)return toast('Сначала выбери элемент.');const k=layoutSelected.dataset.layoutKey,v=layoutConfig.elements[k]||{};v.x=0;v.y=0;layoutConfig.elements[k]=v;layoutSelected.style.translate='0px 0px';dirty();});
  $('layoutEditText').addEventListener('click',()=>{if(!layoutSelected){toast('Сначала выбери элемент на странице.');return;}const t=prompt('Новый текст:',layoutSelected.textContent.trim());if(t===null)return;const k=layoutSelected.dataset.layoutKey;layoutConfig.elements[k]={...(layoutConfig.elements[k]||{}),text:t.slice(0,300)};layoutSelected.textContent=t.slice(0,300);dirty();});
  $('layoutApplyUnderline').addEventListener('click',()=>{if(!layoutSelected){toast('Сначала выбери элемент.');return;}const k=layoutSelected.dataset.layoutKey,v=layoutConfig.elements[k]||{};v.underline=$('layoutUnderline').value!=='none';v.underlineStyle=$('layoutUnderline').value;v.underlineColor=$('layoutUnderlineColor').value;v.underlineWidth=Math.max(1,Math.min(10,Number($('layoutUnderlineWidth').value)||2));v.underlineOffset=4;layoutConfig.elements[k]=v;applyLayoutConfig();layoutSelected=document.querySelector('[data-layout-key="'+k+'"]');mark();dirty();});
- $('layoutSave').addEventListener('click',async()=>{const btn=$('layoutSave');btn.disabled=true;btn.textContent='Сохраняю…';$('layoutSaveState').textContent='Отправляю изменения в облако…';try{await saveLayoutConfig();try{localStorage.setItem('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='✓ Сохранено для всех';btn.textContent='✓ Сохранено';}catch(err){$('layoutSaveState').textContent='Ошибка сохранения: '+(err.message||'проверь подключение');btn.textContent='Повторить сохранение';}finally{btn.disabled=false;}});
+ $('layoutSave').addEventListener('click',async()=>{const btn=$('layoutSave');btn.disabled=true;btn.textContent='Сохраняю…';$('layoutSaveState').textContent='Отправляю изменения в облако…';try{await saveLayoutConfig();try{storageSet('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='✓ Сохранено для всех';btn.textContent='✓ Сохранено';}catch(err){$('layoutSaveState').textContent='Ошибка сохранения: '+(err.message||'проверь подключение');btn.textContent='Повторить сохранение';}finally{btn.disabled=false;}});
  $('layoutClose').addEventListener('click',()=>{p.classList.remove('open');layoutEditMode=false;document.body.classList.remove('layout-edit-active');$('layoutEditToggle').textContent='✥ Включить перемещение';});
  loadLayoutConfig().then(()=>{mark();$('layoutSaveState').textContent='Дизайн загружен из облака';}).catch(()=>{mark();});
 }
@@ -604,7 +612,7 @@ function initLayoutEditor(){
 let aiHistory=[];
 let aiBusy=false;
 function aiStorageKey(){return 'snowatmosfer-ai-chat-v1-'+(user?.id||'');}
-function saveAIHistory(){try{localStorage.setItem(aiStorageKey(),JSON.stringify(aiHistory.slice(-20)));}catch{}}
+function saveAIHistory(){try{storageSet(aiStorageKey(),JSON.stringify(aiHistory.slice(-20)));}catch{}}
 function renderAIHistory(){
  const box=$('aiMessages'),welcome=$('aiWelcome');if(!box)return;
  welcome.hidden=aiHistory.length>0;box.replaceChildren();
@@ -616,7 +624,7 @@ function renderAIHistory(){
  });
  box.scrollTop=box.scrollHeight;
 }
-function loadAIHistory(){try{const data=JSON.parse(localStorage.getItem(aiStorageKey())||'[]');aiHistory=Array.isArray(data)?data.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-20):[];}catch{aiHistory=[];}renderAIHistory();}
+function loadAIHistory(){try{const data=JSON.parse(storageGet(aiStorageKey())||'[]');aiHistory=Array.isArray(data)?data.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-20):[];}catch{aiHistory=[];}renderAIHistory();}
 function showAIError(message){const box=$('aiMessages'),row=document.createElement('div'),body=document.createElement('div');row.className='ai-message error';body.className='ai-message-body';body.textContent=message;row.append(body);box.append(row);box.scrollTop=box.scrollHeight;$('aiStatus').textContent='Не удалось получить ответ.';$('aiStatus').classList.add('error');}
 function getAIEditableTargets(){
  const map={};
@@ -703,8 +711,8 @@ function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
 let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
 const friendAliasKey='snowatmosfer-friend-aliases-v1';
-function getFriendAliases(){try{return JSON.parse(localStorage.getItem(friendAliasKey)||'{}')}catch{return {};}}
-function renameFriend(id){const p=friendRows.find(x=>x.user_id===id);if(!p)return;const aliases=getFriendAliases(),old=aliases[id]||p.display_name||'Участник';const value=prompt('Как назвать этого друга у себя?',old);if(value===null)return;const name=value.trim().slice(0,32);if(!name){toast('Имя не может быть пустым.');return;}aliases[id]=name;localStorage.setItem(friendAliasKey,JSON.stringify(aliases));loadSocial().then(loadInbox);if(activeFriend===id)$('dmTitle').textContent=name;toast('Имя друга изменено только у тебя.');}
+function getFriendAliases(){try{return JSON.parse(storageGet(friendAliasKey)||'{}')}catch{return {};}}
+function renameFriend(id){const p=friendRows.find(x=>x.user_id===id);if(!p)return;const aliases=getFriendAliases(),old=aliases[id]||p.display_name||'Участник';const value=prompt('Как назвать этого друга у себя?',old);if(value===null)return;const name=value.trim().slice(0,32);if(!name){toast('Имя не может быть пустым.');return;}aliases[id]=name;storageSet(friendAliasKey,JSON.stringify(aliases));loadSocial().then(loadInbox);if(activeFriend===id)$('dmTitle').textContent=name;toast('Имя друга изменено только у тебя.');}
 async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(id=>id&&!profileCache[id]))];if(!ids.length)return;const {data,error}=await sb.from('community_profiles').select('user_id,avatar_url,display_name').in('user_id',ids);if(error){console.warn('Profile cache:',error.message);return;}(data||[]).forEach(p=>profileCache[p.user_id]=p);}
 function canModerateContent(){return ['owner','editor'].includes(profileRole);}
 function canDeleteContent(row){return !!user&&(row.user_id===user.id||canModerateContent());}
@@ -1356,13 +1364,13 @@ function initMessengerCanvas(){
  const canvas=$('winterCanvas');if(!canvas||!canvas.getContext)return;
  const ctx=canvas.getContext('2d',{alpha:true});let w=0,h=0,flakes=[],raf=0,last=0;
  const mobile=matchMedia('(max-width:700px)').matches,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const count=reduced?0:(mobile?10:28),frameGap=mobile?75:42;
+ const count=reduced?0:(mobile?3:8),frameGap=mobile?110:66;
  function resize(){const d=Math.min(devicePixelRatio||1,mobile?1:1.25);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*(mobile?1:1.5),v:.25+Math.random()*.45,drift:(Math.random()-.5)*.25,a:.18+Math.random()*.3}));}
  function draw(t){raf=0;if(document.hidden)return;if(t-last<frameGap){raf=requestAnimationFrame(draw);return;}last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.a;ctx.fillStyle='#d9efff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.v;f.x+=f.drift;if(f.y>h+4){f.y=-4;f.x=Math.random()*w;}if(f.x<-4)f.x=w+4;if(f.x>w+4)f.x=-4;}ctx.globalAlpha=1;raf=requestAnimationFrame(draw);}
  function run(){if(!reduced&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);}function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
  resize();run();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
 }
-function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let saved={enabled:true,style:'tree-snow'};try{saved={...saved,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}const toggle=$('winterToggle'),select=$('winterStyle'),layer=$('snowDecor');const apply=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled:toggle.checked,style:select.value}))}catch{}document.documentElement.classList.toggle('inbox-winter-off',!toggle.checked);document.documentElement.dataset.inboxTheme=toggle.checked?select.value:'clean';};toggle.checked=saved.enabled!==false;select.value=['tree-snow','snow','clean','night'].includes(saved.style)?saved.style:'tree-snow';for(let i=0;i<(matchMedia('(max-width:700px)').matches?8:18);i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['❄','✦','❅','·'][i%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(10+Math.random()*17)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',((Math.random()-.5)*130)+'px');layer.appendChild(f);}toggle.addEventListener('change',apply);select.addEventListener('change',()=>{if(select.value==='clean')toggle.checked=true;apply();});apply();}
+function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let saved={enabled:true,style:'tree-snow'};try{saved={...saved,...JSON.parse(storageGet(KEY)||'{}')}}catch{}const toggle=$('winterToggle'),select=$('winterStyle'),layer=$('snowDecor');const apply=()=>{try{storageSet(KEY,JSON.stringify({enabled:toggle.checked,style:select.value}))}catch{}document.documentElement.classList.toggle('inbox-winter-off',!toggle.checked);document.documentElement.dataset.inboxTheme=toggle.checked?select.value:'clean';};toggle.checked=saved.enabled!==false;select.value=['tree-snow','snow','clean','night'].includes(saved.style)?saved.style:'tree-snow';for(let i=0;i<(matchMedia('(max-width:700px)').matches?8:18);i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['❄','✦','❅','·'][i%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(10+Math.random()*17)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',((Math.random()-.5)*130)+'px');layer.appendChild(f);}toggle.addEventListener('change',apply);select.addEventListener('change',()=>{if(select.value==='clean')toggle.checked=true;apply();});apply();}
 $('chatSearch').addEventListener('input',e=>{inboxSearchText=e.target.value;renderInbox();});
 $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('friendIdInput').scrollIntoView({behavior:'smooth',block:'center'});toast('Добавь друга по его постоянному ID.');});
 $('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;showInbox();});
@@ -1466,10 +1474,10 @@ function playMusicEmbed(){
  const frame=$('musicPlayerFrame');frame.innerHTML='';
  const iframe=document.createElement('iframe');iframe.src=src;iframe.title='Музыкальный плеер SNOWATMOSFER';iframe.loading='eager';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;frame.appendChild(iframe);
  const fallback=document.createElement('a');fallback.href=raw;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.className='music-open-link';fallback.textContent='Если плеер не загрузился — открыть в приложении ↗';frame.appendChild(fallback);
- try{localStorage.setItem('snow-messenger-music-url',raw)}catch{}
+ try{storageSet('snow-messenger-music-url',raw)}catch{}
 }
 function initMusicPlayer(){
- const saved=localStorage.getItem('snow-messenger-music-url')||'';
+ const saved=storageGet('snow-messenger-music-url')||'';
  $('musicUrlInput').value=saved;
  $('musicPlayBtn').addEventListener('click',playMusicEmbed);
  $('musicUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playMusicEmbed();}});
@@ -1480,18 +1488,18 @@ function initMusicPlayer(){
 let spotifyTimer=null,spotifyBusy=false;
 const spotifyKey=()=> 'snowatmosfer-spotify-'+user.id;
 const spotifyRedirect=()=>location.origin+location.pathname;
-const spotifyClient=()=>$('spotifyClientId').value.trim()||localStorage.getItem('snow-spotify-client')||'';
-const spotifyToken=()=>{try{return JSON.parse(localStorage.getItem(spotifyKey())||'null')}catch{return null}};
-const spotifyStore=t=>localStorage.setItem(spotifyKey(),JSON.stringify(t));
+const spotifyClient=()=>$('spotifyClientId').value.trim()||storageGet('snow-spotify-client')||'';
+const spotifyToken=()=>{try{return JSON.parse(storageGet(spotifyKey())||'null')}catch{return null}};
+const spotifyStore=t=>storageSet(spotifyKey(),JSON.stringify(t));
 const spotifyB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const spotifyRandom=(n=48)=>{const a=crypto.getRandomValues(new Uint8Array(n));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')};
 async function spotifyTokenRequest(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const d=await r.json();if(!r.ok)throw Error(d.error_description||d.error||'Spotify OAuth error');return d;}
-async function spotifyConnect(){const id=$('spotifyClientId').value.trim();if(!id)return toast('Введи Client ID Spotify.');localStorage.setItem('snow-spotify-client',id);const v=spotifyRandom(),state=spotifyRandom(16),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));sessionStorage.setItem('snow-sp-v',v);sessionStorage.setItem('snow-sp-s',state);const p=new URLSearchParams({client_id:id,response_type:'code',redirect_uri:spotifyRedirect(),scope:'user-read-currently-playing',state,code_challenge_method:'S256',code_challenge:spotifyB64(digest)});location.href='https://accounts.spotify.com/authorize?'+p;}
+async function spotifyConnect(){const id=$('spotifyClientId').value.trim();if(!id)return toast('Введи Client ID Spotify.');storageSet('snow-spotify-client',id);const v=spotifyRandom(),state=spotifyRandom(16),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));sessionStorage.setItem('snow-sp-v',v);sessionStorage.setItem('snow-sp-s',state);const p=new URLSearchParams({client_id:id,response_type:'code',redirect_uri:spotifyRedirect(),scope:'user-read-currently-playing',state,code_challenge_method:'S256',code_challenge:spotifyB64(digest)});location.href='https://accounts.spotify.com/authorize?'+p;}
 async function spotifyCallback(){const p=new URLSearchParams(location.search),code=p.get('code');if(!code&&!p.get('error'))return;if(p.get('error'))throw Error('Spotify: '+p.get('error'));const v=sessionStorage.getItem('snow-sp-v'),state=sessionStorage.getItem('snow-sp-s');history.replaceState({},'',spotifyRedirect());sessionStorage.removeItem('snow-sp-v');sessionStorage.removeItem('snow-sp-s');if(!v||state!==p.get('state'))throw Error('Ошибка проверки Spotify. Подключи ещё раз.');const d=await spotifyTokenRequest(new URLSearchParams({client_id:spotifyClient(),grant_type:'authorization_code',code,redirect_uri:spotifyRedirect(),code_verifier:v}));spotifyStore({...d,expires_at:Date.now()+d.expires_in*1000});}
 async function spotifyAccess(){let t=spotifyToken();if(!t)return null;if(t.expires_at>Date.now()+60000)return t.access_token;if(!t.refresh_token)return null;const d=await spotifyTokenRequest(new URLSearchParams({client_id:spotifyClient(),grant_type:'refresh_token',refresh_token:t.refresh_token}));spotifyStore({...t,...d,refresh_token:d.refresh_token||t.refresh_token,expires_at:Date.now()+d.expires_in*1000});return d.access_token;}
 async function spotifyPublish(item){const row={user_id:user.id,status_text:item?'🎧 Сейчас слушает Spotify':'🎧 Сейчас не слушает Spotify',track_name:item?.name||null,track_artist:item?.artists?.map(a=>a.name).join(', ')||null,track_image:item?.album?.images?.[0]?.url||null,track_url:item?.external_urls?.spotify||null,track_provider:'Spotify',is_playing:!!item,updated_at:new Date().toISOString()};const {error}=await sb.from('community_user_statuses').upsert(row,{onConflict:'user_id'});if(error)throw Error('Обнови messenger-extras.sql в Supabase.');}
-async function spotifyPoll(){if(spotifyBusy||!user||document.hidden||!navigator.onLine)return;spotifyBusy=true;try{const token=await spotifyAccess();if(!token)return;const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token}});if(r.status===204){await spotifyPublish(null);$('spotifyStatus').textContent='Подключено · сейчас ничего не играет';return;}if(r.status===401){localStorage.removeItem(spotifyKey());$('spotifyStatus').textContent='Переподключи Spotify';return;}if(!r.ok)throw Error('Spotify API: '+r.status);const d=await r.json(),item=d.is_playing&&d.item?.type==='track'?d.item:null;await spotifyPublish(item);$('spotifyStatus').textContent=item?'Сейчас играет: '+item.name:'Пауза';}catch(e){$('spotifyStatus').textContent=e.message;}finally{spotifyBusy=false;}}
-function startSpotify(){ $('spotifyClientId').value=localStorage.getItem('snow-spotify-client')||'';$('spotifyConnectBtn').onclick=()=>spotifyConnect().catch(e=>toast(e.message));$('spotifyDisconnectBtn').onclick=async()=>{clearInterval(spotifyTimer);localStorage.removeItem(spotifyKey());try{await spotifyPublish(null)}catch{}$('spotifyStatus').textContent='Spotify отключён';};spotifyCallback().then(()=>{if(spotifyToken()){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}).catch(e=>toast(e.message));if(spotifyToken()&&!spotifyTimer){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}
+async function spotifyPoll(){if(spotifyBusy||!user||document.hidden||!navigator.onLine)return;spotifyBusy=true;try{const token=await spotifyAccess();if(!token)return;const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token}});if(r.status===204){await spotifyPublish(null);$('spotifyStatus').textContent='Подключено · сейчас ничего не играет';return;}if(r.status===401){storageRemove(spotifyKey());$('spotifyStatus').textContent='Переподключи Spotify';return;}if(!r.ok)throw Error('Spotify API: '+r.status);const d=await r.json(),item=d.is_playing&&d.item?.type==='track'?d.item:null;await spotifyPublish(item);$('spotifyStatus').textContent=item?'Сейчас играет: '+item.name:'Пауза';}catch(e){$('spotifyStatus').textContent=e.message;}finally{spotifyBusy=false;}}
+function startSpotify(){ $('spotifyClientId').value=storageGet('snow-spotify-client')||'';$('spotifyConnectBtn').onclick=()=>spotifyConnect().catch(e=>toast(e.message));$('spotifyDisconnectBtn').onclick=async()=>{clearInterval(spotifyTimer);storageRemove(spotifyKey());try{await spotifyPublish(null)}catch{}$('spotifyStatus').textContent='Spotify отключён';};spotifyCallback().then(()=>{if(spotifyToken()){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}).catch(e=>toast(e.message));if(spotifyToken()&&!spotifyTimer){spotifyPoll();spotifyTimer=setInterval(spotifyPoll,20000);$('spotifyStatus').textContent='Spotify подключён';}}
 
 
 // Local Windows companion: reads Windows media sessions (Yandex Music, browser media,
@@ -1532,9 +1540,10 @@ async function pollLocalPresence(){
  }finally{localPresenceBusy=false;}
 }
 function startLocalPresence(){
+ if(matchMedia('(pointer: coarse), (max-width:700px)').matches){$('localAgentStatus').textContent='Помощник Windows доступен в приложении на ПК.';return;}
  pollLocalPresence();
  if(localPresenceTimer)clearInterval(localPresenceTimer);
- localPresenceTimer=setInterval(pollLocalPresence,12000);
+ localPresenceTimer=setInterval(pollLocalPresence,20000);
 }
 
 function initMessengerExtras(){
@@ -1555,17 +1564,17 @@ function initMessengerExtras(){
  $('saveProfileName').addEventListener('click',async()=>{const name=$('profileNameInput').value.trim();if(name.length<2||name.length>32){toast('Имя должно содержать от 2 до 32 символов.');return;}const {error}=await sb.from('community_profiles').upsert({user_id:user.id,display_name:name},{onConflict:'user_id'});if(error){toast('Не удалось изменить имя: '+error.message);return;}profileName=name;$('userName').textContent=name;toast('Имя сохранено!');await loadMessages();await loadPosts();});
  $('emojiToggle').addEventListener('click',()=>$('emojiPicker').hidden=!$('emojiPicker').hidden);$('emojiPicker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const input=$('messageInput');const start=input.selectionStart,end=input.selectionEnd;input.value=input.value.slice(0,start)+b.textContent+input.value.slice(end);input.focus();input.setSelectionRange(start+b.textContent.length,start+b.textContent.length);});$('mediaPickBtn').addEventListener('click',()=>$('chatMediaInput').click());$('chatMediaInput').addEventListener('change',e=>{const file=e.target.files[0];$('chatMediaHint').textContent=file?'Прикреплено: '+file.name+' · нажми «Отправить»':'Файл не выбран';});
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
- const theme=$('themeSelect'),savedTheme=localStorage.getItem(themeKey)||'snow';
+ const theme=$('themeSelect'),savedTheme=storageGet(themeKey)||'snow';
  theme.value=['snow','matrix','retro','pixel'].includes(savedTheme)?savedTheme:'snow';
  document.documentElement.dataset.messengerTheme=theme.value;
- theme.addEventListener('change',()=>{document.documentElement.dataset.messengerTheme=theme.value;localStorage.setItem(themeKey,theme.value);});
+ theme.addEventListener('change',()=>{document.documentElement.dataset.messengerTheme=theme.value;storageSet(themeKey,theme.value);});
  const accentKey='snowatmosfer-messenger-accent-v1',accent=$('accentSelect');
- const applyAccent=value=>{const allowed=['blue','ice','violet','pink','mint'];const v=allowed.includes(value)?value:'blue';document.documentElement.dataset.messengerAccent=v;accent.value=v;localStorage.setItem(accentKey,v);};
- applyAccent(localStorage.getItem(accentKey)||'blue');accent.addEventListener('change',()=>applyAccent(accent.value));
+ const applyAccent=value=>{const allowed=['blue','ice','violet','pink','mint'];const v=allowed.includes(value)?value:'blue';document.documentElement.dataset.messengerAccent=v;accent.value=v;storageSet(accentKey,v);};
+ applyAccent(storageGet(accentKey)||'blue');accent.addEventListener('change',()=>applyAccent(accent.value));
  const applyWallpaper=value=>{document.body.style.backgroundImage=value?'linear-gradient(#041326a8,#041326a8),url("'+value+'")':'';document.body.style.backgroundSize=value?'cover':'';document.body.style.backgroundAttachment=value?'fixed':'';};
- try{applyWallpaper(localStorage.getItem(wallKey));}catch{}
- $('wallpaperFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){toast('Выбери PNG, JPG или WEBP до 2 МБ.');e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(wallKey,reader.result);applyWallpaper(reader.result);toast('Обои установлены на этом устройстве.');}catch{toast('Не хватило места для сохранения обоев.');}};reader.readAsDataURL(file);});
- $('clearWallpaperBtn').addEventListener('click',()=>{localStorage.removeItem(wallKey);applyWallpaper('');toast('Фон сброшен.');});
+ try{applyWallpaper(storageGet(wallKey));}catch{}
+ $('wallpaperFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){toast('Выбери PNG, JPG или WEBP до 2 МБ.');e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{try{storageSet(wallKey,reader.result);applyWallpaper(reader.result);toast('Обои установлены на этом устройстве.');}catch{toast('Не хватило места для сохранения обоев.');}};reader.readAsDataURL(file);});
+ $('clearWallpaperBtn').addEventListener('click',()=>{storageRemove(wallKey);applyWallpaper('');toast('Фон сброшен.');});
 
  $('saveStatusBtn').addEventListener('click',async()=>{const value=$('statusInput').value.trim();if(!value){toast('Напиши статус.');return;}const {error}=await sb.from('community_user_statuses').upsert({user_id:user.id,status_text:value,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){console.error('Status save failed:',error);$('savedStatusHint').textContent='Ошибка сохранения: '+(error.message||'проверь SQL');toast('Не удалось сохранить статус.');return;}$('savedStatusHint').textContent='✓ Сохранено и опубликовано для всех.';toast('Статус сохранён!');await loadMessages();await loadMyStatus();});
  $('messages').addEventListener('click',async e=>{const reaction=e.target.closest('[data-react]');if(reaction){await addMessageReaction(reaction.dataset.messageId,reaction.dataset.react);return;}const custom=e.target.closest('[data-custom-react]');if(custom){const value=prompt('Введи эмодзи или HTTPS-ссылку на GIF:');if(!value)return;const safe=value.trim();if(!/^https:\/\//i.test(safe)&&safe.length>12){toast('Ссылка должна начинаться с https://');return;}await addMessageReaction(custom.dataset.messageId,safe);}});
