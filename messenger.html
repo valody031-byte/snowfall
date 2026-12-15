@@ -526,6 +526,11 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 .msg{gap:12px;max-width:88%;align-items:flex-end}.avatar{width:42px;height:42px;flex-basis:42px;border-radius:50%;overflow:hidden;border:2px solid #bceaff55;box-shadow:0 4px 16px #0004;background:linear-gradient(145deg,#e4faff,#78bce9)}.member-profile-trigger{position:relative;z-index:20;display:grid;place-items:center;width:52px;height:52px;min-width:52px;min-height:52px;padding:5px;margin:-5px;border:0;border-radius:50%;background:transparent;flex:0 0 52px;cursor:pointer;pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}.member-profile-trigger:focus-visible{outline:3px solid #9bdcff;outline-offset:3px}
 .member-profile-trigger .avatar{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:50%!important;overflow:hidden}
 .member-profile-trigger .avatar img{border:0!important;border-radius:50%!important;box-shadow:none!important}
+/* Final mobile avatar reset: the image itself is the only visible circle. */
+.msg .member-profile-trigger{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;flex:0 0 48px!important;padding:3px!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+.msg .member-profile-trigger .avatar{display:block!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;outline:0!important;overflow:hidden!important}
+.msg .member-profile-trigger .avatar img{display:block!important;width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;box-shadow:none!important;object-fit:cover!important}
+
 .member-profile-page{width:100%;min-height:65vh}.member-page-card{max-width:620px;margin:18px auto;padding:clamp(18px,4vw,30px);border:1px solid #a9e4ff35;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#4eb8d52c,transparent 55%),linear-gradient(150deg,#173650,#081a2d);box-shadow:0 20px 70px #0005}.member-page-hero{text-align:center;padding:12px 0 20px}.member-page-photo{display:grid;place-items:center;width:112px;height:112px;margin:auto;border-radius:50%;overflow:hidden;border:2px solid #b7eeff66;background:linear-gradient(145deg,#d9f7ff,#6ab5df);color:#08253a;font-size:36px;font-weight:900}.member-page-photo img{width:100%;height:100%;object-fit:cover}.member-page-hero h2{margin:14px 0 5px}.member-page-role{display:inline-flex;margin-top:10px;padding:7px 13px;border-radius:99px;background:#8bdcf022;color:#c9efff}.member-page-status{padding:16px;border:1px solid #b2e8ff25;border-radius:16px;background:#071b2b88;line-height:1.55}.member-page-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.member-page-details>div{min-width:0;padding:13px;border:1px solid #b2e8ff1b;border-radius:14px;background:#ffffff06}.member-page-details small,.member-page-details b{display:block}.member-page-details small{color:#9bbbd0;font-size:11px;margin-bottom:6px}.member-page-details b{overflow-wrap:anywhere}.member-page-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.member-page-actions button{flex:1;min-width:130px;padding:13px;border:1px solid #a7e4ff45;border-radius:14px;background:#8bdcf022;color:#e8f8ff;font-weight:800}.member-page-actions button[hidden]{display:none!important}@media(max-width:480px){.member-page-details{grid-template-columns:1fr}.member-page-card{margin:10px 0}}
 .member-profile-trigger .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.bubble{border-radius:7px 19px 19px 19px;background:linear-gradient(145deg,#ffffff12,#ffffff08);box-shadow:0 8px 25px #0002;backdrop-filter:blur(8px)}.mine .bubble{border-radius:19px 7px 19px 19px;background:linear-gradient(145deg,#23618eaa,#173b68cc);border-color:#9bdcff55}.meta{gap:7px}.member-name{font-weight:850;letter-spacing:.1px}.dm-person-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #a9e3ff66;box-shadow:0 4px 18px #0004}
 @media(max-width:560px){.msg{max-width:98%;gap:8px}.avatar{width:36px;height:36px;flex-basis:36px}.bubble{padding:10px 12px}.voice-message{min-width:0;width:100%;gap:6px}.voice-message audio{min-width:0;width:100%}.voice-label{display:none}.voice-preview{align-items:flex-start}.voice-preview audio{flex-basis:100%}}
@@ -858,6 +863,24 @@ async function openMemberProfile(id){
   }
  }catch(e){console.error('Profile page load failed',e);$('memberPageName').textContent='Не удалось загрузить профиль';$('memberPageFeedback').textContent=e.message||'Ошибка соединения';}
 }
+// One delegated handler for both the avatar and the member name. Capture phase keeps it working inside the scrolling chat on mobile.
+document.addEventListener('click',function(e){
+ const target=e.target instanceof Element?e.target:null;
+ const trigger=target?.closest('[data-profile-user]');
+ if(!trigger)return;
+ const id=trigger.getAttribute('data-profile-user');
+ if(!id)return;
+ e.preventDefault();
+ e.stopPropagation();
+ openMemberProfile(id);
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const trigger=e.target instanceof Element?e.target.closest('[data-profile-user]'):null;
+ if(!trigger)return;
+ e.preventDefault();
+ openMemberProfile(trigger.getAttribute('data-profile-user'));
+},true);
 $('memberProfileClose').addEventListener('click',()=>$('memberProfileModal').hidden=true);
 $('openMyProfile').addEventListener('click',()=>openMemberProfile(user?.id));
 $('memberProfileModal').addEventListener('click',e=>{if(e.target===$('memberProfileModal'))$('memberProfileModal').hidden=true;});
