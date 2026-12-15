@@ -630,9 +630,45 @@ html.performance-lite .game,html.performance-lite .feature{transition:none!impor
  .game:hover,.feature:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(58,157,220,.13)}
  .floating-card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 }
+
+/* SNOWATMOSFER cinematic entrance screen */
+#snowIntro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#173d61 0%,#0a1e35 38%,#030b18 78%);color:#effaff;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#snowIntro::before,#snowIntro::after{content:"";position:absolute;width:min(78vw,620px);aspect-ratio:1;border:1px solid rgba(161,224,255,.10);border-radius:50%;box-shadow:0 0 90px rgba(90,183,255,.08),inset 0 0 90px rgba(90,183,255,.06);animation:snowIntroOrbit 18s linear infinite}
+#snowIntro::after{width:min(58vw,430px);animation-direction:reverse;animation-duration:13s;border-style:dashed;opacity:.5}
+#snowIntro.done{opacity:0;visibility:hidden;pointer-events:none}
+#snowIntro .intro-content{position:relative;z-index:1;width:min(88vw,440px);text-align:center;padding:30px 20px}
+#snowIntro .intro-mark{width:88px;height:88px;margin:0 auto 25px;border:1px solid rgba(190,235,255,.55);border-radius:27px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(230,250,255,.2),rgba(95,174,230,.08));box-shadow:0 0 55px rgba(103,193,255,.26),inset 0 1px 0 rgba(255,255,255,.3);font-size:48px;color:#dff7ff;text-shadow:0 0 22px #8bdcff;animation:introPulse 2.4s ease-in-out infinite}
+#snowIntro .intro-name{font-size:clamp(23px,5vw,32px);font-weight:850;letter-spacing:clamp(3px,1vw,6px);margin:0;text-shadow:0 4px 24px rgba(105,195,255,.22)}
+#snowIntro .intro-sub{margin:12px 0 29px;color:#a9c9df;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+#snowIntro .intro-track{height:3px;width:min(260px,80%);margin:auto;border-radius:9px;background:rgba(207,239,255,.14);overflow:hidden}
+#snowIntro .intro-track span{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#6cbfff,#e3faff);box-shadow:0 0 14px #9cddff;transition:width .35s ease}
+#snowIntro .intro-status{margin-top:13px;color:#85b8d8;font-size:11px;letter-spacing:1.5px}
+#snowIntro .intro-flake{position:absolute;color:#c9eeff;opacity:.55;animation:introFall linear infinite;text-shadow:0 0 12px #80cfff}
+#snowIntro .f1{left:13%;top:-30px;font-size:17px;animation-duration:8s}
+#snowIntro .f2{left:83%;top:-40px;font-size:24px;animation-duration:11s;animation-delay:-4s}
+#snowIntro .f3{left:28%;top:-35px;font-size:12px;animation-duration:9s;animation-delay:-2s}
+#snowIntro .f4{left:70%;top:-45px;font-size:15px;animation-duration:12s;animation-delay:-7s}
+body.intro-lock{overflow:hidden}
+@keyframes snowIntroOrbit{to{transform:rotate(360deg)}}
+@keyframes introPulse{50%{transform:translateY(-5px) scale(1.035);box-shadow:0 0 75px rgba(103,193,255,.38),inset 0 1px 0 rgba(255,255,255,.4)}}
+@keyframes introFall{to{transform:translate3d(35px,110vh,0) rotate(260deg)}}
+@media(prefers-reduced-motion:reduce){#snowIntro::before,#snowIntro::after,#snowIntro .intro-mark,#snowIntro .intro-flake{animation:none!important}#snowIntro{transition:opacity .2s ease,visibility .2s ease}}
+
 </style>
 </head>
 <body>
+
+<div id="snowIntro" role="status" aria-label="Загрузка SNOWATMOSFER">
+ <span class="intro-flake f1" aria-hidden="true">❄</span><span class="intro-flake f2" aria-hidden="true">✦</span><span class="intro-flake f3" aria-hidden="true">❄</span><span class="intro-flake f4" aria-hidden="true">✧</span>
+ <div class="intro-content">
+  <div class="intro-mark" aria-hidden="true">❄</div>
+  <p class="intro-name">SNOWATMOSFER</p>
+  <p class="intro-sub">Твой зимний игровой мир</p>
+  <div class="intro-track" aria-hidden="true"><span id="snowIntroProgress"></span></div>
+  <div class="intro-status" id="snowIntroStatus">СОЗДАЁМ АТМОСФЕРУ...</div>
+ </div>
+</div>
+
 <div id="snowProgress" aria-hidden="true"><span></span></div><button id="backTop" aria-label="Наверх" title="Наверх">↑</button>
 <div class="snow" aria-hidden="true"><span class="flake">✦</span><span class="flake">❄</span><span class="flake">✧</span><span class="flake">❄</span><span class="flake">✦</span></div>
 <div class="wrap">
@@ -1122,5 +1158,32 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
 </script>
 <div style="position:fixed;right:14px;bottom:12px;z-index:88;padding:8px 12px;border:1px solid rgba(160,220,255,.25);border-radius:14px;background:rgba(8,20,40,.72);backdrop-filter:blur(12px);color:#d9f4ff;font:12px system-ui">Владелец: <b>U_UzaviqU_U</b></div>
 <button id="ownerEdit" style="position:fixed;left:14px;bottom:14px;z-index:89;padding:10px 14px;border:1px solid #a9e3ff66;border-radius:12px;background:#102b49;color:#eaf8ff;font-weight:750">✎ Редактировать сайт</button>
+
+<script>
+(()=> {
+ const screen=document.getElementById('snowIntro');
+ if(!screen)return;
+ const bar=document.getElementById('snowIntroProgress');
+ const status=document.getElementById('snowIntroStatus');
+ const start=performance.now();
+ let finished=false;
+ const messages=['СОЗДАЁМ АТМОСФЕРУ...','ПОДГОТАВЛИВАЕМ ЗИМНИЙ МИР...','ПОЧТИ ГОТОВО...'];
+ let messageIndex=0;
+ const messageTimer=setInterval(()=>{messageIndex=Math.min(messageIndex+1,messages.length-1);if(status)status.textContent=messages[messageIndex]},950);
+ const progressTimer=setInterval(()=>{const elapsed=performance.now()-start;const target=Math.min(92,18+elapsed/55);if(bar)bar.style.width=target+'%'},100);
+ const hide=()=>{
+  if(finished)return;finished=true;
+  clearInterval(messageTimer);clearInterval(progressTimer);
+  if(bar)bar.style.width='100%';
+  if(status)status.textContent='ДОБРО ПОЖАЛОВАТЬ!';
+  const wait=Math.max(0,850-(performance.now()-start));
+  setTimeout(()=>{screen.classList.add('done');document.body.classList.remove('intro-lock');setTimeout(()=>screen.remove(),750)},wait);
+ };
+ document.body.classList.add('intro-lock');
+ if(document.readyState==='complete')hide();else window.addEventListener('load',hide,{once:true});
+ setTimeout(hide,6500);
+})();
+</script>
+
 </body>
 </html>
