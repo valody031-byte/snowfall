@@ -1516,6 +1516,7 @@ function updateAccountCard(u){
  profileName=(u.user_metadata&&u.user_metadata.display_name)||(u.email||'').split('@')[0]||'Участник';
  profileRole=String((u.app_metadata&&u.app_metadata.role)||(u.user_metadata&&u.user_metadata.role)||'member').trim().toLowerCase();
  if($('navAI'))$('navAI').hidden=false;
+ setTimeout(snowAdminInstall,0);
  $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
 }
 function syncLayoutEditorAccess(){
@@ -1936,6 +1937,52 @@ function initMessengerExtras(){
 
 }
 
+
+/* SNOWATMOSFER 3.0 — owner-only admin overview.
+   Read-only metrics; database RLS remains authoritative. */
+function snowAdminAllowed(){
+ return !!user && String(user.app_metadata?.role||'').trim().toLowerCase()==='owner';
+}
+function snowAdminInstall(){
+ const nav=$('socialNav'),host=document.querySelector('#community > .panel');
+ if(!nav||!host||!snowAdminAllowed())return;
+ let button=$('navAdmin');
+ if(!button){
+  button=document.createElement('button');button.type='button';button.id='navAdmin';button.className='navbtn';button.textContent='⚙ Админ-панель';
+  nav.appendChild(button);
+ }
+ let view=$('adminView');
+ if(!view){
+  view=document.createElement('section');view.className='view snow-admin-view';view.id='adminView';
+  view.innerHTML='<div class="viewhead"><div><h2>⚙ Админ-панель</h2><span class="hint">Панель владельца SNOWATMOSFER 3.0</span></div><button class="subtle" id="adminRefresh" type="button">↻ Обновить</button></div><div class="snow-admin-hero"><div><span class="snow-admin-kicker">OWNER CONSOLE</span><h3>Управление сообществом</h3><p>Обзор доступных данных и состояния этого устройства. Опасные действия не выполняются из браузера.</p></div><span class="snow-admin-owner">✦ Владелец</span></div><div class="snow-admin-grid" id="adminStats"><div class="snow-admin-stat"><small>Пользователи</small><b data-stat="profiles">—</b><span>Профили сообщества</span></div><div class="snow-admin-stat"><small>Публикации</small><b data-stat="posts">—</b><span>Лента сообщества</span></div><div class="snow-admin-stat"><small>Заявки в друзья</small><b data-stat="requests">—</b><span>Все заявки</span></div><div class="snow-admin-stat"><small>Сообщения</small><b data-stat="messages">—</b><span>Общий чат</span></div></div><div class="snow-admin-columns"><article class="snow-admin-card"><h3>Состояние платформы</h3><div class="snow-admin-row"><span>Авторизация</span><b id="adminAuthState">Проверяется…</b></div><div class="snow-admin-row"><span>Роль</span><b id="adminRoleState">Владелец</b></div><div class="snow-admin-row"><span>Соединение</span><b id="adminNetworkState">—</b></div><div class="snow-admin-row"><span>Режим оптимизации</span><b id="adminPerfState">—</b></div><div class="snow-admin-note" id="adminDbNote">Счётчики загружаются с учётом правил доступа базы данных.</div></article><article class="snow-admin-card"><h3>Быстрые переходы</h3><a href="https://supabase.com/dashboard/project/veymprtsfnrhbfkcuhcs" target="_blank" rel="noopener noreferrer">Открыть базу Supabase ↗</a><a href="https://github.com/valody031-byte/snowfall" target="_blank" rel="noopener noreferrer">Репозиторий GitHub ↗</a><a href="performance.html">Настройки производительности ↗</a><p class="snow-admin-note">Роли, блокировки и удаление аккаунтов должны выполняться через защищённые серверные операции с повторной проверкой прав.</p></article></div><div class="status" id="adminStatus" role="status">Панель доступна только владельцу по app_metadata.role.</div>';
+  host.appendChild(view);
+ }
+ if(button.dataset.adminReady!=='1'){
+  button.dataset.adminReady='1';
+  button.addEventListener('click',()=>{if(!snowAdminAllowed())return;showSection('adminView');nav.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===button));snowAdminLoad();});
+  $('adminRefresh')?.addEventListener('click',snowAdminLoad);
+  const viewObserver=new MutationObserver(()=>{button.classList.toggle('active',!!$('adminView')?.classList.contains('active'));});
+  document.querySelectorAll('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
+ }
+}
+async function snowAdminLoad(){
+ if(!snowAdminAllowed())return;
+ const set=(key,value)=>{const el=document.querySelector('[data-stat="'+key+'"]');if(el)el.textContent=value;};
+ const status=$('adminStatus');if(status)status.textContent='Обновляем показатели…';
+ $('adminAuthState').textContent='Аккаунт подтверждён';$('adminRoleState').textContent='Владелец';
+ $('adminNetworkState').textContent=navigator.onLine?'В сети':'Нет подключения';
+ $('adminPerfState').textContent=document.documentElement.classList.contains('sa-lite-mode')||document.documentElement.classList.contains('performance-lite')?'Лёгкий режим':'Стандартный режим';
+ const specs=[['profiles','community_profiles'],['posts','community_posts'],['requests','community_friend_requests'],['messages','community_messages']];
+ const results=await Promise.all(specs.map(async ([key,table])=>{
+  try{const r=await sb.from(table).select('*',{count:'exact',head:true});return {key,count:r.count,error:r.error};}
+  catch(error){return {key,error};}
+ }));
+ let failed=0;
+ for(const r of results){if(r.error||r.count==null){set(r.key,'—');failed++;}else set(r.key,new Intl.NumberFormat('ru-RU').format(r.count));}
+ if(status)status.textContent=failed?'Панель открыта. Для '+failed+' счётчиков база не разрешила чтение или таблица недоступна.':'Показатели успешно обновлены.';
+ const note=$('adminDbNote');if(note)note.textContent='Последняя проверка: '+new Date().toLocaleString('ru-RU')+'. Значения зависят от RLS-политик Supabase и не обходят права доступа.';
+}
+
 /* Disabled the per-button water canvas effect: it caused extra work during touch interactions. */
 initWinterSettings();
 initMessengerCanvas();
@@ -1944,6 +1991,33 @@ startSpotify();
 startLocalPresence();
 })();
 </script>
+
+<style id="snow-v3-admin">
+.snow-admin-view{max-width:1120px;margin:0 auto}
+.snow-admin-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;border:1px solid #78b9e8;border-radius:22px;background:radial-gradient(ellipse at 85% 0%,#6acbff36,transparent 45%),linear-gradient(135deg,#e9f7ff,#cdeaff);color:#103553;margin:14px 0 16px}
+.snow-admin-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#0876bf}
+.snow-admin-hero h3{font-size:23px;margin:7px 0}.snow-admin-hero p{margin:0;color:#527895;max-width:620px;font-size:12px}
+.snow-admin-owner{white-space:nowrap;border:1px solid #55a9df;border-radius:30px;padding:9px 13px;background:#fff9;color:#0869aa;font-weight:900;font-size:11px}
+.snow-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:12px 0}
+.snow-admin-stat,.snow-admin-card{padding:17px;border:1px solid #9bcce8;border-radius:17px;background:linear-gradient(145deg,#f8fcff,#e6f4ff);color:#183e5a;min-width:0}
+.snow-admin-stat small,.snow-admin-stat span{display:block;color:#64859d;font-size:11px}
+.snow-admin-stat b{display:block;font-size:27px;line-height:1.3;margin:7px 0;color:#0879c5;font-variant-numeric:tabular-nums}
+.snow-admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.snow-admin-card h3{margin:0 0 12px;font-size:15px}
+.snow-admin-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #a9d2eb80;font-size:12px}
+.snow-admin-row span{color:#64859d}.snow-admin-row b{color:#155b87;text-align:right}
+.snow-admin-card>a{display:block;padding:11px 0;color:#0879c5;font-size:13px;font-weight:800;border-bottom:1px solid #a9d2eb80}
+.snow-admin-note{margin-top:12px;color:#64859d;font-size:11px;line-height:1.6}
+html[data-ui-mode="dark"] .snow-admin-hero{background:linear-gradient(135deg,#1d3d56,#152c42);color:#edf6ff;border-color:#45647e}
+html[data-ui-mode="dark"] .snow-admin-hero p,html[data-ui-mode="dark"] .snow-admin-note{color:#a2b6c8}
+html[data-ui-mode="dark"] .snow-admin-kicker,html[data-ui-mode="dark"] .snow-admin-owner,html[data-ui-mode="dark"] .snow-admin-card>a{color:#8bd5ff}
+html[data-ui-mode="dark"] .snow-admin-stat,html[data-ui-mode="dark"] .snow-admin-card{background:linear-gradient(145deg,#202a36,#17212d);border-color:#45647e;color:#edf6ff}
+html[data-ui-mode="dark"] .snow-admin-stat small,html[data-ui-mode="dark"] .snow-admin-stat span,html[data-ui-mode="dark"] .snow-admin-row span{color:#a2b6c8}
+html[data-ui-mode="dark"] .snow-admin-row b{color:#c6eaff}
+@media(max-width:760px){.snow-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.snow-admin-columns{grid-template-columns:1fr}.snow-admin-hero{align-items:flex-start;flex-direction:column;padding:18px}.snow-admin-hero h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.snow-admin-view *{animation:none!important;transition:none!important}}
+</style>
+
 <style id="snow-premium-visual-refresh">
 body{background:radial-gradient(ellipse at 18% 0%,#1d5272 0,transparent 36%),radial-gradient(ellipse at 88% 18%,#203f70 0,transparent 33%),linear-gradient(155deg,#061321,#0a1c32 48%,#071426)!important}
 .panel,.view,.sidebox,.post,.friend-tab-card,.requests-panel,.ai-shell,.inbox-row,.dmhead,.settings-dialog{border-color:#ade2ff29!important}
