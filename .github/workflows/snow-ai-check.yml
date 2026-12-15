@@ -5,6 +5,7 @@ on:
       - "snow-ai-server/**"
       - "index.html"
       - "messenger.html"
+      - "performance.html"
       - "check-inline-js.cjs"
       - ".github/workflows/snow-ai-check.yml"
   push:
