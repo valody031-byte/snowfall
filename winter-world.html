@@ -52,6 +52,7 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:poi
 @media(max-width:760px){.grid{grid-template-columns:1fr}.town-card{grid-row:auto}.town{height:310px}.hero{padding:32px 8px 22px}.card{padding:16px}.top{align-items:flex-start}.toplinks a{padding:7px 9px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+ <link rel="stylesheet" href="snow-atmosphere.css?v=1">
 </head>
 <body><div class="shell">
 <div class="top"><a class="brand" href="index.html"><b>❄</b>SNOWATMOSFER</a><nav class="toplinks"><a href="index.html">← Главная</a><a href="messenger.html">💬 Сообщество</a></nav></div>
@@ -102,4 +103,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&audio)stop
 window.addEventListener("pagehide",stopSound);
 render();
 })();
-</script></body></html>
+</script><script src="performance-lite.js" defer></script>
+<script src="snow-atmosphere.js" defer></script>
+</body></html>
