@@ -717,7 +717,23 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<div id="assistantPanel" style="display:none;position:fixed;right:18px;bottom:76px;z-index:90;width:min(350px,calc(100vw - 28px));padding:18px;border:1px solid #a9e3ff55;border-radius:20px;background:linear-gradient(145deg,#102b49f5,#061326f5);box-shadow:0 24px 80px #000b;color:#f4f8ff"><div style="display:flex;justify-content:space-between;align-items:center"><b>✦ ChatGPT · помощник</b><button id="assistantClose" class="auth-close">✕</button></div><p style="font-size:12px;color:#c5d9eb;line-height:1.55">Привет! Я — помощник внутри SNOWATMOSFER. Чтобы я мог отвечать на любые вопросы с помощью настоящего ИИ, владельцу нужно подключить защищённый сервер и API. Пока доступна демонстрация интерфейса.</p><input id="assistantInput" class="auth-input" placeholder="Напиши сообщение..." style="margin-top:5px"><button id="assistantSend" class="btn primary" style="margin-top:10px;width:100%;justify-content:center">Отправить</button><div id="assistantReply" style="font-size:12px;color:#d9f4ff;margin-top:10px"></div></div>
+<div id="assistantPanel" style="display:none;position:fixed;right:16px;bottom:82px;z-index:90;width:min(440px,calc(100vw - 24px));max-height:min(78dvh,720px);overflow:auto;padding:18px;border:1px solid #a9e3ff66;border-radius:20px;background:linear-gradient(145deg,#102b49f8,#061326f8);box-shadow:0 24px 80px #000b;color:#f4f8ff">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:17px">❄ SNOW AI</b><div style="font-size:11px;color:#a9cbe5;margin-top:3px">ИИ-разработчик SNOWATMOSFER</div></div><button id="assistantClose" class="auth-close" aria-label="Закрыть">✕</button></div>
+ <div id="snowAiLog" role="log" aria-live="polite" style="margin-top:14px;min-height:110px;max-height:34dvh;overflow:auto;padding:12px;border:1px solid #ffffff20;border-radius:13px;background:#03101e;color:#e4f5ff;font-size:13px;line-height:1.55;white-space:pre-wrap">Привет! Я SNOW AI. Могу ответить на вопрос, проверить сайт и подготовить исправления. Все изменения сначала покажу тебе.</div>
+ <textarea id="assistantInput" class="auth-input" rows="3" placeholder="Опиши ошибку или что нужно улучшить..." style="margin-top:10px;resize:vertical"></textarea>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+  <button id="assistantSend" class="btn primary" type="button" style="justify-content:center">Отправить</button>
+  <button id="snowAiAnalyze" class="auth-btn" type="button">🔎 Проверить сайт</button>
+ </div>
+ <button id="snowAiPropose" class="auth-btn" type="button" style="width:100%;margin-top:8px">🛠 Предложить исправления</button>
+ <div id="snowAiProposal" style="display:none;margin-top:12px;padding:12px;border:1px solid #8bd8ff66;border-radius:13px;background:#0b2842">
+  <b>Предложение изменений</b><div id="snowAiFiles" style="font-size:12px;line-height:1.6;margin:8px 0;color:#d8efff"></div>
+  <p style="font-size:11px;color:#b6d4e9">После подтверждения SNOW AI создаст отдельный Pull Request в GitHub. Основной сайт не изменится, пока ты сам не объединишь запрос.</p>
+  <button id="snowAiApply" class="btn primary" type="button" style="width:100%;justify-content:center">✓ Подтвердить и создать PR</button>
+ </div>
+ <div id="snowAiStatus" role="status" style="font-size:11px;color:#a9cbe5;margin-top:9px;white-space:pre-wrap"></div>
+ <div style="font-size:10px;color:#789bb8;margin-top:8px">Доступ владельца. Никогда не отправляй ИИ пароли или секретные ключи.</div>
+</div>
 <button id="assistantOpen" title="Открыть ChatGPT" style="position:fixed;right:18px;bottom:18px;z-index:89;border:1px solid #b9e8ff66;border-radius:50px;padding:13px 17px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;box-shadow:0 8px 30px #0006">✦ ChatGPT</button>
 <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-label="Игровое окно">
  <div class="game-window"><div class="game-top"><h2 id="gameTitle">SNOWATMOSFER GAME</h2><div class="game-tools"><span>Очки: <b id="gameScore">0</b></span><button id="gameClose" aria-label="Закрыть игру">✕</button></div></div>
@@ -899,14 +915,67 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
   sb.auth.onAuthStateChange((event,session)=>{window.snowatmosferSession=session;updateAccountUI();if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}});
  }else{authStatus.textContent='Не удалось загрузить авторизацию Supabase. Проверь интернет.';}
  updateAccountUI();
-})();// ChatGPT доступен только владельцу. Реальные ответы подключаются через защищённый серверный endpoint.
-const assistantPanel=document.getElementById('assistantPanel');
-const assistantOpen=document.getElementById('assistantOpen');
-assistantOpen.style.display='none';
-assistantOpen.addEventListener('click',()=>{assistantPanel.style.display='block';});
+})();// SNOW AI client. The server URL is filled in after the Worker is deployed.
+const SNOW_AI_API_URL = "https://YOUR-WORKER.workers.dev";
+const assistantPanel = document.getElementById('assistantPanel');
+const assistantOpen = document.getElementById('assistantOpen');
+const snowAiLog = document.getElementById('snowAiLog');
+const snowAiStatus = document.getElementById('snowAiStatus');
+const snowAiProposal = document.getElementById('snowAiProposal');
+let snowAiProposalToken = null;
+function snowAiWrite(text) { snowAiLog.textContent = text; snowAiLog.scrollTop = snowAiLog.scrollHeight; }
+function snowAiOwner() {
+ const user = window.snowatmosferSession && window.snowatmosferSession.user;
+ return !!(user && user.app_metadata && user.app_metadata.role === 'owner');
+}
+async function snowAiRequest(route, payload) {
+ if (!snowAiOwner()) throw new Error('SNOW AI доступен только владельцу сайта.');
+ if (SNOW_AI_API_URL.includes('YOUR-WORKER')) throw new Error('Сервер SNOW AI ещё не подключён. Сначала разверни Worker по инструкции в папке snow-ai-server.');
+ const session = window.snowatmosferSession;
+ if (!session || !session.access_token) throw new Error('Сессия не найдена. Войди в аккаунт заново.');
+ const response = await fetch(SNOW_AI_API_URL.replace(/\\/$/, '') + '/' + route, {
+  method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify(payload)
+ });
+ const data = await response.json().catch(()=>({}));
+ if (!response.ok) throw new Error(data.error || 'Ошибка сервера SNOW AI.');
+ return data;
+}
+assistantOpen.style.display = 'none';
+assistantOpen.addEventListener('click',()=>{
+ if(!snowAiOwner()){notify('SNOW AI доступен только владельцу сайта.');return;}
+ assistantPanel.style.display='block';
+});
 document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
-document.getElementById('assistantSend').addEventListener('click',async()=>{const v=document.getElementById('assistantInput').value.trim();const reply=document.getElementById('assistantReply');if(!v){reply.textContent='Сначала напиши сообщение.';return;}reply.textContent='Для настоящих ответов нужен защищённый сервер с ключом OpenAI API. GitHub Pages не запускает серверный код — подключение API ещё не настроено.';});
-
+async function snowAiRun(route) {
+ const message = document.getElementById('assistantInput').value.trim();
+ snowAiStatus.textContent = 'SNOW AI работает…';
+ snowAiProposal.style.display='none'; snowAiProposalToken=null;
+ try {
+  const data = await snowAiRequest(route, {message});
+  snowAiWrite(data.reply || 'Готово.');
+  if(route==='propose' && data.proposal) {
+   snowAiProposalToken=data.proposal;
+   document.getElementById('snowAiFiles').textContent=(data.changes||[]).map(x=>'• '+x.path+(x.reason?' — '+x.reason:'')).join('\n');
+   snowAiProposal.style.display='block';
+  }
+  snowAiStatus.textContent = route==='analyze'?'Проверка завершена.':'Готово.';
+ } catch(error) { snowAiStatus.textContent=error.message; }
+}
+document.getElementById('assistantSend').addEventListener('click',()=>snowAiRun('chat'));
+document.getElementById('snowAiAnalyze').addEventListener('click',()=>snowAiRun('analyze'));
+document.getElementById('snowAiPropose').addEventListener('click',()=>snowAiRun('propose'));
+document.getElementById('snowAiApply').addEventListener('click',async()=>{
+ if(!snowAiProposalToken)return;
+ const button=document.getElementById('snowAiApply');button.disabled=true;snowAiStatus.textContent='Создаю отдельный Pull Request…';
+ try{
+  const data=await snowAiRequest('apply',{proposal:snowAiProposalToken});
+  snowAiWrite(data.reply||'Pull Request создан.');
+  if(data.pullRequest?.url){const link=document.createElement('a');link.href=data.pullRequest.url;link.target='_blank';link.rel='noopener';link.textContent='Открыть Pull Request #'+data.pullRequest.number;link.style.display='block';link.style.marginTop='10px';link.style.color='#8bd8ff';snowAiLog.appendChild(link);}
+  snowAiProposalToken=null;snowAiProposal.style.display='none';snowAiStatus.textContent='Готово. Проверь Pull Request перед объединением.';
+ }catch(error){snowAiStatus.textContent=error.message;}
+ finally{button.disabled=false;}
+});
 document.getElementById('platformLogin')?.addEventListener('click',()=>document.getElementById('registerOpen').click());
 document.getElementById('platformTheme')?.addEventListener('click',()=>document.getElementById('theme').click());
 
