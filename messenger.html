@@ -523,7 +523,7 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 .voice-preview[hidden]{display:none}.voice-preview audio{height:34px;max-width:min(100%,300px);flex:1;min-width:150px}
 .voice-message{display:flex;align-items:center;gap:9px;min-width:min(260px,100%);max-width:100%;padding:8px 10px;border:1px solid #9bdcff35;border-radius:13px;background:#8bd5ff0b}
 .voice-message audio{width:min(300px,100%);height:34px}.voice-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#8bd5ff20;color:#bceaff;font-size:18px}.voice-label{font-size:10px;color:var(--muted);white-space:nowrap}
-.msg{gap:12px;max-width:88%;align-items:flex-end}.avatar{width:42px;height:42px;flex-basis:42px;border-radius:50%;overflow:hidden;border:2px solid #bceaff55;box-shadow:0 4px 16px #0004;background:linear-gradient(145deg,#e4faff,#78bce9)}.member-profile-trigger{padding:0;border:0;border-radius:50%;background:transparent;flex:0 0 auto;cursor:pointer}.member-profile-trigger .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.bubble{border-radius:7px 19px 19px 19px;background:linear-gradient(145deg,#ffffff12,#ffffff08);box-shadow:0 8px 25px #0002;backdrop-filter:blur(8px)}.mine .bubble{border-radius:19px 7px 19px 19px;background:linear-gradient(145deg,#23618eaa,#173b68cc);border-color:#9bdcff55}.meta{gap:7px}.member-name{font-weight:850;letter-spacing:.1px}.dm-person-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #a9e3ff66;box-shadow:0 4px 18px #0004}
+.msg{gap:12px;max-width:88%;align-items:flex-end}.avatar{width:42px;height:42px;flex-basis:42px;border-radius:50%;overflow:hidden;border:2px solid #bceaff55;box-shadow:0 4px 16px #0004;background:linear-gradient(145deg,#e4faff,#78bce9)}.member-profile-trigger{position:relative;z-index:3;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;flex:0 0 42px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.member-profile-trigger:focus-visible{outline:3px solid #9bdcff;outline-offset:3px}.member-profile-trigger .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.bubble{border-radius:7px 19px 19px 19px;background:linear-gradient(145deg,#ffffff12,#ffffff08);box-shadow:0 8px 25px #0002;backdrop-filter:blur(8px)}.mine .bubble{border-radius:19px 7px 19px 19px;background:linear-gradient(145deg,#23618eaa,#173b68cc);border-color:#9bdcff55}.meta{gap:7px}.member-name{font-weight:850;letter-spacing:.1px}.dm-person-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #a9e3ff66;box-shadow:0 4px 18px #0004}
 @media(max-width:560px){.msg{max-width:98%;gap:8px}.avatar{width:36px;height:36px;flex-basis:36px}.bubble{padding:10px 12px}.voice-message{min-width:0;width:100%;gap:6px}.voice-message audio{min-width:0;width:100%}.voice-label{display:none}.voice-preview{align-items:flex-start}.voice-preview audio{flex-basis:100%}}
 
 /* Direct-message identity and readable conversation rhythm */
@@ -804,7 +804,7 @@ async function sendAIMessage(event){
 initAIChat();
 
 async function openMemberProfile(id){
- if(!id||!user)return;const modal=$('memberProfileModal');modal.hidden=false;
+ if(!id)return;if(!user){toast('Войди в аккаунт, чтобы открыть профиль.');return;}const modal=$('memberProfileModal');modal.hidden=false;
  $('memberProfileName').textContent='Загружаем профиль…';$('memberProfileId').textContent='';$('memberProfileStatus').textContent='Загружаем статус…';$('memberProfilePhoto').innerHTML='<div class="member-profile-fallback">…</div>';
  $('memberProfileMessage').hidden=id===user.id;$('memberProfileAdd').hidden=id===user.id;$('memberProfileEdit').hidden=id!==user.id;
  const [{data:p,error},{data:st}]=await Promise.all([sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at').eq('user_id',id).maybeSingle(),sb.from('community_user_statuses').select('status_text,updated_at').eq('user_id',id).maybeSingle()]);
@@ -818,8 +818,8 @@ async function openMemberProfile(id){
 }
 $('memberProfileClose').addEventListener('click',()=>$('memberProfileModal').hidden=true);$('openMyProfile').addEventListener('click',()=>openMemberProfile(user?.id));
 $('memberProfileModal').addEventListener('click',e=>{if(e.target===$('memberProfileModal'))$('memberProfileModal').hidden=true;});
-$('messages').addEventListener('click',e=>{const b=e.target.closest('[data-profile-user]');if(b)openMemberProfile(b.dataset.profileUser);});
-$('dmMessages').addEventListener('click',e=>{const b=e.target.closest('[data-profile-user]');if(b)openMemberProfile(b.dataset.profileUser);});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-profile-user]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.getAttribute('data-profile-user');if(id)openMemberProfile(id);},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('[data-profile-user]')){e.preventDefault();const b=e.target.closest('[data-profile-user]');const id=b.getAttribute('data-profile-user');if(id)openMemberProfile(id);}},true);
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
 function showLogin(){ $('community').hidden=true;$('needLogin').hidden=false; }
