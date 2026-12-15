@@ -2386,3 +2386,79 @@ html[data-ui-mode="dark"] #quickThemeToggle{background:linear-gradient(135deg,#1
 #quickThemeToggle{white-space:nowrap;cursor:pointer}
 #layoutEditButton[hidden],#layoutEditToolbar[hidden]{display:none!important}
 </style>
+
+<style id="snow-v3-dark-private-chat-fix">
+/* Keep private inbox and conversation in sync with the selected dark theme.
+   These rules intentionally come after older light-only messenger refreshes. */
+html[data-ui-mode="dark"] #inboxView,
+html[data-ui-mode="dark"] .layout:has(#inboxView.active) #inboxView,
+html[data-ui-mode="dark"] .layout:has(#dmView.active) #inboxView{
+ background:linear-gradient(160deg,#1d2b39,#172331 72%,#14202c)!important;
+ color:#edf6ff!important;border-color:#3c566d!important;
+}
+html[data-ui-mode="dark"] #dmView,
+html[data-ui-mode="dark"] .layout:has(#dmView.active) #dmView,
+html[data-ui-mode="dark"] .layout:has(#dmView.active) #dmView.active{
+ background:linear-gradient(155deg,#1c2936,#162230 72%,#111d29)!important;
+ color:#edf6ff!important;border-color:#3c566d!important;
+}
+html[data-ui-mode="dark"] #dmView .dmhead{
+ background:#1b2937!important;border-color:#3a5369!important;
+}
+html[data-ui-mode="dark"] #dmView .dmstream{background:transparent!important;color:#edf6ff!important}
+html[data-ui-mode="dark"] #dmView .dm-person,
+html[data-ui-mode="dark"] #dmTitle{color:#edf6ff!important}
+html[data-ui-mode="dark"] #dmSub,
+html[data-ui-mode="dark"] #dmView .meta,
+html[data-ui-mode="dark"] #dmView .time{color:#9db4c8!important}
+html[data-ui-mode="dark"] #dmView .meta b,
+html[data-ui-mode="dark"] #dmView .meta .member-name{color:#d9efff!important}
+html[data-ui-mode="dark"] #dmView .bubble{
+ background:linear-gradient(145deg,#293b4d,#223344)!important;
+ color:#edf6ff!important;border:1px solid #405e77!important;
+}
+html[data-ui-mode="dark"] #dmView .msg.mine .bubble{
+ background:linear-gradient(135deg,#168ff0,#086dce)!important;
+ color:#fff!important;border-color:#168ff0!important;
+}
+html[data-ui-mode="dark"] #dmView .composer,
+html[data-ui-mode="dark"] #dmView form.composer{
+ background:#1b2b3a!important;border:1px solid #42647f!important;
+ box-shadow:0 8px 24px #0003!important;
+}
+html[data-ui-mode="dark"] #dmView .composer textarea,
+html[data-ui-mode="dark"] #dmInput{
+ background:#111c28!important;color:#edf6ff!important;
+ border:1px solid #42647f!important;
+}
+html[data-ui-mode="dark"] #dmView .composer textarea::placeholder,
+html[data-ui-mode="dark"] #dmInput::placeholder{color:#8fa9bd!important}
+html[data-ui-mode="dark"] #inboxView .inbox-head,
+html[data-ui-mode="dark"] #inboxView .inbox-settings{background:transparent!important}
+html[data-ui-mode="dark"] #inboxView .inbox-title,
+html[data-ui-mode="dark"] #inboxView .inbox-name{color:#edf6ff!important}
+html[data-ui-mode="dark"] #inboxView .inbox-preview,
+html[data-ui-mode="dark"] #inboxView .inbox-time{color:#9db4c8!important}
+html[data-ui-mode="dark"] #inboxView .inbox-search{
+ background:#111c28!important;border-color:#3a5a73!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-search input{
+ background:transparent!important;color:#edf6ff!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-settings select{
+ background:#182635!important;color:#edf6ff!important;border-color:#42647f!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-row{
+ background:linear-gradient(110deg,#202d3a,#1a2633)!important;
+ border-color:#344b60!important;color:#edf6ff!important;
+}
+html[data-ui-mode="dark"] #inboxView .inbox-row:hover{background:#263e53!important}
+html[data-ui-mode="dark"] #dmView .dm-call-btn,
+html[data-ui-mode="dark"] #dmView .dm-back{
+ background:#1d405c!important;color:#bce5ff!important;border-color:#397eae!important;
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui-mode="dark"] #dmView *,
+ html[data-ui-mode="dark"] #inboxView *{transition:none!important}
+}
+</style>
