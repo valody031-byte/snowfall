@@ -27,7 +27,7 @@
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
-      html.sa-lite-mode .snow { display: none !important; }
+      /* Keep the snow layer visible; the canvas uses a reduced particle count on slower devices. */
       html.sa-lite-mode .floating-card,
       html.sa-lite-mode .orb,
       html.sa-lite-mode .moon { animation: none !important; }
