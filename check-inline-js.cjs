@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-for (const file of ["index.html", "messenger.html"]) {
+for (const file of ["index.html", "messenger.html", "performance.html"]) {
   const html = fs.readFileSync(file, "utf8");
   const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
