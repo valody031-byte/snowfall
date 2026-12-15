@@ -5,7 +5,7 @@ try{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const low=document.documentElement.classList.contains('sa-lite-mode');
  const mobile=matchMedia('(max-width:700px)').matches||('ontouchstart'in window);
- const count=reduce?0:(low?10:(mobile?18:34));
+ const count=reduce||mobile?0:(low?6:18);
  const layer=document.createElement('div');layer.className='sa-live-atmosphere';layer.setAttribute('aria-hidden','true');
  const aurora=document.createElement('div');aurora.className='sa-aurora';layer.appendChild(aurora);
  const canvas=document.createElement('canvas');layer.appendChild(canvas);
@@ -24,36 +24,3 @@ try{
  window.addEventListener('pagehide',stop,{once:true});
 }catch(_){/* Visual effects must never interrupt the site. */}
 })();
-/* Auth entry fallback + 3D magnifier activated by page scrolling (not cursor). */
-(()=>{'use strict';try{
- const modal=document.getElementById('authModal'),login=document.getElementById('loginOpen'),register=document.getElementById('registerOpen'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
- if(modal&&login&&loginTab)login.addEventListener('click',()=>{modal.classList.add('open');loginTab.click();});
- if(modal&&register&&registerTab)register.addEventListener('click',()=>{modal.classList.add('open');registerTab.click();});
- [login,register].forEach(b=>{if(b){b.type='button';b.style.pointerEvents='auto';b.style.position='relative';b.style.zIndex='6';}});
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const lens=document.createElement('div');lens.id='sa-pointer-lens';lens.setAttribute('aria-hidden','true');document.body.appendChild(lens);
- let previousY=scrollY,previousTime=performance.now(),raf=0,hideTimer=0;
- function onScroll(){
-  if(raf)return;
-  raf=requestAnimationFrame(()=>{
-   raf=0;
-   const now=performance.now(),currentY=scrollY,dt=Math.max(8,now-previousTime),delta=currentY-previousY;
-   previousY=currentY;previousTime=now;
-   if(Math.abs(delta)<.2)return;
-   const velocity=Math.max(-1,Math.min(1,delta/dt*1.5));
-   const tilt=Math.max(-13,Math.min(13,velocity*13));
-   lens.style.left='50vw';lens.style.top='50vh';
-   lens.style.transform='translate3d(-50%,-50%,0) perspective(520px) rotateX('+(-tilt*.55)+'deg) rotateY('+(tilt*.8)+'deg) scale('+(1+Math.abs(velocity)*.055)+')';
-   lens.classList.add('sa-lens-visible');
-   clearTimeout(hideTimer);
-   hideTimer=setTimeout(()=>{
-    lens.classList.remove('sa-lens-visible');
-    lens.style.transform='translate3d(-50%,-50%,0) perspective(520px) rotateX(0deg) rotateY(0deg) scale(.94)';
-   },240);
-  });
- }
- addEventListener('scroll',onScroll,{passive:true});
- addEventListener('wheel',onScroll,{passive:true});
- addEventListener('touchmove',onScroll,{passive:true});
- addEventListener('blur',()=>lens.classList.remove('sa-lens-visible'));
- }catch(e){console.warn('SNOWATMOSFER interaction fallback:',e);}})();
