@@ -1957,10 +1957,13 @@ function snowAdminInstall(){
   view.innerHTML='<div class="viewhead"><div><h2>⚙ Админ-панель</h2><span class="hint">Панель владельца SNOWATMOSFER 3.0</span></div><button class="subtle" id="adminRefresh" type="button">↻ Обновить</button></div><div class="snow-admin-hero"><div><span class="snow-admin-kicker">OWNER CONSOLE</span><h3>Управление сообществом</h3><p>Обзор доступных данных и состояния этого устройства. Опасные действия не выполняются из браузера.</p></div><span class="snow-admin-owner">✦ Владелец</span></div><div class="snow-admin-grid" id="adminStats"><div class="snow-admin-stat"><small>Пользователи</small><b data-stat="profiles">—</b><span>Профили сообщества</span></div><div class="snow-admin-stat"><small>Публикации</small><b data-stat="posts">—</b><span>Лента сообщества</span></div><div class="snow-admin-stat"><small>Заявки в друзья</small><b data-stat="requests">—</b><span>Все заявки</span></div><div class="snow-admin-stat"><small>Сообщения</small><b data-stat="messages">—</b><span>Общий чат</span></div></div><div class="snow-admin-columns"><article class="snow-admin-card"><h3>Состояние платформы</h3><div class="snow-admin-row"><span>Авторизация</span><b id="adminAuthState">Проверяется…</b></div><div class="snow-admin-row"><span>Роль</span><b id="adminRoleState">Владелец</b></div><div class="snow-admin-row"><span>Соединение</span><b id="adminNetworkState">—</b></div><div class="snow-admin-row"><span>Режим оптимизации</span><b id="adminPerfState">—</b></div><div class="snow-admin-note" id="adminDbNote">Счётчики загружаются с учётом правил доступа базы данных.</div></article><article class="snow-admin-card"><h3>Быстрые переходы</h3><a href="https://supabase.com/dashboard/project/veymprtsfnrhbfkcuhcs" target="_blank" rel="noopener noreferrer">Открыть базу Supabase ↗</a><a href="https://github.com/valody031-byte/snowfall" target="_blank" rel="noopener noreferrer">Репозиторий GitHub ↗</a><a href="performance.html">Настройки производительности ↗</a><p class="snow-admin-note">Роли, блокировки и удаление аккаунтов должны выполняться через защищённые серверные операции с повторной проверкой прав.</p></article></div><div class="status" id="adminStatus" role="status">Панель доступна только владельцу по app_metadata.role.</div>';
   host.appendChild(view);
  }
- button.addEventListener('click',()=>{if(!snowAdminAllowed())return;showSection('adminView');nav.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===button));snowAdminLoad();});
- $('adminRefresh')?.addEventListener('click',snowAdminLoad);
- const viewObserver=new MutationObserver(()=>{button.classList.toggle('active',!!$('adminView')?.classList.contains('active'));});
- document.querySelectorAll('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
+ if(button.dataset.adminReady!=='1'){
+  button.dataset.adminReady='1';
+  button.addEventListener('click',()=>{if(!snowAdminAllowed())return;showSection('adminView');nav.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===button));snowAdminLoad();});
+  $('adminRefresh')?.addEventListener('click',snowAdminLoad);
+  const viewObserver=new MutationObserver(()=>{button.classList.toggle('active',!!$('adminView')?.classList.contains('active'));});
+  document.querySelectorAll('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
+ }
 }
 async function snowAdminLoad(){
  if(!snowAdminAllowed())return;
