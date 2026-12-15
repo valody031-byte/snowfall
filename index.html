@@ -717,24 +717,34 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<div id="assistantPanel" style="display:none;position:fixed;right:16px;bottom:82px;z-index:90;width:min(440px,calc(100vw - 24px));max-height:min(78dvh,720px);overflow:auto;padding:18px;border:1px solid #a9e3ff66;border-radius:20px;background:linear-gradient(145deg,#102b49f8,#061326f8);box-shadow:0 24px 80px #000b;color:#f4f8ff">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:17px">❄ SNOW AI</b><div style="font-size:11px;color:#a9cbe5;margin-top:3px">ИИ-разработчик SNOWATMOSFER</div></div><button id="assistantClose" class="auth-close" aria-label="Закрыть">✕</button></div>
- <div id="snowAiLog" role="log" aria-live="polite" style="margin-top:14px;min-height:110px;max-height:34dvh;overflow:auto;padding:12px;border:1px solid #ffffff20;border-radius:13px;background:#03101e;color:#e4f5ff;font-size:13px;line-height:1.55;white-space:pre-wrap">Привет! Я SNOW AI. Могу ответить на вопрос, проверить сайт и подготовить исправления. Все изменения сначала покажу тебе.</div>
- <textarea id="assistantInput" class="auth-input" rows="3" placeholder="Опиши ошибку или что нужно улучшить..." style="margin-top:10px;resize:vertical"></textarea>
+<div id="assistantPanel" style="display:none;position:fixed;right:16px;bottom:82px;z-index:90;width:min(460px,calc(100vw - 24px));max-height:min(82dvh,760px);overflow:auto;padding:18px;border:1px solid #a9e3ff66;border-radius:20px;background:linear-gradient(145deg,#102b49f8,#061326f8);box-shadow:0 24px 80px #000b;color:#f4f8ff">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:17px">❄ SNOW помощник</b><div style="font-size:11px;color:#a9cbe5;margin-top:3px">Помощь по сайту и безопасные правки GitHub</div></div><button id="assistantClose" class="auth-close" aria-label="Закрыть">✕</button></div>
+ <div id="snowAiLog" role="log" aria-live="polite" style="margin-top:14px;min-height:110px;max-height:25dvh;overflow:auto;padding:12px;border:1px solid #ffffff20;border-radius:13px;background:#03101e;color:#e4f5ff;font-size:13px;line-height:1.55;white-space:pre-wrap">Привет! Я SNOW помощник. Могу подсказать по сайту и проверить его. Для изменения файла укажи точный текст, который нужно заменить. Перед отправкой изменений в GitHub я покажу предложение и попрошу подтверждение.</div>
+ <textarea id="assistantInput" class="auth-input" rows="2" placeholder="Спроси, как что-то работает или как исправить ошибку..." style="margin-top:10px;resize:vertical"></textarea>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
-  <button id="assistantSend" class="btn primary" type="button" style="justify-content:center">Отправить</button>
+  <button id="assistantSend" class="btn primary" type="button" style="justify-content:center">Спросить</button>
   <button id="snowAiAnalyze" class="auth-btn" type="button">🔎 Проверить сайт</button>
  </div>
- <button id="snowAiPropose" class="auth-btn" type="button" style="width:100%;margin-top:8px">🛠 Предложить исправления</button>
+ <details style="margin-top:12px;border:1px solid #ffffff20;border-radius:13px;padding:11px;background:#ffffff08">
+  <summary style="cursor:pointer;font-size:13px;font-weight:750">🛠 Подготовить правку файла GitHub</summary>
+  <p style="font-size:11px;line-height:1.5;color:#b6d4e9">Помощник заменит указанный фрагмент ровно один раз. Сначала сохрани резервную копию. Не вставляй пароли, токены или ключи.</p>
+  <label for="snowAiPath" style="display:block;font-size:11px;margin:8px 0 5px;color:#cde7f8">Путь к файлу в репозитории</label>
+  <input id="snowAiPath" class="auth-input" value="index.html" placeholder="index.html">
+  <label for="snowAiFind" style="display:block;font-size:11px;margin:8px 0 5px;color:#cde7f8">Точный фрагмент, который нужно найти</label>
+  <textarea id="snowAiFind" class="auth-input" rows="3" placeholder="Вставь точный текст из файла"></textarea>
+  <label for="snowAiReplace" style="display:block;font-size:11px;margin:8px 0 5px;color:#cde7f8">На что заменить</label>
+  <textarea id="snowAiReplace" class="auth-input" rows="3" placeholder="Новый текст"></textarea>
+  <button id="snowAiPropose" class="auth-btn" type="button" style="width:100%;margin-top:9px">Проверить и подготовить изменение</button>
+ </details>
  <div id="snowAiProposal" style="display:none;margin-top:12px;padding:12px;border:1px solid #8bd8ff66;border-radius:13px;background:#0b2842">
-  <b>Предложение изменений</b><div id="snowAiFiles" style="font-size:12px;line-height:1.6;margin:8px 0;color:#d8efff"></div>
-  <p style="font-size:11px;color:#b6d4e9">После подтверждения SNOW AI создаст отдельный Pull Request в GitHub. Основной сайт не изменится, пока ты сам не объединишь запрос.</p>
+  <b>Проверь изменение</b><div id="snowAiFiles" style="font-size:12px;line-height:1.6;margin:8px 0;color:#d8efff;white-space:pre-wrap"></div>
+  <p style="font-size:11px;color:#b6d4e9">После подтверждения будет создан отдельный Pull Request. Основной сайт не изменится, пока ты сам не объединишь его на GitHub.</p>
   <button id="snowAiApply" class="btn primary" type="button" style="width:100%;justify-content:center">✓ Подтвердить и создать PR</button>
  </div>
  <div id="snowAiStatus" role="status" style="font-size:11px;color:#a9cbe5;margin-top:9px;white-space:pre-wrap"></div>
- <div style="font-size:10px;color:#789bb8;margin-top:8px">Доступ владельца. Никогда не отправляй ИИ пароли или секретные ключи.</div>
+ <div style="font-size:10px;color:#789bb8;margin-top:8px">Доступ только владельцу. Все правки проходят через подтверждение и Pull Request.</div>
 </div>
-<button id="assistantOpen" title="Открыть ChatGPT" style="position:fixed;right:18px;bottom:18px;z-index:89;border:1px solid #b9e8ff66;border-radius:50px;padding:13px 17px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;box-shadow:0 8px 30px #0006">✦ ChatGPT</button>
+<button id="assistantOpen" title="Открыть SNOW помощник" style="display:none;position:fixed;right:18px;bottom:18px;z-index:89;border:1px solid #b9e8ff66;border-radius:50px;padding:13px 17px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:800;box-shadow:0 8px 30px #0006">❄ SNOW помощник</button>
 <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-label="Игровое окно">
  <div class="game-window"><div class="game-top"><h2 id="gameTitle">SNOWATMOSFER GAME</h2><div class="game-tools"><span>Очки: <b id="gameScore">0</b></span><button id="gameClose" aria-label="Закрыть игру">✕</button></div></div>
   <div class="game-stage"><canvas id="gameCanvas" width="800" height="450"></canvas><div class="game-overlay" id="gameOverlay"><div><h3 id="overlayTitle">Готов играть?</h3><p id="overlayText">Нажми кнопку, чтобы начать.</p><button class="game-start" id="gameStart">Начать игру</button></div></div></div>
@@ -915,64 +925,74 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
   sb.auth.onAuthStateChange((event,session)=>{window.snowatmosferSession=session;updateAccountUI();if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}});
  }else{authStatus.textContent='Не удалось загрузить авторизацию Supabase. Проверь интернет.';}
  updateAccountUI();
-})();// SNOW AI client. The server URL is filled in after the Worker is deployed.
-const SNOW_AI_API_URL = "https://YOUR-WORKER.workers.dev";
-const assistantPanel = document.getElementById('assistantPanel');
-const assistantOpen = document.getElementById('assistantOpen');
-const snowAiLog = document.getElementById('snowAiLog');
-const snowAiStatus = document.getElementById('snowAiStatus');
-const snowAiProposal = document.getElementById('snowAiProposal');
-let snowAiProposalToken = null;
-function snowAiWrite(text) { snowAiLog.textContent = text; snowAiLog.scrollTop = snowAiLog.scrollHeight; }
-function snowAiOwner() {
- const user = window.snowatmosferSession && window.snowatmosferSession.user;
- return !!(user && user.app_metadata && user.app_metadata.role === 'owner');
+})();// SNOW Helper: local guidance + optional secure GitHub PR backend.
+const SNOW_HELPER_API_URL = "https://YOUR-WORKER.workers.dev";
+const assistantPanel=document.getElementById('assistantPanel');
+const assistantOpen=document.getElementById('assistantOpen');
+const snowAiLog=document.getElementById('snowAiLog');
+const snowAiStatus=document.getElementById('snowAiStatus');
+const snowAiProposal=document.getElementById('snowAiProposal');
+let snowAiProposalToken=null;
+function snowAiWrite(value){snowAiLog.textContent=value;snowAiLog.scrollTop=snowAiLog.scrollHeight;}
+function snowAiOwner(){
+ const user=window.snowatmosferSession&&window.snowatmosferSession.user;
+ return !!(user&&user.app_metadata&&user.app_metadata.role==='owner');
 }
-async function snowAiRequest(route, payload) {
- if (!snowAiOwner()) throw new Error('SNOW AI доступен только владельцу сайта.');
- if (SNOW_AI_API_URL.includes('YOUR-WORKER')) throw new Error('Сервер SNOW AI ещё не подключён. Сначала разверни Worker по инструкции в папке snow-ai-server.');
- const session = window.snowatmosferSession;
- if (!session || !session.access_token) throw new Error('Сессия не найдена. Войди в аккаунт заново.');
- const response = await fetch((SNOW_AI_API_URL.endsWith('/') ? SNOW_AI_API_URL.slice(0,-1) : SNOW_AI_API_URL) + '/' + route, {
-  method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
-  body:JSON.stringify(payload)
+async function snowAiRequest(route,payload){
+ if(!snowAiOwner())throw new Error('Войди в аккаунт владельца сайта.');
+ if(SNOW_HELPER_API_URL.includes('YOUR-WORKER'))throw new Error('Проверка GitHub пока не подключена: серверный адрес ещё не настроен. Локальные подсказки работают без сервера.');
+ const session=window.snowatmosferSession;
+ if(!session||!session.access_token)throw new Error('Сессия не найдена. Войди в аккаунт заново.');
+ const response=await fetch((SNOW_HELPER_API_URL.endsWith('/')?SNOW_HELPER_API_URL.slice(0,-1):SNOW_HELPER_API_URL)+'/'+route,{
+  method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify(payload)
  });
- const data = await response.json().catch(()=>({}));
- if (!response.ok) throw new Error(data.error || 'Ошибка сервера SNOW AI.');
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Ошибка сервера помощника.');
  return data;
 }
-assistantOpen.style.display = snowAiOwner() ? 'block' : 'none';
-assistantOpen.addEventListener('click',()=>{
- if(!snowAiOwner()){notify('SNOW AI доступен только владельцу сайта.');return;}
- assistantPanel.style.display='block';
-});
-document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
-async function snowAiRun(route) {
- const message = document.getElementById('assistantInput').value.trim();
- snowAiStatus.textContent = 'SNOW AI работает…';
- snowAiProposal.style.display='none'; snowAiProposalToken=null;
- try {
-  const data = await snowAiRequest(route, {message});
-  snowAiWrite(data.reply || 'Готово.');
-  if(route==='propose' && data.proposal) {
-   snowAiProposalToken=data.proposal;
-   document.getElementById('snowAiFiles').textContent=(data.changes||[]).map(x=>'• '+x.path+(x.reason?' — '+x.reason:'')).join('\n');
-   snowAiProposal.style.display='block';
-  }
-  snowAiStatus.textContent = route==='analyze'?'Проверка завершена.':'Готово.';
- } catch(error) { snowAiStatus.textContent=error.message; }
+function snowAiLocalAnswer(message){
+ const q=message.toLowerCase();
+ if(!q)return 'Напиши вопрос. Например: «Как исправить ошибку входа?»';
+ if(/вход|логин|авторизац|регистрац|парол/.test(q))return 'Проверь интернет и открой сайт заново. Если не получается войти: проверь правильность почты, попробуй восстановление пароля и убедись, что адрес сайта добавлен в разрешённые адреса Supabase Auth. Никому не отправляй пароль или код подтверждения.';
+ if(/лага|тормоз|медлен|производительност/.test(q))return 'Для ускорения сайта сначала проверь его на телефоне: отключи лишние тяжёлые анимации, уменьши большие изображения, не запускай много таймеров и обработчиков прокрутки. Кнопка «Проверить сайт» выполнит доступные автоматические проверки HTML.';
+ if(/github|гитхаб|обнов|публикац/.test(q))return 'Изменения сайта хранятся в GitHub. После отправки Pull Request открой его, проверь список файлов и нажми Merge только если всё выглядит правильно. GitHub Pages затем опубликует обновление.';
+ if(/ошиб|баг|не работает|сломал/.test(q))return 'Нажми «Проверить сайт», чтобы выполнить автоматические проверки. Если ошибка видна в браузере, скопируй её текст сюда. Для правки файла открой блок «Подготовить правку файла GitHub» и укажи точный фрагмент.';
+ if(/как|где|что/.test(q))return 'Я работаю как встроенный помощник с готовыми инструкциями и проверками, а не как генеративный ИИ. Могу подсказать по авторизации, GitHub, производительности и подготовить точечную замену текста в файле.';
+ return 'Я могу помочь с авторизацией, GitHub, публикацией сайта, производительностью и поиском ошибок. Для точной проверки нажми «Проверить сайт».';
 }
-document.getElementById('assistantSend').addEventListener('click',()=>snowAiRun('chat'));
-document.getElementById('snowAiAnalyze').addEventListener('click',()=>snowAiRun('analyze'));
-document.getElementById('snowAiPropose').addEventListener('click',()=>snowAiRun('propose'));
+assistantOpen.style.display=snowAiOwner()?'block':'none';
+assistantOpen.addEventListener('click',()=>{if(!snowAiOwner()){notify('Войди в аккаунт владельца сайта.');return;}assistantPanel.style.display='block';});
+document.getElementById('assistantClose').addEventListener('click',()=>assistantPanel.style.display='none');
+document.getElementById('assistantSend').addEventListener('click',()=>{
+ const input=document.getElementById('assistantInput');snowAiWrite(snowAiLocalAnswer(input.value));snowAiStatus.textContent='Локальная подсказка готова.';
+});
+document.getElementById('assistantInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();document.getElementById('assistantSend').click();}});
+document.getElementById('snowAiAnalyze').addEventListener('click',async()=>{
+ snowAiStatus.textContent='Проверяю файлы сайта…';
+ try{const data=await snowAiRequest('analyze',{});snowAiWrite(data.reply||'Проверка завершена.');snowAiStatus.textContent='Проверка завершена.';}
+ catch(error){snowAiStatus.textContent=error.message;}
+});
+document.getElementById('snowAiPropose').addEventListener('click',async()=>{
+ const path=document.getElementById('snowAiPath').value.trim();
+ const find=document.getElementById('snowAiFind').value;
+ const replace=document.getElementById('snowAiReplace').value;
+ if(!path||!find){snowAiStatus.textContent='Укажи путь к файлу и точный фрагмент для поиска.';return;}
+ snowAiStatus.textContent='Проверяю фрагмент в GitHub…';snowAiProposal.style.display='none';snowAiProposalToken=null;
+ try{
+  const data=await snowAiRequest('propose',{path,find,replace});
+  snowAiWrite(data.reply||'Изменение подготовлено.');
+  if(data.proposal){snowAiProposalToken=data.proposal;document.getElementById('snowAiFiles').textContent=data.summary||('Файл: '+path+'\nНайдено точное совпадение.');snowAiProposal.style.display='block';}
+  snowAiStatus.textContent=data.proposal?'Проверь изменение перед подтверждением.':'Нет изменений.';
+ }catch(error){snowAiStatus.textContent=error.message;}
+});
 document.getElementById('snowAiApply').addEventListener('click',async()=>{
  if(!snowAiProposalToken)return;
- const button=document.getElementById('snowAiApply');button.disabled=true;snowAiStatus.textContent='Создаю отдельный Pull Request…';
+ const button=document.getElementById('snowAiApply');button.disabled=true;snowAiStatus.textContent='Создаю Pull Request…';
  try{
   const data=await snowAiRequest('apply',{proposal:snowAiProposalToken});
   snowAiWrite(data.reply||'Pull Request создан.');
   if(data.pullRequest?.url){const link=document.createElement('a');link.href=data.pullRequest.url;link.target='_blank';link.rel='noopener';link.textContent='Открыть Pull Request #'+data.pullRequest.number;link.style.display='block';link.style.marginTop='10px';link.style.color='#8bd8ff';snowAiLog.appendChild(link);}
-  snowAiProposalToken=null;snowAiProposal.style.display='none';snowAiStatus.textContent='Готово. Проверь Pull Request перед объединением.';
+  snowAiProposalToken=null;snowAiProposal.style.display='none';snowAiStatus.textContent='Готово. Проверь Pull Request и только потом объединяй его.';
  }catch(error){snowAiStatus.textContent=error.message;}
  finally{button.disabled=false;}
 });
