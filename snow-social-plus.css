@@ -1,0 +1,42 @@
+/* SNOWATMOSFER 3.0 — shared premium glass UI, tuned for mobile/WebView. */
+:root{--sa-glass:rgba(13,31,55,.72);--sa-border:rgba(177,224,255,.17);--sa-ice:#dff6ff;--sa-muted:#9db8d0;--sa-glow:0 18px 55px rgba(0,0,0,.24)}
+.sa-quickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.sa-quickbar a,.sa-quickbar button{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--sa-border);border-radius:13px;background:linear-gradient(145deg,rgba(180,225,255,.12),rgba(255,255,255,.035));color:#e7f7ff;font-size:12px;font-weight:750;text-decoration:none;cursor:pointer}
+.sa-quickbar a:focus-visible,.sa-quickbar button:focus-visible,.sa-command button:focus-visible{outline:2px solid #9cddff;outline-offset:3px}
+.sa-quickbar a:hover,.sa-quickbar button:hover{border-color:#9cddff88;background:rgba(112,190,240,.18)}
+.sa-dashboard{margin:22px auto 38px;width:min(1160px,calc(100% - 40px));padding:22px;border:1px solid var(--sa-border);border-radius:26px;background:linear-gradient(145deg,rgba(20,53,82,.82),rgba(7,22,40,.86));box-shadow:var(--sa-glow)}
+.sa-dashboard-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:16px}
+.sa-dashboard h2{margin:0;color:#f0f9ff;font-size:clamp(22px,3vw,30px);letter-spacing:-.8px}
+.sa-dashboard p{margin:6px 0 0;color:#a9c4d9;font-size:12px}
+.sa-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sa-dash-card{display:flex;flex-direction:column;gap:9px;min-height:128px;padding:16px;border:1px solid rgba(190,229,255,.14);border-radius:18px;background:rgba(255,255,255,.045);color:#eff9ff;text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.sa-dash-card:hover{border-color:#8bd7ff77;background:rgba(118,193,238,.12);transform:translateY(-2px)}
+.sa-dash-icon{font-size:24px}.sa-dash-card b{font-size:13px}.sa-dash-card small{color:#a9c4d9;font-size:11px;line-height:1.45}
+.sa-command{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 24px;background:rgba(1,8,18,.76);backdrop-filter:blur(12px)}
+.sa-command.open{display:flex}
+.sa-command-box{width:min(560px,100%);overflow:hidden;border:1px solid #9ddcff55;border-radius:22px;background:linear-gradient(145deg,#102b48,#07182c);box-shadow:0 30px 100px #0009}
+.sa-command-top{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #ffffff17}
+.sa-command-top input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f0f9ff;font:15px system-ui}
+.sa-command-list{display:grid;gap:5px;padding:9px}
+.sa-command-list button{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:0;border-radius:12px;background:transparent;color:#eaf7ff;text-align:left;font:700 13px system-ui;cursor:pointer}
+.sa-command-list button:hover{background:#8bdcff1c}
+.sa-command-hint{padding:0 16px 14px;color:#8eacc5;font:11px system-ui}
+.sa-top-btn{border:1px solid var(--sa-border);border-radius:12px;padding:9px 12px;background:#ffffff0a;color:#dff5ff;font-size:12px;font-weight:750;cursor:pointer}
+.sa-top-btn:hover{background:#8bdcff20}
+@media(max-width:850px){.sa-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sa-dashboard{width:calc(100% - 24px);padding:16px;border-radius:20px}.sa-dashboard-grid{gap:8px}.sa-dash-card{min-height:116px;padding:12px}.sa-dashboard-head{align-items:flex-start;flex-direction:column}.sa-quickbar{gap:6px}.sa-quickbar a,.sa-quickbar button{padding:9px 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.sa-dash-card{transition:none}.sa-dash-card:hover{transform:none}}
+/* Messenger visual refinement: deeper panels, readable bubbles and responsive controls. */
+body:has(#community) .layout{gap:16px}
+body:has(#community) #socialNav{border-color:var(--sa-border);box-shadow:var(--sa-glow)}
+body:has(#community) .panel{border-color:var(--sa-border)}
+body:has(#community) .viewhead{border-bottom:1px solid rgba(177,224,255,.12)}
+body:has(#community) .composer{border-top:1px solid rgba(177,224,255,.12)}
+body:has(#community) .composer input,body:has(#community) .composer textarea{border-color:#a8dcff25;background:rgba(3,15,29,.62)}
+body:has(#community) .navbtn{border-radius:13px;transition:background .15s,border-color .15s}
+body:has(#community) .navbtn.active{background:linear-gradient(110deg,rgba(102,190,245,.22),rgba(120,150,255,.12));border-color:#8bdcff44}
+body:has(#community) .msg .bubble{border:1px solid rgba(175,224,255,.12);box-shadow:0 8px 25px rgba(0,0,0,.12)}
+body:has(#community) .msg.mine .bubble{background:linear-gradient(145deg,#164c70,#123753)}
+body:has(#community) .member-profile-card{border:1px solid #9cddff55;box-shadow:0 28px 90px #0009}
+@media(max-width:760px){body:has(#community) .sa-quickbar{margin-bottom:12px}body:has(#community) .sa-quickbar a,body:has(#community) .sa-quickbar button{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){body:has(#community) .navbtn{transition:none}}
