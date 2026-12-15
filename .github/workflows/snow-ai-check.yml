@@ -1,11 +1,17 @@
-name: Check SNOW Helper Worker
+name: Check SNOWATMOSFER JavaScript
 on:
   pull_request:
     paths:
       - "snow-ai-server/**"
+      - "index.html"
+      - "messenger.html"
+      - "check-inline-js.cjs"
   push:
     paths:
       - "snow-ai-server/**"
+      - "index.html"
+      - "messenger.html"
+      - "check-inline-js.cjs"
 jobs:
   syntax:
     runs-on: ubuntu-latest
@@ -16,3 +22,5 @@ jobs:
           node-version: 22
       - name: Check Worker JavaScript syntax
         run: node --check snow-ai-server/src/index.js
+      - name: Check inline JavaScript in site pages
+        run: node check-inline-js.cjs
