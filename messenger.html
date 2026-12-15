@@ -710,7 +710,7 @@ html[data-ui-mode="dark"] #dmView .dm-back{background:#1d405c!important;color:#c
   <div class="status" id="memberPageFeedback" role="status"></div>
  </div>
 </section>
-<section class="view" id="feed"><div class="viewhead"><h2>Лента сообщества</h2><span class="hint">Новые публикации сверху</span></div><form class="feedform" id="postForm"><label for="postImage">Создать публикацию · выбери фото</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать фото ✦</button><div class="status">PNG, JPG или WEBP · до 5 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
+<section class="view" id="feed"><div class="viewhead"><h2>Лента сообщества</h2><span class="hint">Новые публикации сверху</span></div><div class="feed-toolbar"><div><b>Твоя лента</b><span>Фото, видео и моменты друзей</span></div><button type="button" class="feed-mode-btn" id="tiktokModeBtn" aria-pressed="false">▶ Режим видео</button></div><form class="feedform" id="postForm"><label for="postImage">Создать публикацию · фото или видео</label><input id="postImage" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime" required><label for="postCaption" style="margin-top:10px">Подпись (необязательно)</label><textarea class="field" id="postCaption" rows="2" maxlength="500" placeholder="Что хочешь рассказать?" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);padding:11px;outline:none"></textarea><button class="send" id="postButton" type="submit">Опубликовать ✦</button><div class="status">Фото до 5 МБ · видео MP4 / WebM / MOV до 50 МБ</div></form><div class="posts" id="posts"><div class="empty">Загружаем публикации…</div></div></section>
 <section class="view" id="addFriendView"><div class="viewhead"><h2>＋ Добавить друга</h2><span class="hint">Найди участника по его ID</span></div><div class="friend-tab-card"><div class="friend-tab-icon">❄</div><h3>Добавь человека в друзья</h3><p>Вставь его постоянный ID. После принятия запроса откроется личный чат.</p><div class="friendadd friendadd-large"><input id="friendIdInput" maxlength="32" placeholder="Например, player_123456"><button id="addFriendBtn" type="button">Отправить запрос ↗</button></div><div class="status" id="friendStatus"></div></div><div class="requests-panel"><div class="requests-title">Заявки в друзья <span class="requests-count" id="friendRequestsCount">0</span></div><div id="friendRequestsList" class="friend-requests"><div class="hint">Загружаем заявки…</div></div></div><h3 class="friends-heading">Твои друзья</h3><div class="friendlist friendlist-grid" id="friendListTab"><div class="hint">Загружаем друзей…</div></div></section>
 <section class="view" id="inboxView"><div class="inbox-head"><h2 class="inbox-title">Чаты</h2><button class="inbox-icon" id="newChatButton" type="button" title="Создать чат" aria-label="Создать чат">✎</button></div><div class="inbox-settings"><label><input class="inbox-switch" id="winterToggle" type="checkbox" checked> Зимняя атмосфера</label><label>Фон <select id="winterStyle"><option value="tree-snow">Ёлка + снег</option><option value="snow">Только снег</option><option value="clean">Чистый фон</option><option value="night">Ночной режим</option></select></label></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам и сообщениям" autocomplete="off"></label><div class="inbox-list" id="inboxList"><div class="inbox-empty">Загружаем чаты…</div></div></section><section class="view" id="dmView"><div class="dmhead"><div style="display:flex;align-items:center;gap:10px"><button class="dm-back" id="dmBack" type="button">←</button><div class="dm-person"><div class="dm-person-avatar" id="dmAvatar">?</div><div><h2 id="dmTitle" style="margin:0">Личные чаты</h2><span class="hint" id="dmSub">Выбери друга слева</span></div></div></div><div class="dm-call-actions"><button class="dm-call-btn" id="startAudioCall" type="button" title="Аудиозвонок" aria-label="Аудиозвонок" hidden>☎</button><button class="dm-call-btn" id="startVideoCall" type="button" title="Видеозвонок" aria-label="Видеозвонок" hidden>▣</button><button class="subtle" id="blockFriendBtn" type="button" hidden>Скрыть</button></div></div><div class="dmstream" id="dmMessages"><div class="empty">Добавь друга по его постоянному ID.</div></div><form class="composer" id="dmForm"><textarea id="dmInput" maxlength="1500" rows="1" placeholder="Личное сообщение…" required disabled></textarea><button class="send" id="dmSend" type="submit" disabled>Отправить ↗</button></form><div class="status" id="dmStatus">Личные сообщения доступны друзьям.</div></section><section class="view" id="aiView"><div class="viewhead"><div><h2>✧ AI-помощник</h2><span class="hint">Личный ИИ-помощник SNOWATMOSFER</span></div><button class="subtle" id="aiClear" type="button">Новый диалог</button></div><div class="ai-shell"><div class="ai-welcome" id="aiWelcome"><div class="ai-orb">✧</div><h3>Привет! Я AI-помощник SNOWATMOSFER.</h3><p>Могу помочь с идеями, кодом, объяснениями и вопросами по сайту.</p><div class="ai-suggestions"><button type="button" data-ai-prompt="Помоги улучшить мой сайт SNOWATMOSFER.">Улучшить сайт</button><button type="button" data-ai-prompt="Объясни сложную тему простыми словами.">Объяснить тему</button><button type="button" data-ai-prompt="Помоги написать код и найти ошибку.">Помочь с кодом</button></div></div><div class="ai-messages" id="aiMessages" aria-live="polite"></div><div class="ai-status" id="aiStatus">Диалог сохраняется в этом браузере.</div><form class="ai-composer" id="aiForm"><textarea id="aiInput" rows="1" maxlength="6000" placeholder="Напиши сообщение ИИ-помощнику…" required></textarea><button type="submit" id="aiSend" aria-label="Отправить сообщение">↑</button></form><div class="ai-disclaimer">Ответы через защищённый сервер SNOWATMOSFER · доступен участникам после входа.</div></div></section></section>
 </div>
@@ -1510,46 +1510,146 @@ async function sendMessage(event){
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
  }
  let lastPostRows=[];
+let postEngagement={likes:{},comments:{},reposts:{},liked:{},reposted:{}};
+let activeCommentsPost=null,commentRows=[],commentLikeState={},tiktokMode=false,videoObserver=null;
+function ensureFeedTools(){
+ const mode=$('tiktokModeBtn');
+ if(mode&&!mode.dataset.ready){mode.dataset.ready='1';mode.addEventListener('click',()=>{tiktokMode=!tiktokMode;mode.classList.toggle('active',tiktokMode);mode.setAttribute('aria-pressed',String(tiktokMode));mode.textContent=tiktokMode?'▣ Обычная лента':'▶ Режим видео';$('posts').classList.toggle('tiktok-feed',tiktokMode);observeTikTokVideos();});}
+ if(!$('postCommentsDialog')){
+  const modal=document.createElement('div');modal.id='postCommentsDialog';modal.className='snow-comments-overlay';modal.hidden=true;
+  modal.innerHTML='<section class="snow-comments-panel" role="dialog" aria-modal="true" aria-labelledby="snowCommentsTitle"><header class="snow-comments-head"><div><h3 id="snowCommentsTitle">Комментарии</h3><span id="snowCommentsCount">Обсуждение публикации</span></div><button type="button" class="snow-comments-close" aria-label="Закрыть">×</button></header><div class="snow-comments-list" id="snowCommentsList"><div class="empty">Загружаем комментарии…</div></div><form class="snow-comment-form" id="snowCommentForm"><input id="snowCommentInput" maxlength="1000" placeholder="Напиши комментарий…" required><button type="submit">Отправить</button></form></section>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.snow-comments-close'))closePostComments();});
+  $('snowCommentForm').addEventListener('submit',submitPostComment);
+  $('snowCommentsList').addEventListener('click',async e=>{const b=e.target.closest('[data-comment-like]');if(b)await toggleCommentLike(b.dataset.commentLike);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('postCommentsDialog').hidden)closePostComments();});
+ }
+}
+async function loadPostEngagement(rows){
+ const ids=(rows||[]).map(p=>p.id);postEngagement={likes:{},comments:{},reposts:{},liked:{},reposted:{}};
+ if(!ids.length)return;
+ const [likes,comments,reposts]=await Promise.all([
+  sb.from('community_post_likes').select('post_id,user_id').in('post_id',ids),
+  sb.from('community_post_comments').select('id,post_id').in('post_id',ids),
+  sb.from('community_post_reposts').select('post_id,user_id').in('post_id',ids)
+ ]);
+ if(likes.error)console.warn('Post likes (run snow-feed-social.sql):',likes.error.message);
+ else (likes.data||[]).forEach(x=>{postEngagement.likes[x.post_id]=(postEngagement.likes[x.post_id]||0)+1;if(user&&x.user_id===user.id)postEngagement.liked[x.post_id]=true;});
+ if(comments.error)console.warn('Post comments (run snow-feed-social.sql):',comments.error.message);
+ else (comments.data||[]).forEach(x=>postEngagement.comments[x.post_id]=(postEngagement.comments[x.post_id]||0)+1);
+ if(reposts.error)console.warn('Post reposts (run snow-feed-social.sql):',reposts.error.message);
+ else (reposts.data||[]).forEach(x=>{postEngagement.reposts[x.post_id]=(postEngagement.reposts[x.post_id]||0)+1;if(user&&x.user_id===user.id)postEngagement.reposted[x.post_id]=true;});
+}
+function observeTikTokVideos(){
+ if(videoObserver){videoObserver.disconnect();videoObserver=null;}
+ const videos=[...document.querySelectorAll('#posts.tiktok-feed video[data-feed-video]')];
+ if(!tiktokMode){videos.forEach(v=>v.pause());return;}
+ videoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const v=entry.target;
+  if(entry.isIntersecting&&entry.intersectionRatio>=0.68){videos.forEach(other=>{if(other!==v)other.pause();});v.muted=true;const play=v.play();if(play&&play.catch)play.catch(()=>{});}
+  else v.pause();
+ }),{root:$('posts'),threshold:[0,0.35,0.68,0.9]});
+ videos.forEach(v=>videoObserver.observe(v));
+}
 function renderPosts(rows){
- lastPostRows=rows||[];
+ lastPostRows=rows||[];ensureFeedTools();
  const box=$('posts');
  if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">📷</span>Пока нет публикаций. Поделись первым моментом!</div>';return;}
- box.innerHTML=rows.map(p=>'<article class="post"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+'<img src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy">'+(canDeleteContent(p)?'<div class="post-actions"><button class="delete-action" data-delete-post="'+esc(p.id)+'" type="button">Удалить публикацию</button></div>':'')+'</article>').join('');
+ box.innerHTML=rows.map(p=>{
+  const isVideo=(p.media_type||'image')==='video';
+  const media=isVideo?'<video class="post-media post-video" data-feed-video controls playsinline preload="metadata" muted src="'+esc(p.image_url)+'"></video>':'<button type="button" class="post-image-open" data-post-comments="'+esc(p.id)+'" aria-label="Открыть комментарии к фото"><img class="post-media" src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy"></button>';
+  const liked=!!postEngagement.liked[p.id],reposted=!!postEngagement.reposted[p.id];
+  return '<article class="post" data-post-card="'+esc(p.id)+'"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+media+'<div class="post-social-actions"><button type="button" class="post-social-btn '+(liked?'is-active':'')+'" data-post-like="'+esc(p.id)+'" aria-pressed="'+liked+'">♥ <span>Нравится</span> <b>'+ (postEngagement.likes[p.id]||0)+'</b></button><button type="button" class="post-social-btn" data-post-comments="'+esc(p.id)+'">▤ <span>Комментарии</span> <b>'+(postEngagement.comments[p.id]||0)+'</b></button><button type="button" class="post-social-btn '+(reposted?'is-active':'')+'" data-post-repost="'+esc(p.id)+'" aria-pressed="'+reposted+'">↗ <span>Репост</span> <b>'+(postEngagement.reposts[p.id]||0)+'</b></button></div>'+(canDeleteContent(p)?'<div class="post-actions"><button class="delete-action" data-delete-post="'+esc(p.id)+'" type="button">Удалить публикацию</button></div>':'')+'</article>';
+ }).join('');
+ observeTikTokVideos();
 }
 async function loadPosts(){
- const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at').order('created_at',{ascending:false}).limit(30);
- if(error){console.error(error);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации. Проверь настройку базы.</div>';return;}
- await cacheProfiles(data||[]);renderPosts(data||[]);
+ const {data,error}=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at').order('created_at',{ascending:false}).limit(40);
+ if(error){console.error(error);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации. Выполни миграцию snow-feed-social.sql в Supabase.</div>';return;}
+ await cacheProfiles(data||[]);await loadPostEngagement(data||[]);renderPosts(data||[]);
+}
+async function togglePostLike(id){
+ if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
+ const exists=!!postEngagement.liked[id];
+ const result=exists?await sb.from('community_post_likes').delete().eq('post_id',id).eq('user_id',user.id):await sb.from('community_post_likes').insert({post_id:id,user_id:user.id});
+ if(result.error){console.error(result.error);toast('Не удалось изменить лайк. Проверь миграцию ленты.');return;}
+ await loadPosts();
+}
+async function togglePostRepost(id){
+ if(!user)return toast('Войди в аккаунт, чтобы сделать репост.');
+ const exists=!!postEngagement.reposted[id];
+ const result=exists?await sb.from('community_post_reposts').delete().eq('post_id',id).eq('user_id',user.id):await sb.from('community_post_reposts').insert({post_id:id,user_id:user.id});
+ if(result.error){console.error(result.error);toast('Не удалось сделать репост.');return;}
+ toast(exists?'Репост отменён.':'Ты поделился публикацией.');
+ await loadPosts();
+}
+async function openPostComments(id){
+ ensureFeedTools();activeCommentsPost=id;$('postCommentsDialog').hidden=false;document.body.classList.add('snow-comments-open');$('snowCommentInput').focus();await loadPostComments(id);
+}
+function closePostComments(){const modal=$('postCommentsDialog');if(modal)modal.hidden=true;document.body.classList.remove('snow-comments-open');activeCommentsPost=null;}
+async function loadPostComments(id){
+ $('snowCommentsList').innerHTML='<div class="empty">Загружаем комментарии…</div>';
+ const {data,error}=await sb.from('community_post_comments').select('id,post_id,user_id,author_name,author_role,body,created_at').eq('post_id',id).order('created_at',{ascending:true}).limit(200);
+ if(error){console.error(error);$('snowCommentsList').innerHTML='<div class="empty">Не удалось загрузить комментарии. Проверь SQL-миграцию.</div>';return;}
+ commentRows=data||[];const ids=commentRows.map(x=>x.id);commentLikeState={};
+ if(ids.length){const likes=await sb.from('community_comment_likes').select('comment_id,user_id').in('comment_id',ids);if(likes.error)console.warn('Comment likes:',likes.error.message);else (likes.data||[]).forEach(x=>{commentLikeState[x.comment_id]=(commentLikeState[x.comment_id]||{count:0,mine:false});commentLikeState[x.comment_id].count++;if(user&&x.user_id===user.id)commentLikeState[x.comment_id].mine=true;});}
+ $('snowCommentsCount').textContent=commentRows.length+' комментариев';
+ if(!commentRows.length){$('snowCommentsList').innerHTML='<div class="empty">Пока нет комментариев. Начни обсуждение!</div>';return;}
+ $('snowCommentsList').innerHTML=commentRows.map(x=>{const st=commentLikeState[x.id]||{count:0,mine:false};return '<article class="snow-comment"><div class="snow-comment-meta"><b>'+esc(x.author_name||'Участник')+'</b>'+roleBadge(x.author_role)+'<time>'+esc(formatTime(x.created_at))+'</time></div><p>'+esc(x.body)+'</p><button type="button" class="snow-comment-like '+(st.mine?'is-active':'')+'" data-comment-like="'+esc(x.id)+'" aria-pressed="'+st.mine+'">♥ '+st.count+'</button></article>';}).join('');
+}
+async function submitPostComment(event){
+ event.preventDefault();if(!user||!activeCommentsPost)return;
+ const input=$('snowCommentInput'),body=input.value.trim();if(!body)return;
+ const button=$('snowCommentForm').querySelector('button');button.disabled=true;
+ const {error}=await sb.from('community_post_comments').insert({post_id:activeCommentsPost,user_id:user.id,body});
+ button.disabled=false;
+ if(error){console.error(error);toast('Не удалось отправить комментарий.');return;}
+ input.value='';await Promise.all([loadPostComments(activeCommentsPost),loadPosts()]);
+}
+async function toggleCommentLike(id){
+ if(!user)return toast('Войди в аккаунт, чтобы лайкать комментарии.');
+ const exists=!!commentLikeState[id]?.mine;
+ const result=exists?await sb.from('community_comment_likes').delete().eq('comment_id',id).eq('user_id',user.id):await sb.from('community_comment_likes').insert({comment_id:id,user_id:user.id});
+ if(result.error){console.error(result.error);toast('Не удалось поставить лайк комментарию.');return;}
+ if(activeCommentsPost)await loadPostComments(activeCommentsPost);
 }
 async function publishPost(event){
  event.preventDefault();if(!user)return;
  const original=$('postImage').files[0],caption=$('postCaption').value.trim();
- if(!original){toast('Сначала выбери фотографию.');return;}
- if(!original.type.startsWith('image/')||original.size>40*1024*1024){toast('Выбери фото до 40 МБ.');return;}
- const button=$('postButton');button.disabled=true;button.textContent='Сжимаем фото…';
+ if(!original){toast('Сначала выбери фото или видео.');return;}
+ const isVideo=original.type.startsWith('video/');
+ const allowedVideo=['video/mp4','video/webm','video/quicktime'];
+ if(isVideo&&!allowedVideo.includes(original.type)){toast('Поддерживаются MP4, WebM и MOV.');return;}
+ if(!isVideo&&!original.type.startsWith('image/')){toast('Выбери фото или видео.');return;}
+ if(original.size>(isVideo?50:40)*1024*1024){toast(isVideo?'Видео должно быть не больше 50 МБ.':'Фото должно быть не больше 40 МБ.');return;}
+ const button=$('postButton');button.disabled=true;button.textContent=isVideo?'Загружаем видео…':'Сжимаем фото…';
  try{
-  const file=await prepareChatImage(original);
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('После сжатия фото должно быть не больше 5 МБ. Попробуй другое изображение.');
+  let file=original,ext='';
+  if(!isVideo){
+   file=await prepareChatImage(original);
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('После сжатия фото должно быть не больше 5 МБ.');
+   ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  }else ext=original.type==='video/webm'?'webm':original.type==='video/quicktime'?'mov':'mp4';
   button.textContent='Загружаем…';
-  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const bucket=sb.storage.from('community-images');
+  const bucket=sb.storage.from(isVideo?'community-videos':'community-images');
   const upload=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
-  if(upload.error)throw new Error('Не удалось загрузить фото: '+upload.error.message);
+  if(upload.error)throw new Error('Не удалось загрузить файл: '+upload.error.message);
   const publicData=bucket.getPublicUrl(path).data;
-  const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path});
+  const {error}=await sb.from('community_posts').insert({user_id:user.id,caption,image_url:publicData.publicUrl,storage_path:path,media_type:isVideo?'video':'image'});
   if(error){await bucket.remove([path]);throw error;}
-  $('postForm').reset();toast('Публикация добавлена!');await loadPosts();
- }catch(error){console.error(error);toast(error?.message||'Не удалось опубликовать фото.');}
- finally{button.disabled=false;button.textContent='Опубликовать фото ✦';}
+  $('postForm').reset();toast(isVideo?'Видео опубликовано!':'Публикация добавлена!');await loadPosts();
+ }catch(error){console.error(error);toast(error?.message||'Не удалось опубликовать файл.');}
+ finally{button.disabled=false;button.textContent='Опубликовать ✦';}
 }
+
 function subscribe(){
  if(messageChannel)sb.removeChannel(messageChannel);
  if(feedChannel)sb.removeChannel(feedChannel);
  if(inboxChannel)sb.removeChannel(inboxChannel);
  inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).on('postgres_changes',{event:'*',schema:'public',table:'community_friend_requests'},payload=>{const row=payload.new||payload.old;if(row&&(row.requester_id===user.id||row.addressee_id===user.id)){loadSocial().then(loadInbox);}}).subscribe();
  messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>loadMessages()).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(historyRows.length)decorateMessages(historyRows);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Связь Realtime недоступна — чат обновляется автоматически.',false);}});
-  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
+  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_likes'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_reposts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'community_post_comments'},()=>{loadPosts();if(activeCommentsPost)loadPostComments(activeCommentsPost);}).on('postgres_changes',{event:'*',schema:'public',table:'community_comment_likes'},()=>{if(activeCommentsPost)loadPostComments(activeCommentsPost);}).subscribe();
 }
 function updateAccountCard(u){
  user=u;
@@ -1627,14 +1727,19 @@ async function deleteCommunityPost(id){
  const {data:deleted,error}=await sb.from('community_posts').delete().eq('id',id).select('id');
  if(error||!deleted?.length){console.error('Post delete failed:',error);toast('Удаление не выполнено: '+(error?.message||'база не разрешила удалить эту публикацию'));return;}
  lastPostRows=lastPostRows.filter(p=>String(p.id)!==String(id));renderPosts(lastPostRows);
- if(row.storage_path){const removed=await sb.storage.from('community-images').remove([row.storage_path]);if(removed.error)console.warn('Post image cleanup failed:',removed.error);}
+ if(row.storage_path){const removed=await sb.storage.from((row.media_type||'image')==='video'?'community-videos':'community-images').remove([row.storage_path]);if(removed.error)console.warn('Post media cleanup failed:',removed.error);}
  toast(row.user_id===user.id?'Твоя публикация удалена.':'Публикация удалена модератором.');
 }
 $('messages').addEventListener('click',async e=>{
  const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
  const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');
 });
-$('posts').addEventListener('click',async e=>{const b=e.target.closest('[data-delete-post]');if(b)await deleteCommunityPost(b.dataset.deletePost);});
+$('posts').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-delete-post]');if(del){await deleteCommunityPost(del.dataset.deletePost);return;}
+ const like=e.target.closest('[data-post-like]');if(like){await togglePostLike(like.dataset.postLike);return;}
+ const repost=e.target.closest('[data-post-repost]');if(repost){await togglePostRepost(repost.dataset.postRepost);return;}
+ const comments=e.target.closest('[data-post-comments]');if(comments){await openPostComments(comments.dataset.postComments);return;}
+});
 
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
@@ -2168,6 +2273,50 @@ body:before{opacity:.055;background-size:46px 46px}
 
 <script src="snow-atmosphere.js" defer></script>
 <script src="snow-social-plus.js?v=3.1.0" defer></script>
+
+<style id="snow-feed-social-video">
+.feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#153754aa,#0b2036aa)}
+.feed-toolbar b,.feed-toolbar span{display:block}.feed-toolbar b{font-size:14px}.feed-toolbar span{font-size:11px;color:var(--muted);margin-top:3px}
+.feed-mode-btn{border:1px solid #6ebbe8;border-radius:12px;padding:10px 13px;background:#153e5c;color:#eaf8ff;font-weight:800;cursor:pointer}
+.feed-mode-btn.active{background:#087fca;border-color:#42baff}
+.post-social-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.post-social-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#ffffff08;color:var(--text);font-size:11px;font-weight:750;cursor:pointer}
+.post-social-btn b{font-variant-numeric:tabular-nums}.post-social-btn.is-active{color:#ff789b;border-color:#ff789b77;background:#ff789b13}
+.post-image-open{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.post .post-media{display:block;width:100%;max-height:440px;object-fit:contain;background:#020b16;border-radius:12px}
+.post-video{max-height:560px}
+.posts.tiktok-feed{display:flex;flex-direction:column;gap:14px;height:min(78vh,900px);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:4px 5px 16px}
+.posts.tiktok-feed .post{flex:0 0 min(75vh,840px);min-height:480px;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;padding:16px}
+.posts.tiktok-feed .post .post-media{flex:1;min-height:0;max-height:none;object-fit:contain}
+.posts.tiktok-feed .post .post-video{width:100%;height:100%;aspect-ratio:9/16;background:#02060c}
+.posts.tiktok-feed .post .post-image-open{flex:1;min-height:0;display:grid;place-items:center}
+.posts.tiktok-feed .post .post-image-open img{height:100%;max-height:none;object-fit:contain}
+.snow-comments-overlay{position:fixed;inset:0;z-index:10020;display:flex;align-items:flex-end;justify-content:center;padding:18px;background:#020914b8;backdrop-filter:blur(8px)}
+.snow-comments-overlay[hidden]{display:none}
+.snow-comments-panel{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(82vh,820px);border:1px solid #77bde855;border-radius:22px;background:linear-gradient(155deg,#1d3042,#101e2d);color:#eff8ff;box-shadow:0 25px 90px #0009;overflow:hidden}
+.snow-comments-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #ffffff19}
+.snow-comments-head h3{margin:0;font-size:17px}.snow-comments-head span{display:block;color:#9eb8ce;font-size:11px;margin-top:4px}
+.snow-comments-close{width:36px;height:36px;border:1px solid #7bbde655;border-radius:50%;background:#ffffff0b;color:#eff8ff;font-size:24px;cursor:pointer}
+.snow-comments-list{flex:1;min-height:130px;overflow:auto;padding:12px 16px}
+.snow-comment{padding:12px 0;border-bottom:1px solid #ffffff16}
+.snow-comment-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px}.snow-comment-meta time{margin-left:auto;color:#8da9c0;font-size:10px}
+.snow-comment p{margin:8px 0;color:#e7f2fa;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.snow-comment-like{border:1px solid #ffffff22;border-radius:10px;background:#ffffff09;color:#b9d4e8;padding:6px 10px;font-size:11px;cursor:pointer}
+.snow-comment-like.is-active{color:#ff789b;border-color:#ff789b66}
+.snow-comment-form{display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff19;background:#0b1928}
+.snow-comment-form input{flex:1;min-width:0;border:1px solid #45627b;border-radius:12px;padding:12px;background:#14283a;color:#eff8ff;outline:none}
+.snow-comment-form button{border:0;border-radius:12px;padding:0 15px;background:#168fe0;color:white;font-weight:800;cursor:pointer}
+body.snow-comments-open{overflow:hidden}
+html[data-ui-mode="light"] .snow-comments-panel{background:linear-gradient(155deg,#f8fcff,#e6f4ff);color:#173a55;border-color:#9bcce8}
+html[data-ui-mode="light"] .snow-comments-head{border-color:#b9d8eb}
+html[data-ui-mode="light"] .snow-comments-head span,html[data-ui-mode="light"] .snow-comment-meta time{color:#64859d}
+html[data-ui-mode="light"] .snow-comment p{color:#244d6b}
+html[data-ui-mode="light"] .snow-comment-form{background:#e8f4fc;border-color:#b9d8eb}
+html[data-ui-mode="light"] .snow-comment-form input{background:#fff;color:#173a55;border-color:#b1d1e6}
+@media(max-width:650px){.feed-toolbar{align-items:flex-start;flex-direction:column}.feed-mode-btn{width:100%}.posts.tiktok-feed{height:calc(100dvh - 210px);min-height:420px}.posts.tiktok-feed .post{flex-basis:calc(100dvh - 230px);min-height:390px;padding:12px}.snow-comments-overlay{padding:0}.snow-comments-panel{width:100%;max-height:88dvh;border-radius:22px 22px 0 0}}
+@media(prefers-reduced-motion:reduce){.posts.tiktok-feed{scroll-behavior:auto}}
+</style>
+
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
