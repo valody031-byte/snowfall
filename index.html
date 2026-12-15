@@ -606,6 +606,18 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
  .auth-box{max-height:none;margin:8px 0!important}
 }
 
+
+/* SNOWATMOSFER visual polish + low-power safeguards */
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #9bdcff!important;outline-offset:3px!important}
+.btn,.play,.iconbtn,.menu-btn{min-height:42px}
+.hero .lead{max-width:540px;text-wrap:pretty}
+.game,.feature,.download-panel,.cta{border-color:rgba(164,222,255,.2)}
+@media (hover:hover) and (pointer:fine){.game,.feature,.download-panel,.cta{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}.game:hover,.feature:hover{transform:translateY(-4px)}}
+@media(max-width:700px),(pointer:coarse){.hero{padding-top:28px}.section{padding-block:42px}.game,.feature,.download-panel,.cta{box-shadow:0 7px 20px rgba(0,0,0,.16)!important}.snow .flake{animation:none!important;display:none!important}.orb,.floating-card,.spark{animation:none!important}#snowProgress{height:2px!important}}
+html.performance-lite .snow .flake{display:none!important;animation:none!important}
+html.performance-lite .magic-trail{display:none!important}
+html.performance-lite .game,html.performance-lite .feature{transition:none!important}
+@media(prefers-reduced-motion:reduce){.btn,.game,.feature,.download-panel,.cta{transition:none!important}}
 </style>
 </head>
 <body>
@@ -756,15 +768,16 @@ body.light #scrollLensTop,body.light #scrollLensBottom{background-color:rgba(222
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // Three playable mini-games, rendered locally in canvas (no server required).
-const modal=document.getElementById('gameModal'), canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
+const modal=document.getElementById('gameModal'), canvas=document.getElementById('gameCanvas'), ctx=canvas?.getContext?.('2d')||null;
+if(!ctx)document.querySelectorAll('[data-game]').forEach(b=>{b.disabled=true;b.title='Мини-игры недоступны в этом браузере';});
 const overlay=document.getElementById('gameOverlay'), scoreEl=document.getElementById('gameScore');
-let mode='aurora',running=false,score=0,raf=0,last=0,objects=[],player={x:400,y:390},keys={},spawn=0;
+let mode='aurora',running=false,pausedForVisibility=false,score=0,raf=0,last=0,objects=[],player={x:400,y:390},keys={},spawn=0;
 const W=800,H=450;
 function openGame(name){mode=name==='Aurora Quest'?'aurora':name==='Ice Rush'?'rush':'midnight';document.getElementById('gameTitle').textContent=name;document.getElementById('gameHelp').textContent=mode==='aurora'?'Кликай по светящимся сферам, пока они не исчезли. Набери 15 очков!':mode==='rush'?'Управление: ← → или A / D. Уворачивайся от ледяных глыб и набирай очки.':'Управление: ← → или A / D. Лови снежинки корзиной, избегай тёмных льдин.';modal.classList.add('open');startScreen();}
 function startScreen(){stopGame();score=0;scoreEl.textContent='0';objects=[];player={x:400,y:390};draw();overlay.hidden=false;document.getElementById('overlayTitle').textContent='Готов играть?';document.getElementById('overlayText').textContent=mode==='aurora'?'Найди 15 сияющих сфер!':mode==='rush'?'Продержись как можно дольше!':'Поймай 20 снежинок!';document.getElementById('gameStart').textContent='Начать игру';}
-function stopGame(){running=false;cancelAnimationFrame(raf);}
+function stopGame(){running=false;pausedForVisibility=false;keys={};cancelAnimationFrame(raf);raf=0;}
 function finish(){stopGame();if(window.snowatmosferRecordGame)window.snowatmosferRecordGame(document.getElementById('gameTitle').textContent,score);overlay.hidden=false;document.getElementById('overlayTitle').textContent='Игра окончена!';document.getElementById('overlayText').textContent='Твой результат: '+score+' очков';document.getElementById('gameStart').textContent='Играть ещё';}
-function startGame(){score=0;scoreEl.textContent='0';objects=[];player={x:400,y:390};spawn=0;last=0;running=true;overlay.hidden=true;raf=requestAnimationFrame(loop);}
+function startGame(){if(!ctx)return;score=0;scoreEl.textContent='0';objects=[];player={x:400,y:390};spawn=0;last=0;pausedForVisibility=false;running=true;overlay.hidden=true;raf=requestAnimationFrame(loop);}
 function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,mode==='aurora'?'#174b78':'#15395c');g.addColorStop(1,'#061426');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<55;i++){let x=(i*137)%W,y=(i*71)%H;ctx.fillStyle='rgba(220,245,255,.55)';ctx.fillRect(x,y,2,2)}
  if(mode==='aurora'){objects.forEach(o=>{ctx.beginPath();ctx.arc(o.x,o.y,o.r+8,0,Math.PI*2);ctx.fillStyle='rgba(112,225,255,.15)';ctx.fill();ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fillStyle='#baf5ff';ctx.shadowColor='#69dfff';ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;});}
  else {objects.forEach(o=>{ctx.font='34px Arial';ctx.textAlign='center';ctx.fillText(o.bad?'🧊':'❄️',o.x,o.y)});ctx.font='48px Arial';ctx.textAlign='center';ctx.fillText(mode==='rush'?'🛷':'🧺',player.x,player.y+12);}
@@ -773,9 +786,9 @@ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67||1,2);last=t;
  if(mode==='aurora'){if(objects.length<5&&spawn>24){objects.push({x:35+Math.random()*730,y:45+Math.random()*300,r:13+Math.random()*8,life:260});spawn=0}objects.forEach(o=>o.life-=dt);objects=objects.filter(o=>o.life>0);}
  else {player.x+=((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0))*7*dt;player.x=Math.max(35,Math.min(765,player.x));if(spawn>Math.max(20,48-score*.25)){objects.push({x:30+Math.random()*740,y:-25,bad:mode==='rush'?Math.random()<.7:Math.random()<.25});spawn=0}objects.forEach(o=>o.y+= (mode==='rush'?4.4:3.4)*dt);for(let o of objects){if(o.y>350&&o.y<425&&Math.abs(o.x-player.x)<36){if(mode==='rush'&&o.bad){finish();return}if(mode==='midnight'&&!o.bad){o.hit=true;score+=1}else if(mode==='midnight'&&o.bad){finish();return}}}objects=objects.filter(o=>o.y<H+40&&!o.hit);if(mode==='rush')score+=Math.floor(dt);if(mode==='midnight'&&score>=20){finish();return}}
  scoreEl.textContent=score;if(mode==='aurora'&&score>=15){finish();return}draw();raf=requestAnimationFrame(loop);}
-canvas.addEventListener('click',e=>{if(!running||mode!=='aurora')return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;let i=objects.findIndex(o=>Math.hypot(o.x-x,o.y-y)<o.r+12);if(i>=0){objects.splice(i,1);score+=1;scoreEl.textContent=score;draw()}});
-canvas.addEventListener('pointermove',e=>{if(!running||mode==='aurora')return;let r=canvas.getBoundingClientRect();player.x=(e.clientX-r.left)*W/r.width;});
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight',' '].includes(e.key)&&modal.classList.contains('open'))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.key]=false);
+canvas?.addEventListener('click',e=>{if(!running||mode!=='aurora')return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;let i=objects.findIndex(o=>Math.hypot(o.x-x,o.y-y)<o.r+12);if(i>=0){objects.splice(i,1);score+=1;scoreEl.textContent=score;draw()}});
+canvas?.addEventListener('pointermove',e=>{if(!running||mode==='aurora')return;let r=canvas.getBoundingClientRect();player.x=(e.clientX-r.left)*W/r.width;});
+window.addEventListener('keydown',e=>{if(!running)return;keys[e.key]=true;if(['ArrowLeft','ArrowRight',' '].includes(e.key)&&modal.classList.contains('open'))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(running){running=false;pausedForVisibility=true;cancelAnimationFrame(raf);raf=0;}}else if(pausedForVisibility&&modal.classList.contains('open')){pausedForVisibility=false;running=true;last=0;raf=requestAnimationFrame(loop);}});
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.game)));
 document.getElementById('gameStart').addEventListener('click',startGame);
 document.getElementById('gameClose').addEventListener('click',()=>{stopGame();modal.classList.remove('open');});modal.addEventListener('click',e=>{if(e.target===modal){stopGame();modal.classList.remove('open')}});
@@ -802,10 +815,10 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 /* More visible, varied snowfall across the whole page */
 (()=>{const layer=document.querySelector('.snow');if(!layer)return;const symbols=['❄','✦','❅','·'];const count=matchMedia('(max-width: 700px)').matches?4:10;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='flake';f.textContent=symbols[i%symbols.length];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(7+Math.random()*12)+'px';f.style.opacity=(.25+Math.random()*.55).toFixed(2);f.style.animationDuration=(9+Math.random()*16)+'s';f.style.animationDelay=(-Math.random()*22)+'s';f.style.filter='blur('+(Math.random()*.35)+'px)';layer.appendChild(f);}})();
 /* Mountain hover: icy glow and tiny sparkling particles trailing the pointer */
-(()=>{const art=document.querySelector('.art');if(!art)return;let last=0;art.addEventListener('pointerenter',()=>art.classList.add('magic-hover'));art.addEventListener('pointerleave',()=>{art.classList.remove('magic-hover');const card=art.querySelector('.fc1');if(card)card.style.transform='';});art.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const now=performance.now();if(now-last<38)return;last=now;const r=art.getBoundingClientRect();const p=document.createElement('span');p.className='magic-trail';p.textContent=Math.random()>.45?'✦':'❄';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';p.style.setProperty('--tx',((Math.random()-.5)*34)+'px');art.appendChild(p);setTimeout(()=>p.remove(),900);});})();
+(()=>{const art=document.querySelector('.art');if(!art||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let last=0;art.addEventListener('pointerenter',()=>art.classList.add('magic-hover'));art.addEventListener('pointerleave',()=>{art.classList.remove('magic-hover');const card=art.querySelector('.fc1');if(card)card.style.transform='';});art.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const now=performance.now();if(now-last<38)return;last=now;const r=art.getBoundingClientRect();const p=document.createElement('span');p.className='magic-trail';p.textContent=Math.random()>.45?'✦':'❄';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';p.style.setProperty('--tx',((Math.random()-.5)*34)+'px');art.appendChild(p);setTimeout(()=>p.remove(),900);});})();
 
 /* Soft white cursor-follow glow */
-(()=>{let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
+(()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let raf=0,lastX=innerWidth/2,lastY=innerHeight/2;const move=e=>{lastX=e.clientX;lastY=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',lastX+'px');document.documentElement.style.setProperty('--my',lastY+'px');raf=0})};window.addEventListener('pointermove',move,{passive:true});})();
 
 
 /* Облачная авторизация SNOWATMOSFER через Supabase Auth */
@@ -1037,14 +1050,14 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
  const button=document.getElementById('effectsToggle');
  if(!button)return;
  const key='snowatmosfer-effects-reduced';
- let reduced=localStorage.getItem(key)==='true'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let reduced=false;try{reduced=localStorage.getItem(key)==='true'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
  const apply=()=>{
   document.documentElement.classList.toggle('effects-reduced',reduced);
   button.textContent=reduced?'Эффекты: выкл':'Эффекты: вкл';
   button.setAttribute('aria-pressed',String(reduced));
   button.title=reduced?'Включить анимации':'Уменьшить анимации';
  };
- button.addEventListener('click',()=>{reduced=!reduced;localStorage.setItem(key,String(reduced));apply();notify(reduced?'Анимации уменьшены':'Анимации включены');});
+ button.addEventListener('click',()=>{reduced=!reduced;try{localStorage.setItem(key,String(reduced));}catch{}apply();notify(reduced?'Анимации уменьшены':'Анимации включены');});
  apply();
 })();
 
@@ -1065,7 +1078,7 @@ document.getElementById('ownerEdit').addEventListener('click',()=>{const user=wi
 /* Premium glass magnifier + elastic edge response. */
 (()=> {
  const root=document.documentElement;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(pointer: coarse), (max-width: 700px)').matches)return;
  const top=document.createElement('div'),bottom=document.createElement('div');
  top.id='scrollLensTop';bottom.id='scrollLensBottom';document.body.append(top,bottom);
  let lastY=window.scrollY,lastTime=performance.now(),raf=0,fadeTimer=0,releaseTimer=0;
