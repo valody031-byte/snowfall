@@ -24,35 +24,3 @@ try{
  window.addEventListener('pagehide',stop,{once:true});
 }catch(_){/* Visual effects must never interrupt the site. */}
 })();
-
-/* Compact 3D magnifier: appears at screen center only while the page scrolls. */
-(()=>{'use strict';try{
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let lens=document.getElementById('sa-pointer-lens');
- if(!lens){lens=document.createElement('div');lens.id='sa-pointer-lens';lens.setAttribute('aria-hidden','true');document.body.appendChild(lens);}
- let lastY=scrollY,lastTime=performance.now(),raf=0,hideTimer=0;
- const showForScroll=()=>{
-  if(raf)return;
-  raf=requestAnimationFrame(()=>{
-   raf=0;
-   const now=performance.now(),y=scrollY,dt=Math.max(8,now-lastTime),delta=y-lastY;
-   lastY=y;lastTime=now;
-   if(Math.abs(delta)<.1)return;
-   const velocity=Math.max(-1,Math.min(1,delta/dt*1.65));
-   const tilt=Math.max(-12,Math.min(12,velocity*12));
-   const scale=1+Math.min(.055,Math.abs(velocity)*.055);
-   lens.style.left='50vw';lens.style.top='50vh';
-   lens.style.transform='translate3d(-50%,-50%,0) perspective(560px) rotateX('+(-tilt*.55)+'deg) rotateY('+(tilt*.8)+'deg) scale('+scale+')';
-   lens.classList.add('sa-lens-visible');
-   clearTimeout(hideTimer);
-   hideTimer=setTimeout(()=>{
-    lens.classList.remove('sa-lens-visible');
-    lens.style.transform='translate3d(-50%,-50%,0) perspective(560px) rotateX(0deg) rotateY(0deg) scale(.92)';
-   },320);
-  });
- };
- addEventListener('scroll',showForScroll,{passive:true});
- addEventListener('wheel',showForScroll,{passive:true});
- addEventListener('touchmove',showForScroll,{passive:true});
- addEventListener('blur',()=>lens.classList.remove('sa-lens-visible'));
- }catch(e){console.warn('SNOWATMOSFER scroll lens:',e);}})();
