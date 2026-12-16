@@ -85,3 +85,60 @@ html body #dmView .empty{
  html body #community>.panel:not(.socialnav){background:#102131!important}
  html body #dmView #dmMessages{border-radius:12px!important}
 }
+
+
+/* Theme-aware messenger surfaces: follow the user's selected uiMode instead of forcing one palette. */
+html[data-ui-mode="light"] body:has(#community) #community>.panel:not(#socialNav),
+html[data-ui-mode="light"] body:has(#community) #community>.panel:not(#socialNav) .view,
+html[data-ui-mode="light"] body:has(#community) #dmView,
+html[data-ui-mode="light"] body:has(#community) #dmView #dmMessages{
+ color:#20384b!important;
+ background:#f4faff!important;
+ background-image:linear-gradient(160deg,#f7fbff,#eaf5fc)!important;
+ border-color:#c8ddeb!important;
+}
+html[data-ui-mode="light"] body:has(#community) #dmView .dmhead{
+ color:#edf7ff!important;background:linear-gradient(110deg,#1d3448,#14283a)!important;
+ border-color:#36536a!important;
+}
+html[data-ui-mode="light"] body:has(#community) #dmView #dmTitle{color:#f4f9ff!important}
+html[data-ui-mode="light"] body:has(#community) #dmView #dmSub{color:#a9c1d5!important}
+html[data-ui-mode="light"] body:has(#community) #dmView .empty{
+ color:#536f84!important;background:#e8f4fb!important;border-color:#c9dfed!important;
+}
+html[data-ui-mode="light"] body:has(#community) #dmView .composer,
+html[data-ui-mode="light"] body:has(#community) #dmView #dmForm{
+ background:#e8f4fb!important;border-color:#c5ddeb!important;
+}
+html[data-ui-mode="light"] body:has(#community) #dmView #dmInput{
+ color:#20384b!important;background:#fff!important;border-color:#c5ddeb!important;
+}
+html[data-ui-mode="light"] body:has(#community) #dmView #dmInput::placeholder{color:#7891a4!important}
+html[data-ui-mode="dark"] body:has(#community) #community>.panel:not(#socialNav),
+html[data-ui-mode="dark"] body:has(#community) #community>.panel:not(#socialNav) .view,
+html[data-ui-mode="dark"] body:has(#community) #dmView,
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmMessages{
+ color:#eaf5ff!important;
+ background:#102131!important;
+ background-image:linear-gradient(160deg,#172b3d,#0d1b29)!important;
+ border-color:#35536b!important;
+}
+html[data-ui-mode="dark"] body:has(#community) #dmView .dmhead{
+ color:#edf7ff!important;background:linear-gradient(110deg,#1d3448,#14283a)!important;
+ border-color:#36536a!important;
+}
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmTitle{color:#f4f9ff!important}
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmSub{color:#a9c1d5!important}
+html[data-ui-mode="dark"] body:has(#community) #dmView .empty{
+ color:#b9cddd!important;background:linear-gradient(145deg,#1a3348,#14283a)!important;border-color:#38566e!important;
+}
+html[data-ui-mode="dark"] body:has(#community) #dmView .composer,
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmForm{
+ background:#172b3d!important;border-color:#35536b!important;
+}
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmInput{
+ color:#edf7ff!important;background:#0d1c2a!important;border-color:#3b5a72!important;
+}
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmInput::placeholder{color:#91a9bd!important}
+html[data-ui-mode="dark"] body:has(#community) #dmView #dmStatus{color:#9db6c9!important}
+html[data-ui-mode="light"] body:has(#community) #dmView #dmStatus{color:#607d92!important}
