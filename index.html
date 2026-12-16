@@ -1555,5 +1555,32 @@ body{
 @media(max-width:700px){body{background-attachment:scroll!important}}
 </style>
 
+
+<style id="snow-atmosphere-background-v3">
+html,body{background-color:#061426!important}
+body{
+ background-image:
+ radial-gradient(ellipse 42% 28% at 50% 2%,rgba(107,202,255,.28),transparent 72%),
+ radial-gradient(ellipse 34% 30% at 12% 22%,rgba(38,130,169,.22),transparent 75%),
+ radial-gradient(ellipse 38% 34% at 88% 30%,rgba(83,101,181,.20),transparent 75%),
+ radial-gradient(ellipse 80% 45% at 50% 100%,rgba(20,73,112,.34),transparent 75%),
+ linear-gradient(180deg,#061321 0%,#0a2037 43%,#071426 100%)!important;
+ background-attachment:fixed!important;background-size:cover!important;
+}
+body:before{
+ background:
+ radial-gradient(ellipse 48% 24% at 50% 0%,rgba(110,220,255,.12),transparent 75%),
+ radial-gradient(ellipse 30% 18% at 18% 16%,rgba(83,220,196,.08),transparent 75%),
+ radial-gradient(ellipse 35% 20% at 83% 19%,rgba(130,150,255,.09),transparent 75%),
+ radial-gradient(190px circle at var(--mx) var(--my),rgba(255,255,255,.11),rgba(235,249,255,.035) 32%,transparent 70%)!important;
+}
+body:after{opacity:.14!important;background-image:radial-gradient(rgba(220,245,255,.85) .7px,transparent .8px),linear-gradient(180deg,transparent 65%,rgba(1,8,18,.28))!important;background-size:42px 42px,100% 100%!important}
+body.light{background-image:radial-gradient(ellipse 42% 28% at 50% 2%,rgba(121,205,255,.35),transparent 72%),radial-gradient(ellipse 36% 32% at 12% 22%,rgba(109,196,211,.2),transparent 75%),radial-gradient(ellipse 38% 34% at 88% 30%,rgba(152,165,225,.2),transparent 75%),linear-gradient(180deg,#d9effc 0%,#e8f5ff 48%,#cfe5f5 100%)!important}
+.art{border-color:rgba(185,229,255,.25)!important;box-shadow:0 28px 90px rgba(0,0,0,.32),0 0 55px rgba(82,177,226,.09)!important}
+.game,.feature,.download-panel{-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15)}
+@media(max-width:700px){body{background-attachment:scroll!important}body:after{background-size:52px 52px,100% 100%!important}}
+@media(prefers-reduced-motion:reduce){body:before{transition:none!important}}
+</style>
+
 </body>
 </html>
