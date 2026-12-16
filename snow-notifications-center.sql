@@ -18,7 +18,8 @@ alter table public.snow_notifications
   add column if not exists title text not null default 'Новое уведомление',
   add column if not exists body text not null default '',
   add column if not exists created_at timestamptz not null default now(),
-  add column if not exists read_at timestamptz;
+  add column if not exists read_at timestamptz,
+  add column if not exists post_id text;
 
 create index if not exists snow_notifications_user_created_idx
   on public.snow_notifications (user_id, created_at desc);
