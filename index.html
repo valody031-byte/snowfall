@@ -1680,12 +1680,23 @@ body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
 
 
 <style id="snow-home-zero-top-space">
-/* Убираем зависший полноэкранный экран загрузки и возвращаем главную в начало */
+/* Главная: убираем пустую полосу сверху и гарантируем видимость содержимого */
 #snowIntro{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html.sa-booting::before,html.sa-booting::after{display:none!important;content:none!important}
+html,body{min-height:100%;margin:0!important}
 body.intro-lock{overflow-y:auto!important}
-body>.wrap{position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;margin:0 auto!important;padding-top:0!important}
-body>.wrap>header{margin-top:0!important;top:0!important}
-body>.wrap>main{margin-top:0!important;padding-top:0!important}
+body>.wrap{
+ position:relative!important;z-index:5!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ transform:none!important;filter:none!important;
+ margin:0 auto!important;padding:0!important;
+}
+body>.wrap>header,body>.wrap>main,body>.wrap>footer,
+body>.wrap>main>section{
+ visibility:visible!important;opacity:1!important;
+}
+body>.wrap>header{position:relative!important;top:0!important;margin-top:0!important}
+body>.wrap>main{display:block!important;margin:0!important;padding:0!important}
 body>.wrap>.hero{margin-top:0!important}
 </style>
 
