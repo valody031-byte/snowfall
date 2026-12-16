@@ -2975,17 +2975,13 @@ function initMessengerExtras(){
  applyUiMode(storageGet(uiModeKey)||'light');
  uiMode.addEventListener('change',()=>applyUiMode(uiMode.value));
  quickThemeToggle?.addEventListener('click',()=>applyUiMode(document.documentElement.dataset.uiMode==='dark'?'light':'dark'));
- // Put the same theme switch beside the global Performance shortcut when that header is present.
- const placeThemeBesidePerformance=()=>{
-  const candidates=[...document.querySelectorAll('a,button')].filter(el=>/производительност/i.test(el.textContent||''));
-  const target=candidates.find(el=>el!==quickThemeToggle&&!el.closest('.top-actions'));
-  if(target&&quickThemeToggle&&target.parentElement){
-   if(quickThemeToggle.parentElement!==target.parentElement||quickThemeToggle.previousElementSibling!==target){
-    target.insertAdjacentElement('afterend',quickThemeToggle);
-   }
-  }
+ // Remove the performance shortcut from the messenger's top header.
+ const removeTopPerformanceShortcut=()=>{
+  document.querySelectorAll('.top a,.top button,.top [role="button"]').forEach(el=>{
+   if(el!==quickThemeToggle&&/производительност/i.test(el.textContent||''))el.remove();
+  });
  };
- placeThemeBesidePerformance();
+ removeTopPerformanceShortcut();
  const placeProfileBesideTheme=()=>{
   const profileButton=document.getElementById('swMessengerProfileOpen');
   const themeButton=document.getElementById('quickThemeToggle');
