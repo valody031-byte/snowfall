@@ -1966,5 +1966,23 @@ body.intro-lock{overflow:auto!important}
 })();
 </script>
 
+
+<style id="snow-deep-winter-atmosphere">
+/* Дополнительная зимняя атмосфера: полярное сияние и медленно плывущие облака */
+#snowWinterSky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate}
+#snowWinterSky .aurora{position:absolute;inset:-25% -15% auto;height:68vh;min-height:360px;opacity:.34;filter:blur(48px);background:conic-gradient(from 205deg at 50% 100%,transparent 0deg,rgba(49,190,190,.18) 35deg,rgba(83,151,255,.2) 76deg,rgba(173,226,255,.12) 112deg,transparent 155deg);transform:rotate(-7deg);animation:snowAuroraDrift 24s ease-in-out infinite alternate}
+#snowWinterSky .cloud{position:absolute;width:44vw;height:18vw;min-width:300px;min-height:125px;border-radius:50%;filter:blur(35px);background:radial-gradient(ellipse,rgba(180,220,246,.13),rgba(93,143,184,.06) 48%,transparent 72%);opacity:.7;animation:snowCloudDrift 58s linear infinite}
+#snowWinterSky .cloud.one{top:12%;left:-24%}
+#snowWinterSky .cloud.two{top:42%;right:-30%;animation-duration:76s;animation-direction:reverse;opacity:.48}
+#snowWinterSky .cloud.three{top:72%;left:-28%;animation-duration:90s;opacity:.35}
+@keyframes snowAuroraDrift{from{transform:translate3d(-4%,0,0) rotate(-9deg) scale(.92)}to{transform:translate3d(5%,4%,0) rotate(7deg) scale(1.12)}}
+@keyframes snowCloudDrift{from{translate:-8vw 0}to{translate:125vw 0}}
+@media(max-width:700px){#snowWinterSky .aurora{height:45vh;filter:blur(38px);opacity:.24}#snowWinterSky .cloud{filter:blur(27px);opacity:.42}}
+@media(prefers-reduced-motion:reduce){#snowWinterSky .aurora,#snowWinterSky .cloud{animation:none!important}}
+</style>
+<script id="snow-deep-winter-atmosphere-runtime">
+(()=>{if(document.getElementById('snowWinterSky'))return;const sky=document.createElement('div');sky.id='snowWinterSky';sky.setAttribute('aria-hidden','true');sky.innerHTML='<div class="aurora"></div><div class="cloud one"></div><div class="cloud two"></div><div class="cloud three"></div>';document.body.prepend(sky);})();
+</script>
+
 </body>
 </html>
