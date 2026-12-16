@@ -17,6 +17,7 @@ const view=document.createElement('section');view.className='view';view.id='snow
 document.querySelector('.layout>.panel')?.appendChild(view);
 const show=()=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='snowWorldView'));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===nav));document.querySelectorAll('#messengerBottom button').forEach(x=>x.classList.remove('active'));};
 nav.addEventListener('click',()=>{show();refresh().catch(err=>status(err.message));});
+const socialNav=document.querySelector('.socialnav');socialNav?.addEventListener('click',e=>{if(e.target.closest('.navbtn')!==nav)nav.classList.remove('active');},true);if(location.hash==='#snow-world'){show();}
 const status=t=>{const el=$('swSupportStatus');if(el)el.textContent=t;};
 const balanceUI=()=>{$('swBalance').textContent=balance.toLocaleString('ru-RU')+' ❄';};
 async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
