@@ -1404,7 +1404,7 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
   try{
    let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(120);
    if(result.error){console.warn('Extended message fields unavailable; loading standard messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,author_name,body,created_at').order('created_at',{ascending:true}).limit(200);}
-   if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(1000);}
+   if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(120);}
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    let rows=result.data||[];
     const flagged=rows.filter(m=>containsChatInsult(m.body));
@@ -1416,7 +1416,7 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
    if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;try{await cacheProfiles(rows);}catch(e){console.warn('Profile cache:',e);}renderMessages(rows);}
    setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединения.',false);
   }catch(error){console.error('Community chat load exception:',error);setChatStatus('Ошибка соединения с чатом: '+(error.message||'проверь интернет'),true);}
-  finally{messagesLoading=false;if(messagesReloadQueued){messagesReloadQueued=false;queueMicrotask(()=>loadMessages());}}
+  finally{messagesLoading=false;if(messagesReloadQueued){messagesReloadQueued=false;setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},900);}}
  }
    async function prepareChatImage(file){
    if(!file.type.startsWith('image/'))return file;
@@ -1475,7 +1475,7 @@ async function toggleVoiceRecording(){
  }catch(error){console.warn('Voice recording:',error);toast(error.name==='NotAllowedError'?'Разреши доступ к микрофону в браузере.':'Не удалось включить микрофон.');setVoiceButton(false);}
 }
 async function sendMessage(event){
-  event.preventDefault();if(!user)return;
+  event.preventDefault();if(!user)return;const sendGuard=$('sendButton');if(sendGuard.disabled)return;
   const input=$('messageInput'),body=input.value.trim(),mediaFile=recordedVoiceFile||$('chatMediaInput').files[0];if(!body&&!mediaFile)return;
   if(containsChatInsult(body)){toast('Сообщение не отправлено: оскорбления и мат запрещены.');return;}
   if(body.length>1500){toast('Максимум 1500 символов.');return;}
@@ -1522,7 +1522,7 @@ async function sendMessage(event){
    if(error&&attachment&&(String(error.message||'').includes('attachment_url')||String(error.message||'').includes('attachment_type'))){delete messageRow.attachment_url;delete messageRow.attachment_type;error=(await sb.from('community_messages').insert(messageRow)).error;if(!error)toast('Текст отправлен. Для вложений нужно обновить SQL.');}
    if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку. Запусти messenger-chat-fix.sql в Supabase → SQL Editor.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Если ошибка 42501 или RLS — выполни messenger-chat-fix.sql в Supabase SQL Editor.',true);return;}
    input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearVoicePreview();clearReplyDraft();setChatStatus('Сообщение отправлено.',false);loadMessages();input.focus();
-  }catch(error){console.error(error);setChatStatus('Не удалось отправить: '+(error?.message||'ошибка сети'),true);toast(error?.message||'Не удалось связаться с сервером.');}
+  }catch(error){console.error(error);input.value=body;setChatStatus('Не удалось отправить: '+(error?.message||'ошибка сети')+'. Текст сохранён в поле.',true);toast(error?.message||'Не удалось связаться с сервером. Текст остался в поле.');}
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
  }
  let lastPostRows=[];
@@ -1779,14 +1779,13 @@ async function enter(u){
  try{subscribe();}catch(e){console.warn('Realtime:',e);}
  try{startCallSignaling();}catch(e){console.warn('Calls:',e);}
  loadMessages().catch(e=>{console.error('Messages:',e);setChatStatus('Не удалось загрузить сообщения: '+(e.message||'ошибка'),true);});
- loadSocial().catch(e=>{console.error('Friends:',e);$('friendStatus').textContent='Не удалось загрузить друзей: '+(e.message||'ошибка');});
- loadPosts().catch(e=>{console.error('Posts:',e);$('posts').innerHTML='<div class="empty">Не удалось загрузить публикации.</div>';});
- loadInbox().catch(e=>console.warn('Inbox:',e));
- loadMyStatus().catch(e=>console.warn('Status:',e));
+ // На телефонах не запускаем все тяжёлые разделы одновременно с чатом.
+ setTimeout(()=>{if(user)loadSocial().catch(e=>{console.error('Friends:',e);$('friendStatus').textContent='Не удалось загрузить друзей: '+(e.message||'ошибка');});},1200);
+ setTimeout(()=>{if(user)loadMyStatus().catch(e=>console.warn('Status:',e));},2200);
 }
 
-$('navFeed').addEventListener('click',()=>showSection('feed'));$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
-$('navChats').addEventListener('click',()=>showInbox());
+$('navFeed').addEventListener('click',()=>{showSection('feed');loadPosts().catch(e=>console.warn('Posts:',e));});$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
+$('navChats').addEventListener('click',()=>{showInbox();loadInbox().catch(e=>console.warn('Inbox:',e));});
 $('addFriendBtn').addEventListener('click',addFriend);
 $('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFriend();}});
 $('dmForm').addEventListener('submit',sendDirectMessage);
