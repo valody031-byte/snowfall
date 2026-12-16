@@ -1910,7 +1910,7 @@ window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);if(ac)ac.c
   if(client)return client;
   if(window.snowatmosferSupabaseReady)await window.snowatmosferSupabaseReady;
   if(!window.supabase?.createClient)throw new Error('Не удалось загрузить модуль авторизации. Проверь интернет и обнови страницу.');
-  client=window.supabase.createClient('https://veymprtsfnrhbfkcuhcs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6Im1lbWJlciIsImlhdCI6MTc5NzE2ODI1NCwiZXhwIjoyMTEyNzQ0MjU0fQ.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  client=window.supabase.createClient('https://veymprtsfnrhbfkcuhcs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   window.snowatmosferSupabase=client;
   return client;
  }
