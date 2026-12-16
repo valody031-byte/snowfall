@@ -165,6 +165,7 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 
 
 
+.jump-latest-btn{border:1px solid #80cfff55;border-radius:11px;padding:7px 10px;background:#168bd522;color:#bfe8ff;font-size:11px;font-weight:800;white-space:nowrap}.jump-latest-btn[hidden]{display:none!important}.jump-latest-btn:active{transform:scale(.97)}
 .general-message-search{width:min(190px,34vw);min-width:0;height:38px;padding:0 11px;border:1px solid #9bdcff45;border-radius:12px;background:#071a30;color:var(--text);font:inherit;font-size:12px;outline:none}.general-message-search:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff20}.msg[hidden]{display:none!important}@media(max-width:560px){.general-message-search{width:min(145px,38vw);height:35px;font-size:11px}}
 /* Refined winter community visual layer */
 .settings-dialog{
@@ -686,7 +687,7 @@ html[data-ui-mode="dark"] #dmView .dm-back{background:#1d405c!important;color:#c
 <aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navAddFriend">＋ Добавить друга</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
 <div class="panel">
 
-<section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="inbox-icon" id="toggleGeneralSearch" type="button" aria-label="Поиск по сообщениям" title="Поиск по сообщениям" aria-expanded="false">⌕</button><input id="generalMessageSearch" class="general-message-search" type="search" placeholder="Найти в чате…" aria-label="Поиск по сообщениям" autocomplete="off" hidden><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
+<section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="jump-latest-btn" id="jumpLatestBtn" type="button" hidden>↓ К новым</button><button class="inbox-icon" id="toggleGeneralSearch" type="button" aria-label="Поиск по сообщениям" title="Поиск по сообщениям" aria-expanded="false">⌕</button><input id="generalMessageSearch" class="general-message-search" type="search" placeholder="Найти в чате…" aria-label="Поиск по сообщениям" autocomplete="off" hidden><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
 
 <div class="feature-row"><label for="statusInput">Мой статус</label><input id="statusInput" type="text" maxlength="60" placeholder="🎧 Сейчас слушаю / 🎮 Играю / 💻 Работаю"><button class="feature-btn" id="saveStatusBtn" type="button">Сохранить</button><span class="feature-muted" id="savedStatusHint">Статус виден участникам сообщества.</span></div>
 <div class="music-player"><div class="music-player-head"><b>🎵 Музыка прямо в мессенджере</b><span class="feature-muted">Яндекс Музыка · Spotify · YouTube · SoundCloud · Apple Music</span></div><div class="music-player-controls"><input id="musicUrlInput" type="url" placeholder="Вставь ссылку на трек, альбом или плейлист"><button class="feature-btn" id="musicPlayBtn" type="button">Открыть</button><button class="feature-btn" id="musicClearBtn" type="button">Очистить</button></div><div id="musicPlayerFrame" class="music-frame"><div class="music-placeholder">Вставь ссылку на Яндекс Музыка, Spotify, YouTube, SoundCloud или Apple Music — плеер появится здесь.</div></div></div>
@@ -1002,7 +1003,9 @@ function renderMessages(rows){
  applyGeneralMessageSearch();
  if(!wasRendered||wasNearBottom)box.scrollTop=box.scrollHeight;
  else box.scrollTop=previousScrollTop;
+ updateJumpLatestButton();
 }
+function updateJumpLatestButton(){const box=$('messages'),button=$('jumpLatestBtn');if(!box||!button)return;const away=box.scrollHeight-box.scrollTop-box.clientHeight>180;button.hidden=!away;}
 function applyGeneralMessageSearch(){
  const input=$('generalMessageSearch'),box=$('messages');if(!input||!box)return;
  const query=input.value.trim().toLocaleLowerCase('ru');let total=0,matched=0;
@@ -1398,8 +1401,8 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
  async function loadMessages(){
   if(!user)return;if(messagesLoading){messagesReloadQueued=true;return;}messagesLoading=true;
   try{
-   let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(200);
-   if(result.error){console.warn('Extended message fields unavailable; loading standard messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,author_name,body,created_at').order('created_at',{ascending:true}).limit(1000);}
+   let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(120);
+   if(result.error){console.warn('Extended message fields unavailable; loading standard messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,author_name,body,created_at').order('created_at',{ascending:true}).limit(200);}
    if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(1000);}
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    let rows=result.data||[];
@@ -1409,7 +1412,7 @@ let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="
      if(ids.length){const removed=await sb.from('community_messages').delete().in('id',ids);if(removed.error)console.warn('Auto moderation delete failed:',removed.error);else rows=rows.filter(m=>!ids.some(id=>String(id)===String(m.id)));}
     }
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
-   if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;renderMessages(rows);cacheProfiles(rows).then(()=>renderMessages(rows)).catch(e=>console.warn('Profile cache:',e));}
+   if(signature!==lastMessageFetchSignature){lastMessageFetchSignature=signature;try{await cacheProfiles(rows);}catch(e){console.warn('Profile cache:',e);}renderMessages(rows);}
    setChatStatus(navigator.onLine?'Общий чат синхронизирован.':'Нет интернета — ждём соединения.',false);
   }catch(error){console.error('Community chat load exception:',error);setChatStatus('Ошибка соединения с чатом: '+(error.message||'проверь интернет'),true);}
   finally{messagesLoading=false;if(messagesReloadQueued){messagesReloadQueued=false;queueMicrotask(()=>loadMessages());}}
@@ -2119,6 +2122,9 @@ function initMessengerExtras(){
  initMusicPlayer();
  const composer=$('messageForm'),replyBar=document.createElement('div');replyBar.id='replyDraftBar';replyBar.className='reply-draft';replyBar.hidden=true;
  const generalSearch=$('generalMessageSearch'),searchToggle=$('toggleGeneralSearch');
+ const messagesBox=$('messages'),jumpLatest=$('jumpLatestBtn');
+ messagesBox.addEventListener('scroll',updateJumpLatestButton,{passive:true});
+ jumpLatest.addEventListener('click',()=>{messagesBox.scrollTo({top:messagesBox.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});updateJumpLatestButton();});
  searchToggle.addEventListener('click',()=>{generalSearch.hidden=!generalSearch.hidden;if(generalSearch.hidden){generalSearch.value='';applyGeneralMessageSearch();searchToggle.setAttribute('aria-expanded','false');}else{searchToggle.setAttribute('aria-expanded','true');generalSearch.focus();}});
  generalSearch.addEventListener('input',applyGeneralMessageSearch);
  generalSearch.addEventListener('keydown',e=>{if(e.key==='Escape'){generalSearch.value='';generalSearch.hidden=true;searchToggle.setAttribute('aria-expanded','false');applyGeneralMessageSearch();searchToggle.focus();}});
