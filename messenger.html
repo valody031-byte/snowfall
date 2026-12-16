@@ -1366,10 +1366,35 @@ async function sendDirectMessage(e){
  if(button)button.disabled=true;
  $('dmStatus').textContent='Отправляем сообщение…';
  try{
-  let storedBody=body;
-  if(voiceFile){const raw=String(voiceFile.type||'audio/webm').toLowerCase().split(';')[0];const storageType=raw==='audio/webm'?'video/webm':raw==='audio/mp4'?'video/mp4':'';if(!storageType)throw new Error('Телефон создал неподдерживаемый формат. Нужен WebM или MP4.');const ext=raw==='audio/mp4'?'m4a':'webm';const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const bucket=sb.storage.from('community-chat-media');const up=await bucket.upload(path,voiceFile,{cacheControl:'3600',upsert:false,contentType:storageType});if(up.error)throw new Error('Не удалось загрузить голосовое: '+up.error.message);storedBody='[SNOWVOICE]'+bucket.getPublicUrl(path).data.publicUrl;}
+  let storedBody=body,uploadedVoicePath=null;
+  if(voiceFile){
+   const raw=String(voiceFile.type||'audio/webm').toLowerCase().split(';')[0].trim();
+   const formats=raw==='audio/webm'?[{mime:'video/webm',ext:'webm'},{mime:'audio/webm',ext:'webm'}]:raw==='audio/mp4'?[{mime:'video/mp4',ext:'m4a'},{mime:'audio/mp4',ext:'m4a'}]:[];
+   if(!formats.length)throw new Error('Формат записи ('+(raw||'неизвестен')+') не поддерживается. Нужен WebM или MP4.');
+   const bucket=sb.storage.from('community-chat-media');
+   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+formats[0].ext;
+   let up=null;
+   for(const format of formats){
+    up=await bucket.upload(path,voiceFile,{cacheControl:'3600',upsert:false,contentType:format.mime});
+    if(!up.error)break;
+    if(!/mime|content.?type|not allowed|unsupported/i.test(up.error.message||''))break;
+   }
+   if(up?.error){
+    const message=up.error.message||'ошибка хранилища';
+    console.error('Private voice storage upload failed:',up.error);
+    if(/bucket not found|not found/i.test(message))throw new Error('В Supabase не найдено хранилище community-chat-media. Создай Storage bucket с таким названием.');
+    if(/row-level security|permission|unauthorized|not allowed/i.test(message))throw new Error('Supabase запретил загрузку голосового (права Storage/RLS). Нужна политика INSERT для авторизованных пользователей в community-chat-media.');
+    if(/mime|content.?type|not allowed|unsupported/i.test(message))throw new Error('Хранилище отклонило формат '+raw+'. В настройках bucket community-chat-media разреши '+formats.map(x=>x.mime).join(' или ')+'.');
+    throw new Error('Ошибка Storage: '+message);
+   }
+   uploadedVoicePath=path;
+   const publicUrl=bucket.getPublicUrl(path)?.data?.publicUrl;
+   if(!publicUrl)throw new Error('Файл загрузился, но Supabase не вернул публичную ссылку. Проверь доступность bucket community-chat-media.');
+   storedBody='[SNOWVOICE]'+publicUrl;
+  }
   const {error}=await insertChatRowWithSessionRetry('community_private_messages',{sender_id:user.id,receiver_id:friendId,body:storedBody});
   if(error){
+   if(uploadedVoicePath){const cleanup=await sb.storage.from('community-chat-media').remove([uploadedVoicePath]);if(cleanup.error)console.warn('Private voice cleanup failed:',cleanup.error);}
    console.error('Direct message insert failed:',error);
    $('dmStatus').textContent='Не отправлено: '+(error.message||'проверь доступ к личным сообщениям').slice(0,180);
    toast('Сообщение не отправлено: '+(error.message||'проверь дружбу и блокировки.').slice(0,140));
@@ -1380,8 +1405,9 @@ async function sendDirectMessage(e){
   await loadDirectMessages();
  }catch(error){
   console.error('Direct message send exception:',error);
-  $('dmStatus').textContent='Ошибка отправки: '+(error?.message||'проверь интернет').slice(0,160);
-  toast(error?.message||'Не удалось отправить сообщение.');
+  const message=error?.message||'проверь интернет';
+  $('dmStatus').textContent='Ошибка отправки: '+message.slice(0,200);
+  toast(message);
  }finally{if(button)button.disabled=false;}
 }
 async function toggleBlock(){
