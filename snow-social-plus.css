@@ -40,3 +40,48 @@ body:has(#community) .msg.mine .bubble{background:linear-gradient(145deg,#164c70
 body:has(#community) .member-profile-card{border:1px solid #9cddff55;box-shadow:0 28px 90px #0009}
 @media(max-width:760px){body:has(#community) .sa-quickbar{margin-bottom:12px}body:has(#community) .sa-quickbar a,body:has(#community) .sa-quickbar button{flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){body:has(#community) .navbtn{transition:none}}
+
+
+/* SNOW messenger: private chat parent panel must never inherit the pale global panel color. */
+html body #community>.panel:not(.socialnav){
+ background:linear-gradient(155deg,#172b3d 0%,#102131 58%,#0b1927 100%)!important;
+ background-color:#102131!important;
+ color:#eaf5ff!important;
+ border:1px solid #35536b!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.24)!important;
+}
+html body #community>#dmView,
+html body #community>.panel>#dmView,
+html body #dmView.view{
+ background:transparent!important;
+ color:#eaf5ff!important;
+}
+html body #dmView #dmMessages{
+ background:linear-gradient(160deg,#102131,#0d1b29)!important;
+ color:#eaf5ff!important;
+ border:1px solid #29445a!important;
+ border-radius:16px!important;
+}
+html body #dmView .dmhead{
+ background:#1a3043!important;
+ border:1px solid #3b5b73!important;
+ border-radius:15px!important;
+}
+html body #dmView .composer,
+html body #dmView #dmForm{
+ background:#172b3d!important;
+ border:1px solid #35536b!important;
+ border-radius:15px!important;
+}
+html body #dmView #dmInput{
+ background:#0d1c2a!important;color:#edf7ff!important;
+ border:1px solid #3b5a72!important;
+}
+html body #dmView #dmInput::placeholder{color:#91a9bd!important}
+html body #dmView .empty{
+ color:#b8cbdc!important;font-size:14px!important;line-height:1.55!important;
+}
+@media(max-width:700px){
+ html body #community>.panel:not(.socialnav){background:#102131!important}
+ html body #dmView #dmMessages{border-radius:12px!important}
+}
