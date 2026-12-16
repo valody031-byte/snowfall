@@ -1695,6 +1695,7 @@ async function togglePostLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
  const saved=readLocalFeed();saved.likes=saved.likes||{};const list=Array.isArray(saved.likes[id])?saved.likes[id]:[];const me=localUserKey();const exists=list.includes(me);
  saved.likes[id]=exists?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
+ if(!exists){const post=lastPostRows.find(x=>String(x.id)===String(id));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,kind:'like',title:'Новый лайк',body:profileName+' понравилась твоя публикация.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});}
  await loadPostEngagement(lastPostRows);renderPosts(lastPostRows);
 }
 async function togglePostRepost(id){
@@ -1720,6 +1721,7 @@ async function submitPostComment(event){
  const saved=readLocalFeed();saved.comments=saved.comments||{};const list=Array.isArray(saved.comments[activeCommentsPost])?saved.comments[activeCommentsPost]:[];
  list.push({id:'local-comment-'+Date.now()+'-'+Math.random().toString(36).slice(2),post_id:activeCommentsPost,user_id:user.id,author_name:profileName,author_role:profileRole,body,created_at:new Date().toISOString()});
  saved.comments[activeCommentsPost]=list;if(!writeLocalFeed(saved))return;
+ const post=lastPostRows.find(x=>String(x.id)===String(activeCommentsPost));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,kind:'comment',title:'Новый комментарий',body:profileName+' прокомментировал(а) твою публикацию.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});
  input.value='';await loadPostComments(activeCommentsPost);await loadPostEngagement(lastPostRows);renderPosts(lastPostRows);
 }
 async function deletePostComment(id){
@@ -1739,7 +1741,8 @@ async function deletePostComment(id){
 async function toggleCommentLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы лайкать комментарии.');
  const saved=readLocalFeed();saved.commentLikes=saved.commentLikes||{};const list=Array.isArray(saved.commentLikes[id])?saved.commentLikes[id]:[];const me=localUserKey();
- saved.commentLikes[id]=list.includes(me)?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
+ const exists=list.includes(me);saved.commentLikes[id]=exists?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
+ if(!exists){for(const comments of Object.values(saved.comments||{})){const comment=(Array.isArray(comments)?comments:[]).find(x=>String(x.id)===String(id));if(comment&&comment.user_id!==user.id){sb.from('snow_notifications').insert({user_id:comment.user_id,actor_id:user.id,kind:'comment_like',title:'Лайк комментария',body:profileName+' оценил(а) твой комментарий.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});break;}}}
  if(activeCommentsPost)await loadPostComments(activeCommentsPost);
 }
 const LOCAL_VIDEO_DB='snowatmosfer_local_videos',LOCAL_VIDEO_STORE='videos';
