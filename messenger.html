@@ -1856,6 +1856,7 @@ $('posts').addEventListener('click',async e=>{
 $('postForm').addEventListener('submit',publishPost);
 $('messageInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit();}});
 $('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.href='index.html';});
+window.__snowMessengerHandlersReady=true;
 let messengerInitStarted=false,initInProgress=null;
 async function init(){
  if(messengerInitStarted&&user)return;
@@ -2287,6 +2288,55 @@ initMessengerCanvas();
 initMessengerExtras();
 startSpotify();
 startLocalPresence();
+
+})();
+</script>
+<script>
+/* Emergency interaction layer: navigation and text sending if the main app stops before binding controls. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  $('navGeneral')?.classList.toggle('active',id==='chat');
+  $('navChats')?.classList.toggle('active',id==='inboxView'||id==='dmView');
+  $('navFeed')?.classList.toggle('active',id==='feed');
+  $('navAddFriend')?.classList.toggle('active',id==='addFriendView');
+  $('navAI')?.classList.toggle('active',id==='aiView');
+  $('messengerBottom')?.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.bottom===(id==='chat'?'general':id==='feed'?'feed':'inbox')));
+ }
+ if(!window.__snowMessengerHandlersReady){
+  document.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-bottom],#navGeneral,#navChats,#navFeed,#navAddFriend,#navAI');
+   if(!b)return;
+   const key=b.dataset.bottom||b.id;
+   if(key==='general'||key==='navGeneral')show('chat');
+   else if(key==='inbox'||key==='navChats')show('inboxView');
+   else if(key==='feed'||key==='navFeed')show('feed');
+   else if(key==='menu'||key==='navAddFriend')show('addFriendView');
+   else if(key==='navAI')show('aiView');
+  },true);
+  const form=$('messageForm');
+  if(form&&!form.dataset.rescueBound){
+   form.dataset.rescueBound='1';
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const input=$('messageInput'),button=$('sendButton'),body=input?.value.trim();
+    if(!body)return;
+    if(!navigator.onLine){$('chatStatusText').textContent='Нет подключения к интернету. Сообщение осталось в поле.';return;}
+    if(!window.supabase?.createClient){$('chatStatusText').textContent='Не загрузилась библиотека чата. Обнови страницу.';return;}
+    button.disabled=true;button.textContent='Отправка…';
+    try{
+     const client=window.supabase.createClient('https://veymprtsfnrhbfkcuhcs.supabase.co',"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo");
+     const {data,error}=await client.auth.getSession();
+     if(error||!data.session?.user)throw new Error('Войди в аккаунт заново.');
+     const result=await client.from('community_messages').insert({user_id:data.session.user.id,body});
+     if(result.error)throw result.error;
+     input.value='';$('chatStatusText').textContent='Сообщение отправлено.';
+    }catch(error){$('chatStatusText').textContent='Не удалось отправить: '+(error.message||'ошибка базы');}
+    finally{button.disabled=false;button.textContent='Отправить ↗';}
+   });
+  }
+ }
 })();
 </script>
 
