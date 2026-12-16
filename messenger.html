@@ -1685,7 +1685,8 @@ async function publishPost(event){
  if(isVideo&&!allowedVideo.includes(original.type)){toast('Поддерживаются MP4, WebM и MOV.');return;}
  if(!isVideo&&!original.type.startsWith('image/')){toast('Выбери фото или видео.');return;}
  if(original.size>(isVideo?50:40)*1024*1024){toast(isVideo?'Видео должно быть не больше 50 МБ.':'Фото должно быть не больше 40 МБ.');return;}
- const button=$('postButton');button.disabled=true;button.textContent=isVideo?'Загружаем видео…':'Сжимаем фото…';
+ const button=$('postButton');button.disabled=true;button.textContent=isVideo?'Подготавливаем видео…':'Сжимаем фото…';
+ let uploadedPath=null,bucketName=isVideo?'community-videos':'community-images';
  try{
   let file=original,ext='';
   if(!isVideo){
@@ -1693,11 +1694,31 @@ async function publishPost(event){
    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('После сжатия фото должно быть не больше 5 МБ.');
    ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   }else ext=original.type==='video/webm'?'webm':original.type==='video/quicktime'?'mov':'mp4';
-    button.textContent=isVideo?'Сохраняем видео на этом устройстве…':'Сохраняем фото на этом устройстве…';
-  await saveLocalMedia(file,caption,isVideo?'video':'image');
-  $('postForm').reset();toast((isVideo?'Видео':'Фото')+' добавлено в ленту на этом устройстве.');await loadPosts();
- }catch(error){console.error(error);toast(error?.message||'Не удалось опубликовать файл.');}
- finally{button.disabled=false;button.textContent='Опубликовать ✦';}
+  const storagePath=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  button.textContent=isVideo?'Загружаем видео в ленту…':'Загружаем фото в ленту…';
+  const bucket=sb.storage.from(bucketName);
+  const upload=await bucket.upload(storagePath,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+  if(upload.error)throw new Error('Не удалось загрузить файл в Supabase Storage ('+bucketName+'): '+upload.error.message+'. Проверь, что хранилище существует и разрешает авторизованным пользователям загрузку.');
+  uploadedPath=storagePath;
+  const publicUrl=bucket.getPublicUrl(storagePath).data.publicUrl;
+  button.textContent='Публикуем в общей ленте…';
+  const baseRow={user_id:user.id,author_name:profileName,author_role:profileRole,caption,image_url:publicUrl,storage_path:storagePath,media_type:isVideo?'video':'image'};
+  let inserted=await sb.from('community_posts').insert(baseRow).select('id').single();
+  if(inserted.error&&/media_type|schema cache|column/i.test(inserted.error.message||'')){
+   if(isVideo)throw new Error('В таблице community_posts отсутствует колонка media_type. Для видео добавь её в Supabase: ALTER TABLE public.community_posts ADD COLUMN IF NOT EXISTS media_type text NOT NULL DEFAULT \'image\';');
+   const {media_type,...imageRow}=baseRow;
+   inserted=await sb.from('community_posts').insert(imageRow).select('id').single();
+  }
+  if(inserted.error&&/author_role|author_name|schema cache|column/i.test(inserted.error.message||'')){
+   const minimal={user_id:user.id,caption,image_url:publicUrl,storage_path:storagePath,media_type:isVideo?'video':'image'};
+   inserted=await sb.from('community_posts').insert(minimal).select('id').single();
+  }
+  if(inserted.error)throw new Error('Файл загружен, но запись в community_posts не создана: '+inserted.error.message+'. Проверь INSERT-политику RLS таблицы community_posts.');
+  $('postForm').reset();toast((isVideo?'Видео':'Фото')+' опубликовано для всех участников!');await loadPosts();
+ }catch(error){
+  if(uploadedPath){const cleanup=await sb.storage.from(bucketName).remove([uploadedPath]);if(cleanup.error)console.warn('Не удалось убрать незавершённую загрузку:',cleanup.error);}
+  console.error('Publish post failed:',error);toast(error?.message||'Не удалось опубликовать файл.');
+ }finally{button.disabled=false;button.textContent='Опубликовать ✦';}
 }
 
 function subscribe(){
