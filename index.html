@@ -1896,5 +1896,31 @@ body>.wrap>main{margin-block-start:0!important;padding-block-start:0!important}
 body>.wrap>.hero{margin-block-start:0!important}
 </style>
 
+
+<style id="snow-delete-startup-blank-space">
+/* Homepage must start with the navigation at the top of the viewport. */
+html,body{margin:0!important;padding:0!important;min-height:100%!important}
+body{display:block!important;align-items:initial!important;justify-content:initial!important}
+body>.wrap{display:block!important;position:relative!important;top:0!important;inset:auto!important;transform:none!important;margin:0 auto!important;padding:0!important;min-height:0!important}
+body>.wrap>header{position:relative!important;top:auto!important;margin:0 calc((min(1160px,100vw - 40px) - 100vw)/2)!important}
+body>.wrap>main{margin:0!important;padding:0!important}
+body>.wrap>main>.hero{margin-top:0!important}
+#snowIntro{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.intro-lock{overflow-y:auto!important}
+</style>
+<script id="snow-delete-startup-blank-space-runtime">
+(()=> {
+ const fix=()=>{
+  const intro=document.getElementById('snowIntro');if(intro)intro.remove();
+  document.body.classList.remove('intro-lock');
+  const wrap=document.querySelector('body>.wrap');
+  if(wrap){wrap.style.setProperty('margin-top','0','important');wrap.style.setProperty('padding-top','0','important');wrap.style.setProperty('transform','none','important');}
+  if(location.hash===''||location.hash==='#')window.scrollTo(0,0);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix,{once:true});else fix();
+ window.addEventListener('pageshow',fix);
+})();
+</script>
+
 </body>
 </html>
