@@ -719,6 +719,19 @@ html[data-inbox-theme="clean"] .snow-decor:after{display:none}
 }
 </style>
 
+<style id="snow-remove-empty-blue-glow">
+/* Remove the oversized empty blue glow behind the top of the messenger. */
+body{
+ background:linear-gradient(180deg,#061426 0%,#07182b 52%,#04101f 100%)!important;
+}
+body:before{opacity:.07!important}
+html[data-ui-mode="dark"] body{
+ background:linear-gradient(180deg,#061426 0%,#07182b 52%,#04101f 100%)!important;
+}
+@media(max-width:700px){
+ body{background:linear-gradient(180deg,#07182b 0%,#061426 55%,#04101f 100%)!important}
+}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
