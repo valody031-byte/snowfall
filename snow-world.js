@@ -48,7 +48,7 @@ if(document.body.dataset.device==='phone'){
    body[data-device="phone"] #swPhoneProfileModal .sw-card{margin:0;padding:12px;border:0;background:transparent;box-shadow:none}
    body[data-device="phone"] #swPhoneProfileModal .sw-card h3{display:none}
    body[data-device="phone"] #swPhoneProfileModal .sw-grid{grid-template-columns:1fr 1fr}
-   body[data-device="phone"] body.sw-profile-open{overflow:hidden}
+   body[data-device="phone"].sw-profile-open{overflow:hidden}
   `;document.head.appendChild(style);
  }
 }
