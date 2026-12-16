@@ -3401,6 +3401,48 @@ html[data-ui-mode="light"] .toast{background:#fff!important;color:#26343f!import
 @media(max-width:700px){#messages .message-tools{opacity:.82;pointer-events:auto}#messages .message-more{width:26px;height:29px}}
 </style>
 <!-- SNOW PAGES REFRESH 2026-12-16 -->
+
+<style id="snow-working-theme-sync">
+/* The selected theme is stored on <html data-ui-mode>. Paint the whole DM column and its actual child IDs. */
+html[data-ui-mode="light"] #community #dmView,
+html[data-ui-mode="light"] #community #dmView.view,
+html[data-ui-mode="light"] #community #dmView.view.active,
+html[data-ui-mode="light"] #community :has(> #dmView){
+  background:#f1f7fc!important;background-image:none!important;color:#233b4f!important;border-color:#cbdce8!important;
+}
+html[data-ui-mode="light"] #community #dmView #dmMessages,
+html[data-ui-mode="light"] #community #dmView .dmstream{
+  background:#e8f2f9!important;background-image:none!important;color:#233b4f!important;border-color:#cbdce8!important;
+}
+html[data-ui-mode="light"] #community #dmView .dmhead{background:#1b3042!important;color:#f4f9ff!important;border-color:#36536b!important}
+html[data-ui-mode="light"] #community #dmView #dmTitle{color:#f4f9ff!important}
+html[data-ui-mode="light"] #community #dmView #dmSub{color:#b4c7d7!important}
+html[data-ui-mode="light"] #community #dmView .empty{background:#f7fbfe!important;color:#536f84!important;border-color:#d0e0ea!important}
+html[data-ui-mode="light"] #community #dmView .composer{background:#e5eff6!important;color:#233b4f!important;border-color:#c6dbe8!important}
+html[data-ui-mode="light"] #community #dmView #dmInput{background:#fff!important;color:#233b4f!important;border-color:#c5d9e7!important}
+html[data-ui-mode="light"] #community #dmView #dmInput::placeholder{color:#7891a4!important}
+html[data-ui-mode="light"] #community #dmView #dmStatus{color:#607d92!important}
+
+html[data-ui-mode="dark"] #community #dmView,
+html[data-ui-mode="dark"] #community #dmView.view,
+html[data-ui-mode="dark"] #community #dmView.view.active,
+html[data-ui-mode="dark"] #community :has(> #dmView){
+  background:#102131!important;background-image:none!important;color:#eaf5ff!important;border-color:#35536b!important;
+}
+html[data-ui-mode="dark"] #community #dmView #dmMessages,
+html[data-ui-mode="dark"] #community #dmView .dmstream{
+  background:#0b1a28!important;background-image:none!important;color:#eaf5ff!important;border-color:#29445a!important;
+}
+html[data-ui-mode="dark"] #community #dmView .dmhead{background:#1b3042!important;color:#f4f9ff!important;border-color:#36536b!important}
+html[data-ui-mode="dark"] #community #dmView #dmTitle{color:#f4f9ff!important}
+html[data-ui-mode="dark"] #community #dmView #dmSub{color:#b4c7d7!important}
+html[data-ui-mode="dark"] #community #dmView .empty{background:#172e42!important;color:#b9cddd!important;border-color:#38566e!important}
+html[data-ui-mode="dark"] #community #dmView .composer{background:#172b3d!important;color:#eaf5ff!important;border-color:#35536b!important}
+html[data-ui-mode="dark"] #community #dmView #dmInput{background:#0d1c2a!important;color:#edf7ff!important;border-color:#3b5a72!important}
+html[data-ui-mode="dark"] #community #dmView #dmInput::placeholder{color:#91a9bd!important}
+html[data-ui-mode="dark"] #community #dmView #dmStatus{color:#9db6c9!important}
+</style>
+
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
