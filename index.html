@@ -1922,5 +1922,49 @@ body.intro-lock{overflow-y:auto!important}
 })();
 </script>
 
+
+<style id="snow-final-startup-and-auth-repair">
+/* Remove legacy intro/loading shell completely; it was leaving a blank viewport. */
+.snow-cloud-layer{display:none!important}
+#snowIntro{display:none!important}
+html,body{margin:0!important;padding:0!important}
+body{display:block!important;min-height:100vh!important}
+body>.wrap{margin:0 auto!important;padding:0!important;transform:none!important;top:0!important}
+body>.wrap>header{margin-inline:calc((min(1160px,100vw - 40px) - 100vw)/2)!important;position:sticky!important;top:0!important}
+body.intro-lock{overflow:auto!important}
+#authModal{position:fixed!important;inset:0!important;z-index:100000!important;display:none!important;place-items:center!important;padding:18px!important;background:rgba(2,10,22,.78)!important;pointer-events:none!important}
+#authModal.open{display:grid!important;pointer-events:auto!important}
+#authModal .auth-box{width:min(430px,100%)!important;max-height:calc(100vh - 36px)!important;overflow:auto!important}
+</style>
+<script id="snow-final-auth-safety">
+(()=> {
+ const modal=document.getElementById('authModal');
+ if(!modal)return;
+ const show=mode=>{
+  const register=mode==='register';
+  const title=document.getElementById('authTitle'),nameWrap=document.getElementById('authNameWrap'),name=document.getElementById('authName'),confirmWrap=document.getElementById('confirmPasswordWrap'),confirm=document.getElementById('authPasswordConfirm');
+  if(title)title.textContent=register?'Создать аккаунт':'С возвращением!';
+  if(nameWrap)nameWrap.hidden=!register;
+  if(name)name.required=register;
+  if(confirmWrap)confirmWrap.hidden=!register;
+  if(confirm)confirm.required=register;
+  document.getElementById('authLoginTab')?.classList.toggle('active',!register);
+  document.getElementById('authRegisterTab')?.classList.toggle('active',register);
+  const submit=document.getElementById('authSubmit');if(submit)submit.textContent=register?'Зарегистрироваться':'Войти в аккаунт';
+  const status=document.getElementById('authStatus');if(status)status.textContent='';
+  modal.classList.add('open');modal.style.setProperty('display','grid','important');
+ };
+ window.addEventListener('click',e=>{
+  const el=e.target instanceof Element?e.target.closest('#loginOpen,#registerOpen,#heroAuthOpen,#authLoginTab,#authRegisterTab,#authClose'):null;
+  if(!el)return;
+  if(el.id==='loginOpen'||el.id==='heroAuthOpen') {e.preventDefault();show('login');}
+  else if(el.id==='registerOpen'||el.id==='authRegisterTab'){e.preventDefault();show('register');}
+  else if(el.id==='authLoginTab'){e.preventDefault();show('login');}
+  else {e.preventDefault();modal.classList.remove('open');modal.style.setProperty('display','none','important');}
+ },true);
+ modal.addEventListener('click',e=>{if(e.target===modal){modal.classList.remove('open');modal.style.setProperty('display','none','important');}});
+})();
+</script>
+
 </body>
 </html>
