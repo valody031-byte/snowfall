@@ -1556,7 +1556,7 @@ async function loadSocial(){
  friendRows=profiles.data||[];
  const pending=(requests.data||[]).filter(x=>x.status==='pending');
  const pendingIds=[...new Set(pending.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
- const pendingProfiles=pendingIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,avatar_frame,bio,profile_status').in('user_id',pendingIds):{data:[]};
+ const pendingProfiles=pendingIds.length?await sb.from('community_profiles').select('*').in('user_id',pendingIds):{data:[]};
  const pendingMap=new Map((pendingProfiles.data||[]).map(p=>[p.user_id,p]));
  if(historyRows.length)decorateMessages(historyRows).catch(e=>console.warn('Friend status refresh failed:',e));
  const aliases=getFriendAliases();
