@@ -1363,10 +1363,11 @@ async function sendDirectMessage(e){
  if(!body&&!voiceFile)return;
  if(!navigator.onLine){$('dmStatus').textContent='Нет интернета. Сообщение осталось в поле.';return;}
  const friendId=activeFriend,button=$('dmSend');
+ let uploadedVoicePath=null;
  if(button)button.disabled=true;
  $('dmStatus').textContent='Отправляем сообщение…';
  try{
-  let storedBody=body,uploadedVoicePath=null;
+  let storedBody=body;
   if(voiceFile){
    const raw=String(voiceFile.type||'audio/webm').toLowerCase().split(';')[0].trim();
    const formats=raw==='audio/webm'?[{mime:'video/webm',ext:'webm'},{mime:'audio/webm',ext:'webm'}]:raw==='audio/mp4'?[{mime:'video/mp4',ext:'m4a'},{mime:'audio/mp4',ext:'m4a'}]:[];
@@ -1404,6 +1405,7 @@ async function sendDirectMessage(e){
   $('dmStatus').textContent='Сообщение отправлено.';
   await loadDirectMessages();
  }catch(error){
+  if(uploadedVoicePath){const cleanup=await sb.storage.from('community-chat-media').remove([uploadedVoicePath]);if(cleanup.error)console.warn('Private voice cleanup after failure failed:',cleanup.error);}
   console.error('Direct message send exception:',error);
   const message=error?.message||'проверь интернет';
   $('dmStatus').textContent='Ошибка отправки: '+message.slice(0,200);
