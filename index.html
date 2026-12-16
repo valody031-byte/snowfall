@@ -850,7 +850,9 @@ body{width:100%;max-width:100%;overflow-x:clip}
 </style>
 
 </head>
-<body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
+<body>
+<div class="snow-cloud-layer" aria-hidden="true"></div>
+<script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 
 <div id="snowIntro" role="status" aria-label="Загрузка SNOWATMOSFER">
  <span class="intro-flake f1" aria-hidden="true">❄</span><span class="intro-flake f2" aria-hidden="true">✦</span><span class="intro-flake f3" aria-hidden="true">❄</span><span class="intro-flake f4" aria-hidden="true">✧</span>
@@ -1580,6 +1582,60 @@ body.light{background-image:radial-gradient(ellipse 42% 28% at 50% 2%,rgba(121,2
 .game,.feature,.download-panel{-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15)}
 @media(max-width:700px){body{background-attachment:scroll!important}body:after{background-size:52px 52px,100% 100%!important}}
 @media(prefers-reduced-motion:reduce){body:before{transition:none!important}}
+</style>
+
+
+<style id="snow-clouds-and-falling-snow">
+/* Drifting winter clouds and denser, gentle snowfall */
+.snow-cloud-layer{
+ position:fixed;inset:-12% -18% auto;height:62vh;min-height:330px;
+ z-index:0;pointer-events:none;overflow:hidden;opacity:.72;
+}
+.snow-cloud-layer:before,.snow-cloud-layer:after{
+ content:"";position:absolute;inset:-35% -15%;
+ background:
+  radial-gradient(ellipse 24% 19% at 15% 48%,rgba(177,215,238,.18),transparent 72%),
+  radial-gradient(ellipse 31% 22% at 34% 39%,rgba(145,190,222,.16),transparent 72%),
+  radial-gradient(ellipse 26% 18% at 58% 47%,rgba(177,211,237,.15),transparent 72%),
+  radial-gradient(ellipse 30% 22% at 82% 36%,rgba(131,177,215,.16),transparent 72%),
+  radial-gradient(ellipse 38% 25% at 50% 70%,rgba(104,157,199,.09),transparent 75%);
+ filter:blur(28px);transform:translateX(-4%);
+ animation:snowCloudDrift 48s ease-in-out infinite alternate;
+}
+.snow-cloud-layer:after{
+ opacity:.62;filter:blur(42px);transform:translateX(5%) translateY(16%);
+ animation-duration:68s;animation-direction:alternate-reverse;
+}
+@keyframes snowCloudDrift{from{translate:-3% 0}to{translate:5% 7%}}
+.snow .flake{z-index:2;opacity:.82!important;text-shadow:0 0 9px rgba(205,239,255,.9),0 0 20px rgba(117,190,238,.55)}
+.snow:before,.snow:after{
+ content:"";position:absolute;inset:-110% 0 0;pointer-events:none;
+ background-image:
+  radial-gradient(circle,rgba(239,250,255,.9) 0 1px,transparent 1.8px),
+  radial-gradient(circle,rgba(194,229,250,.72) 0 1.3px,transparent 2px),
+  radial-gradient(circle,rgba(255,255,255,.65) 0 .7px,transparent 1.6px);
+ background-size:83px 97px,137px 151px,53px 67px;
+ background-position:0 0,38px 21px,16px 45px;
+ animation:snowFallLayer 23s linear infinite;
+ opacity:.54;
+}
+.snow:after{background-size:121px 143px,71px 89px,173px 181px;animation-duration:34s;animation-direction:reverse;opacity:.36;filter:blur(.35px)}
+@keyframes snowFallLayer{to{transform:translate3d(-22px,110vh,0)}}
+body.light .snow-cloud-layer{opacity:.55}
+body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
+ background:
+  radial-gradient(ellipse 27% 20% at 15% 48%,rgba(255,255,255,.55),transparent 72%),
+  radial-gradient(ellipse 32% 22% at 42% 40%,rgba(180,216,239,.28),transparent 72%),
+  radial-gradient(ellipse 30% 21% at 78% 42%,rgba(255,255,255,.5),transparent 72%);
+}
+@media(max-width:700px){
+ .snow-cloud-layer{height:45vh;min-height:250px;opacity:.52}
+ .snow-cloud-layer:before,.snow-cloud-layer:after{filter:blur(35px)}
+ .snow:before,.snow:after{opacity:.38}
+}
+@media(prefers-reduced-motion:reduce){
+ .snow-cloud-layer:before,.snow-cloud-layer:after,.snow:before,.snow:after{animation:none!important}
+}
 </style>
 
 </body>
