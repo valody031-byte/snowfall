@@ -430,19 +430,6 @@ button:disabled{filter:grayscale(.25);opacity:.58}
 .call-reject{background:linear-gradient(145deg,#ffc4c4,#e98282)!important;color:#351010!important}
 @media(max-width:560px){.dm-call-btn{width:38px;height:38px}.call-window{padding:12px;border-radius:18px}.call-videos{grid-template-columns:1fr}.call-videos video{aspect-ratio:16/11}}
 
-.layout-edit-toolbar{position:fixed;right:18px;bottom:86px;z-index:150;display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid #9bdcff66;border-radius:16px;background:#07182df2;box-shadow:0 12px 40px #0008;color:#eaf8ff;max-width:min(420px,calc(100vw - 24px))}.layout-edit-toolbar.open{display:flex}.layout-edit-toolbar button,.layout-edit-toolbar select,.layout-edit-toolbar input{border:1px solid #8bcfff55;border-radius:9px;padding:8px;background:#102b46;color:#effaff}.layout-edit-toolbar small{flex-basis:100%;color:#b8d5e9}.layout-edit-active [data-layout-editable="1"]{outline:1px dashed #7dd3fc!important;outline-offset:3px;cursor:grab!important}.layout-edit-active [data-layout-editable="1"].layout-edit-selected{outline:2px solid #facc15!important}
-
-/* Polished visual layout editor */
-.layout-edit-toolbar{position:fixed;right:18px;bottom:82px;z-index:2147482999;display:none;flex-direction:column;align-items:stretch;gap:13px;width:min(390px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto;padding:17px;border:1px solid #9bdcff66;border-radius:22px;background:linear-gradient(155deg,#102b47f7,#061426f8 72%);box-shadow:0 24px 70px #000b,0 0 35px #6ccaff20;color:#effaff;backdrop-filter:blur(24px)}
-.layout-edit-toolbar.open{display:flex;animation:layoutPanelIn .22s cubic-bezier(.2,.8,.2,1) both}@keyframes layoutPanelIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.layout-editor-head{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid #b9e2ff20}.layout-editor-head>div{display:flex;flex-direction:column;gap:2px;flex:1}.layout-editor-head b{font-size:15px}.layout-editor-head small,.layout-editor-help{font-size:10px;color:#a9c5dc}.layout-editor-symbol{width:37px;height:37px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#dff7ff,#79c9fa);color:#08213a;font-size:19px}.layout-editor-x{width:31px;height:31px;border:1px solid #b9e2ff30;border-radius:10px;background:#ffffff0b;color:#eaf8ff;font-size:20px;line-height:1}.layout-editor-section{display:flex;flex-direction:column;gap:9px}.layout-editor-label{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8fcfff}.layout-editor-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.layout-editor-presets button,.layout-editor-actions button,.layout-editor-wide{min-height:39px;border:1px solid #8bcfff35;border-radius:11px;padding:9px 10px;background:linear-gradient(145deg,#173b5b,#102943);color:#eaf8ff;font-size:11px;font-weight:800;transition:transform .16s,border-color .16s,background .16s}.layout-editor-presets button:hover,.layout-editor-actions button:hover,.layout-editor-wide:hover{transform:translateY(-1px);border-color:#a9e3ff;background:#1a4568}.layout-editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.layout-editor-fields{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px}.layout-editor-fields label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#c5dced}.layout-editor-fields select,.layout-editor-fields input{width:100%;min-width:0;height:35px;border:1px solid #8bcfff35;border-radius:10px;padding:7px;background:#0b2038;color:#effaff}.layout-editor-fields input[type=color]{padding:3px}.layout-editor-wide{width:100%}.layout-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid #b9e2ff20}.layout-editor-footer span{font-size:10px;color:#a9c5dc}.layout-editor-save{border:0;border-radius:11px;padding:10px 13px;background:linear-gradient(135deg,#dff7ff,#79c9fa);color:#08213a;font-size:11px;font-weight:950;white-space:nowrap}.layout-editor-save:disabled{opacity:.65}.layout-editor-help{line-height:1.55}.layout-edit-active [data-layout-editable="1"]{outline:1px dashed #7dd3fc!important;outline-offset:3px;cursor:grab!important;touch-action:none}.layout-edit-active [data-layout-editable="1"].layout-edit-selected{outline:2px solid #facc15!important;outline-offset:4px;filter:drop-shadow(0 0 8px #70caff55)}
-@media(max-width:560px){.layout-edit-toolbar{right:10px;bottom:76px;width:calc(100vw - 20px);padding:14px;border-radius:19px}.layout-editor-footer{align-items:stretch;flex-direction:column}.layout-editor-save{width:100%;min-height:42px}}
-
-/* Slightly darker editor controls */
-.layout-editor-presets button,.layout-editor-actions button,.layout-editor-wide,.layout-editor-x{background:#0b1c30!important;background-image:linear-gradient(145deg,#142c43,#0a192b)!important;border:1px solid #3c5871!important;color:#d9e8f4!important;box-shadow:inset 0 1px 0 #ffffff0b,0 3px 9px #0004!important}
-.layout-editor-presets button:hover,.layout-editor-actions button:hover,.layout-editor-wide:hover,.layout-editor-x:hover{background:#18344e!important;background-image:linear-gradient(145deg,#1b3b58,#10243a)!important;border-color:#6888a5!important;color:#fff!important}
-.layout-editor-save{background:linear-gradient(145deg,#294b67,#1b344c)!important;color:#e8f5ff!important;border:1px solid #55738d!important;box-shadow:0 4px 12px #0005!important}
-.layout-editor-save:hover{background:linear-gradient(145deg,#355c7c,#24415c)!important}
 /* Owner-only ChatGPT panel */
 #aiView{min-height:640px}.ai-shell{display:flex;flex-direction:column;min-height:560px;height:min(72vh,820px);border:1px solid #8bcfff24;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#173b5b66,transparent 55%),linear-gradient(160deg,#091b2e,#061323)}
 .ai-welcome{margin:auto;padding:30px 22px;text-align:center;max-width:520px}.ai-orb{width:64px;height:64px;margin:0 auto 17px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#d9f4ff,#6ab8eb);color:#08213a;font-size:30px;box-shadow:0 0 42px #70caff3b}.ai-welcome h3{margin:0 0 8px;color:#eaf7ff;font-size:23px}.ai-welcome p{margin:0 auto 22px;color:#a9c5dc;font-size:13px;line-height:1.6}.ai-suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.ai-suggestions button{background:#112a42!important;background-image:none!important;border:1px solid #42627e!important;color:#d9eaf7!important;border-radius:13px!important;padding:10px 13px!important;font-size:11px!important;box-shadow:none!important}.ai-suggestions button:hover{background:#1b3a56!important}
@@ -1324,62 +1311,6 @@ const roleClass=r=>r==='owner'?'owner':r==='editor'?'editor':r==='ic'?'ic':'memb
 const roleBadge=r=>'<span class="role '+roleClass(r)+'">'+esc(roleNames[r]||'Участник')+'</span>';
 let user=null,profileName='Участник',profileRole='member',messageChannel=null,feedChannel=null;
 
-// Owner/IC-only visual layout editor. Shared configuration is stored in Supabase.
-let layoutEditMode=false,layoutConfig={elements:{}},layoutChannel=null,layoutSelected=null;
-const layoutAllowed=()=>['owner','ic'].includes(String(profileRole||'').trim().toLowerCase());
-const layoutTargets=()=>[...document.querySelectorAll('.hero h1,.hero p,.eyebrow,#community .viewhead h2,#community .viewhead .hint,#community .socialnav h3,#community .navbtn,#messengerBottom button,.sidebox h3,.sidebox p,.sidebox .rule span,.foot')];
-function layoutKey(el,i){if(!el.dataset.layoutKey)el.dataset.layoutKey='layout-'+i;return el.dataset.layoutKey;}
-function applyLayoutConfig(){layoutTargets().forEach((el,i)=>{const k=layoutKey(el,i),v=layoutConfig.elements?.[k];if(!v)return;if(typeof v.text==='string')el.textContent=v.text;el.style.translate=(Number(v.x)||0)+'px '+(Number(v.y)||0)+'px';el.style.textDecorationLine=v.underline?'underline':'none';if(v.underline){el.style.textDecorationStyle=v.underlineStyle||'solid';el.style.textDecorationColor=v.underlineColor||'#8bd5ff';el.style.textDecorationThickness=(Number(v.underlineWidth)||2)+'px';el.style.textUnderlineOffset=(Number(v.underlineOffset)||4)+'px';}});}
-async function loadLayoutConfig(){const {data,error}=await sb.from('messenger_layout_config').select('config').eq('id','main').maybeSingle();if(error){console.warn('Layout config:',error.message);return;}layoutConfig=data?.config&&typeof data.config==='object'?data.config:{elements:{}};applyLayoutConfig();if(layoutChannel)sb.removeChannel(layoutChannel);layoutChannel=sb.channel('messenger-layout-live').on('postgres_changes',{event:'*',schema:'public',table:'messenger_layout_config',filter:'id=eq.main'},p=>{if(p.new?.config){layoutConfig=p.new.config;applyLayoutConfig();}});layoutChannel.subscribe();}
-async function saveLayoutConfig(){const {error}=await sb.from('messenger_layout_config').upsert({id:'main',config:layoutConfig,updated_at:new Date().toISOString()},{onConflict:'id'});if(error){toast('Не удалось сохранить дизайн. Проверь SQL: '+error.message);throw error;}toast('Дизайн сохранён для всех участников.');}
-function initLayoutEditor(){
- if(!layoutAllowed()||$('layoutEditButton'))return;
- const b=document.createElement('button');
- b.id='layoutEditButton';b.type='button';b.textContent='✎ Редактор';
- b.setAttribute('aria-label','Открыть редактор мессенджера');
- b.style.cssText='all:initial!important;position:fixed!important;right:18px!important;bottom:18px!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;cursor:pointer!important;border:1px solid #9bdcff!important;border-radius:16px!important;padding:14px 20px!important;background:linear-gradient(135deg,#16466b,#0b2038)!important;color:#effaff!important;font:800 14px/1.2 system-ui,sans-serif!important;box-shadow:0 12px 34px #0009,0 0 24px #70caff22!important;transform:none!important;transition:background .18s,border-color .18s,box-shadow .18s!important';
- b.addEventListener('mouseenter',()=>{b.style.setProperty('background','linear-gradient(135deg,#246b99,#123555)','important');b.style.setProperty('border-color','#dff7ff','important');b.style.setProperty('box-shadow','0 14px 38px #000a,0 0 28px #70caff55','important');});
- b.addEventListener('mouseleave',()=>{b.style.setProperty('background','linear-gradient(135deg,#16466b,#0b2038)','important');b.style.setProperty('border-color','#9bdcff','important');b.style.setProperty('box-shadow','0 12px 34px #0009,0 0 24px #70caff22','important');});
- const p=document.createElement('div');p.id='layoutEditToolbar';p.className='layout-edit-toolbar';
- p.innerHTML='<div class="layout-editor-head"><span class="layout-editor-symbol">✦</span><div><b>Редактор оформления</b><small>Настрой расположение элементов</small></div><button type="button" id="layoutClose" class="layout-editor-x" aria-label="Закрыть">×</button></div><div class="layout-editor-section"><span class="layout-editor-label">РАЗМЕЩЕНИЕ</span><div class="layout-editor-presets"><button type="button" data-layout-snap="center">⊙ По центру</button><button type="button" data-layout-snap="top">↑ Сверху</button><button type="button" data-layout-snap="bottom">↓ Снизу</button><button type="button" id="layoutResetPosition">↺ Сбросить</button></div></div><div class="layout-editor-section"><span class="layout-editor-label">РЕДАКТИРОВАНИЕ</span><div class="layout-editor-actions"><button type="button" id="layoutEditToggle">✥ Включить перемещение</button><button type="button" id="layoutEditText">Изменить текст</button></div><div class="layout-editor-fields"><label>Подчёркивание<select id="layoutUnderline"><option value="none">Нет</option><option value="solid">Сплошное</option><option value="dashed">Пунктир</option><option value="dotted">Точки</option><option value="double">Двойное</option><option value="wavy">Волна</option></select></label><label>Цвет<input id="layoutUnderlineColor" type="color" value="#8bd5ff"></label><label>Толщина<input id="layoutUnderlineWidth" type="number" min="1" max="10" value="2"></label></div><button type="button" id="layoutApplyUnderline" class="layout-editor-wide">Применить подчёркивание</button></div><div class="layout-editor-footer"><span id="layoutSaveState">Изменения пока не сохранены</span><button type="button" id="layoutSave" class="layout-editor-save">☁ Сохранить для всех</button></div><small class="layout-editor-help">Выбери элемент на странице. Перетаскивай его мышью или пальцем. Быстрое размещение не блокирует движение — после привязки элемент можно свободно отвести.</small>';
- document.body.append(b,p);
- const mark=()=>layoutTargets().forEach((el,i)=>{layoutKey(el,i);el.dataset.layoutEditable='1';el.classList.toggle('layout-edit-selected',el===layoutSelected);});
- const setPosition=(el,mode)=>{
-  if(!el)return toast('Сначала выбери элемент на странице.');
-  const k=el.dataset.layoutKey,v=layoutConfig.elements[k]||{};
-  const rect=el.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
-  let dx=0,dy=0;
-  if(mode==='center'){dx=vw/2-(rect.left+rect.width/2);dy=vh/2-(rect.top+rect.height/2);}
-  if(mode==='top'){dx=vw/2-(rect.left+rect.width/2);dy=18-rect.top;}
-  if(mode==='bottom'){dx=vw/2-(rect.left+rect.width/2);dy=vh-18-rect.bottom;}
-  v.x=(Number(v.x)||0)+dx;v.y=(Number(v.y)||0)+dy;layoutConfig.elements[k]=v;
-  el.style.translate=v.x+'px '+v.y+'px';$('layoutSaveState').textContent='Есть несохранённые изменения';
- };
- const dirty=()=>{try{storageSet('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='Есть несохранённые изменения';};
- b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();p.classList.toggle('open');mark();});
- $('layoutEditToggle').addEventListener('click',()=>{layoutEditMode=!layoutEditMode;document.body.classList.toggle('layout-edit-active',layoutEditMode);$('layoutEditToggle').textContent=layoutEditMode?'✓ Перемещение включено':'✥ Включить перемещение';mark();});
- document.addEventListener('click',e=>{if(!layoutEditMode||e.target.closest('#layoutEditToolbar')||e.target.closest('#layoutEditButton'))return;const el=e.target.closest('[data-layout-editable="1"]');if(!el)return;e.preventDefault();e.stopPropagation();layoutSelected=el;mark();},true);
- document.addEventListener('pointerdown',e=>{
-  if(!layoutEditMode||e.target.closest('#layoutEditToolbar')||e.target.closest('#layoutEditButton'))return;
-  const el=e.target.closest('[data-layout-editable="1"]');if(!el)return;
-  e.preventDefault();e.stopPropagation();layoutSelected=el;mark();
-  const k=el.dataset.layoutKey,v=layoutConfig.elements[k]||{},sx=e.clientX,sy=e.clientY,ox=Number(v.x)||0,oy=Number(v.y)||0;
-  el.style.cursor='grabbing';
-  const move=ev=>{v.x=ox+ev.clientX-sx;v.y=oy+ev.clientY-sy;layoutConfig.elements[k]=v;el.style.translate=v.x+'px '+v.y+'px';dirty();};
-  const up=()=>{el.style.cursor='';window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);window.removeEventListener('blur',up);};
-  window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});window.addEventListener('blur',up,{once:true});
- },true);
- p.querySelectorAll('[data-layout-snap]').forEach(btn=>btn.addEventListener('click',()=>{setPosition(layoutSelected,btn.dataset.layoutSnap);dirty();}));
- $('layoutResetPosition').addEventListener('click',()=>{if(!layoutSelected)return toast('Сначала выбери элемент.');const k=layoutSelected.dataset.layoutKey,v=layoutConfig.elements[k]||{};v.x=0;v.y=0;layoutConfig.elements[k]=v;layoutSelected.style.translate='0px 0px';dirty();});
- $('layoutEditText').addEventListener('click',()=>{if(!layoutSelected){toast('Сначала выбери элемент на странице.');return;}const t=prompt('Новый текст:',layoutSelected.textContent.trim());if(t===null)return;const k=layoutSelected.dataset.layoutKey;layoutConfig.elements[k]={...(layoutConfig.elements[k]||{}),text:t.slice(0,300)};layoutSelected.textContent=t.slice(0,300);dirty();});
- $('layoutApplyUnderline').addEventListener('click',()=>{if(!layoutSelected){toast('Сначала выбери элемент.');return;}const k=layoutSelected.dataset.layoutKey,v=layoutConfig.elements[k]||{};v.underline=$('layoutUnderline').value!=='none';v.underlineStyle=$('layoutUnderline').value;v.underlineColor=$('layoutUnderlineColor').value;v.underlineWidth=Math.max(1,Math.min(10,Number($('layoutUnderlineWidth').value)||2));v.underlineOffset=4;layoutConfig.elements[k]=v;applyLayoutConfig();layoutSelected=document.querySelector('[data-layout-key="'+k+'"]');mark();dirty();});
- $('layoutSave').addEventListener('click',async()=>{const btn=$('layoutSave');btn.disabled=true;btn.textContent='Сохраняю…';$('layoutSaveState').textContent='Отправляю изменения в облако…';try{await saveLayoutConfig();try{storageSet('snowatmosfer-layout-draft-v1',JSON.stringify(layoutConfig));}catch{}$('layoutSaveState').textContent='✓ Сохранено для всех';btn.textContent='✓ Сохранено';}catch(err){$('layoutSaveState').textContent='Ошибка сохранения: '+(err.message||'проверь подключение');btn.textContent='Повторить сохранение';}finally{btn.disabled=false;}});
- $('layoutClose').addEventListener('click',()=>{p.classList.remove('open');layoutEditMode=false;document.body.classList.remove('layout-edit-active');$('layoutEditToggle').textContent='✥ Включить перемещение';});
- loadLayoutConfig().then(()=>{mark();$('layoutSaveState').textContent='Дизайн загружен из облака';}).catch(()=>{mark();});
-}
-
-
-
 /* Owner-only ChatGPT client. The OpenAI key stays inside the Supabase Edge Function. */
 let aiHistory=[];
 let aiBusy=false;
@@ -1398,44 +1329,6 @@ function renderAIHistory(){
 }
 function loadAIHistory(){try{const data=JSON.parse(storageGet(aiStorageKey())||'[]');aiHistory=Array.isArray(data)?data.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-20):[];}catch{aiHistory=[];}renderAIHistory();}
 function showAIError(message){const box=$('aiMessages'),row=document.createElement('div'),body=document.createElement('div');row.className='ai-message error';body.className='ai-message-body';body.textContent=message;row.append(body);box.append(row);box.scrollTop=box.scrollHeight;$('aiStatus').textContent='Не удалось получить ответ.';$('aiStatus').classList.add('error');}
-function getAIEditableTargets(){
- const map={};
- layoutTargets().forEach((el,i)=>{
-  const key=layoutKey(el,i);
-  map[key]={el,text:(el.textContent||'').trim().slice(0,100),tag:el.tagName.toLowerCase()};
- });
- return map;
-}
-function extractAIJson(raw){
- let value=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
- const first=value.indexOf('{'),last=value.lastIndexOf('}');
- if(first<0||last<=first)throw new Error('ИИ не вернул план изменений в JSON. Попроси его повторить команду.');
- return JSON.parse(value.slice(first,last+1));
-}
-async function applyAIWebsiteChanges(changes){
- if(profileRole!=='owner')throw new Error('Изменять сайт через AI может только владелец.');
- if(!Array.isArray(changes)||!changes.length)return false;
- const targets=getAIEditableTargets(),prepared=[];
- for(const item of changes.slice(0,12)){
-  if(!item||typeof item!=='object'||!targets[item.target])continue;
-  const key=item.target,v={...(layoutConfig.elements?.[key]||{})};
-  if(typeof item.text==='string')v.text=item.text.slice(0,300);
-  if(Number.isFinite(Number(item.x)))v.x=Math.max(-600,Math.min(600,Number(item.x)));
-  if(Number.isFinite(Number(item.y)))v.y=Math.max(-600,Math.min(600,Number(item.y)));
-  if(typeof item.underline==='boolean')v.underline=item.underline;
-  if(typeof item.underlineStyle==='string'&&['solid','dashed','dotted','double','wavy'].includes(item.underlineStyle))v.underlineStyle=item.underlineStyle;
-  if(typeof item.underlineColor==='string'&&/^#[0-9a-f]{6}$/i.test(item.underlineColor))v.underlineColor=item.underlineColor;
-  if(Number.isFinite(Number(item.underlineWidth)))v.underlineWidth=Math.max(1,Math.min(10,Number(item.underlineWidth)));
-  layoutConfig.elements[key]=v;
-  prepared.push({key,label:targets[key].text||targets[key].tag,el:targets[key].el});
- }
- if(!prepared.length)throw new Error('В плане нет подходящих элементов мессенджера. Уточни, какой текст или элемент изменить.');
- const summary=prepared.map(x=>'• '+x.label).join('\n');
- if(!confirm('AI подготовил изменения оформления мессенджера:\n\n'+summary+'\n\nПрименить и сохранить для всех участников?'))return false;
- applyLayoutConfig();
- try{await saveLayoutConfig();return true;}
- catch(error){prepared.forEach(x=>{const el=x.el;const v=layoutConfig.elements[x.key];if(el&&v)el.style.translate=(Number(v.x)||0)+'px '+(Number(v.y)||0)+'px';});throw error;}
-}
 async function sendAIMessage(event){
  event?.preventDefault();if(aiBusy)return;const input=$('aiInput'),content=input.value.trim();if(!content)return;
  aiHistory.push({role:'user',content});aiHistory=aiHistory.slice(-20);input.value='';saveAIHistory();renderAIHistory();aiBusy=true;$('aiSend').disabled=true;$('aiStatus').classList.remove('error');$('aiStatus').textContent='SNOW AI готовит ответ…';
@@ -2479,19 +2372,6 @@ function updateAccountCard(u){
  if($('navAI'))$('navAI').hidden=false;
  setTimeout(snowAdminInstall,0);
  $('userName').textContent=profileName;$('userAvatar').textContent=initials(profileName);$('userRole').innerHTML=roleBadge(profileRole);
-}
-function syncLayoutEditorAccess(){
- const allowed=!!user&&layoutAllowed();
- if(allowed){
-  if(!$('layoutEditButton'))initLayoutEditor();
-  if($('layoutEditButton'))$('layoutEditButton').hidden=false;
- }else{
-  $('layoutEditButton')?.remove();
-  $('layoutEditToolbar')?.remove();
-  layoutEditMode=false;
-  layoutSelected=null;
-  document.body.classList.remove('layout-edit-active');
- }
 }
 async function refreshAccountRole(){
  if(!user)return;
