@@ -1349,5 +1349,41 @@ body{background:radial-gradient(ellipse at 15% 0%,#1b5879 0,transparent 36%),rad
 
 <script src="snow-atmosphere.js?v=8" defer></script>
 <script src="snow-social-plus.js?v=3.1.0" defer></script>
+
+<style id="snow-mobile-bottom-nav-style">
+#snowBottomNav{display:none}
+@media(max-width:700px),(pointer:coarse){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  #snowBottomNav{
+    position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+    z-index:120;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+    padding:8px 6px;border:1px solid rgba(190,230,255,.22);border-radius:20px;
+    background:rgba(5,20,39,.88);-webkit-backdrop-filter:blur(20px) saturate(1.35);
+    backdrop-filter:blur(20px) saturate(1.35);box-shadow:0 12px 38px rgba(0,0,0,.38)
+  }
+  body.light #snowBottomNav{background:rgba(239,249,255,.92);border-color:rgba(65,126,169,.2)}
+  #snowBottomNav a,#snowBottomNav button{
+    min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;border:0;border-radius:13px;background:transparent;
+    color:var(--muted);font:700 9px/1.1 inherit;text-decoration:none;padding:4px 1px;
+    -webkit-tap-highlight-color:transparent
+  }
+  #snowBottomNav a:active,#snowBottomNav button:active{background:rgba(130,206,255,.16)}
+  #snowBottomNav .nav-icon{font-size:18px;line-height:1}
+  #snowBottomNav a.active{color:var(--blue);background:rgba(130,206,255,.12)}
+  #backTop{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<nav id="snowBottomNav" aria-label="Нижняя навигация">
+ <a href="#" class="active"><span class="nav-icon">⌂</span><span>Главная</span></a>
+ <a href="#games"><span class="nav-icon">🎮</span><span>Игры</span></a>
+ <a href="messenger.html"><span class="nav-icon">💬</span><span>Чат</span></a>
+ <a href="winter-world.html"><span class="nav-icon">❄</span><span>Мир</span></a>
+ <a href="#download"><span class="nav-icon">↓</span><span>Скачать</span></a>
+</nav>
+<script>
+(()=>{const nav=document.getElementById('snowBottomNav');if(!nav)return;const links=[...nav.querySelectorAll('a[href^="#"]')];const update=()=>{const hash=location.hash||'#';nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===hash));};links.forEach(a=>a.addEventListener('click',()=>{nav.querySelectorAll('a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));window.addEventListener('hashchange',update);update();})();
+</script>
+
 </body>
 </html>
