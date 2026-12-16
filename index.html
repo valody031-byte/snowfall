@@ -1678,5 +1678,15 @@ body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
 })();
 </script>
 
+
+<style id="snow-remove-home-top-gap">
+/* Убираем пустой зазор над шапкой на главной странице */
+body> .wrap:first-of-type,
+body>main:first-of-type{margin-top:0!important;padding-top:0!important}
+body .wrap>header:first-child,
+body header{margin-top:0!important;top:0}
+@media(max-width:800px){body header{margin-top:0!important}}
+</style>
+
 </body>
 </html>
