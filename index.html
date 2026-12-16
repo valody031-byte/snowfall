@@ -1544,19 +1544,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #9cdeff;outline-offset:3p
 
 
 <style id="snow-winter-forest-background">
-html{background:#071426}
+html,body{min-height:100%;background-color:#071426!important}
 body{
- background:
-  linear-gradient(180deg,rgba(3,10,20,.62),rgba(4,14,27,.70)),
-  url("./winter-forest-bg.webp") center center / cover fixed no-repeat,
-  #071426!important;
- background-attachment:fixed!important;
-}
-body.light{
- background:
-  linear-gradient(180deg,rgba(8,20,34,.34),rgba(8,20,34,.48)),
-  url("./winter-forest-bg.webp") center center / cover fixed no-repeat,
-  #071426!important;
+ background-image:url("./winter-forest-bg.jpg")!important;
+ background-position:center center!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
  background-attachment:fixed!important;
 }
 @media(max-width:700px){body{background-attachment:scroll!important}}
