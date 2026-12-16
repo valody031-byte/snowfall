@@ -9,6 +9,9 @@ create table if not exists public.community_profiles (
   created_at timestamptz not null default now()
 );
 
+-- Profile cover support (safe to run on existing installations).
+alter table public.community_profiles add column if not exists cover_url text;
+
 create or replace function public.make_community_public_id()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
