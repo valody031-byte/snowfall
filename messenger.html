@@ -1152,6 +1152,43 @@ html[data-ui-mode="dark"] #community #dmView #dmInput{
 html[data-ui-mode="dark"] #community #dmView #dmInput::placeholder{color:#91a9bd!important}
 </style>
 
+
+<style id="snow-neon-design">
+/* SNOW NEON — visual skin only; keeps existing markup and behavior intact */
+:root{color-scheme:dark;--bg:#050b19;--panel:rgba(8,19,43,.88);--panel2:rgba(20,39,76,.62);--line:rgba(74,190,255,.25);--text:#eff8ff;--muted:#91a9c8;--blue:#43c7ff;--cyan:#9cecff;--shadow:0 22px 70px #0009}
+html,body{background:#050b19!important;color:#eff8ff!important}
+body{background:radial-gradient(ellipse at 12% 0%,#123b70 0,transparent 36%),radial-gradient(ellipse at 92% 78%,#102b61 0,transparent 34%),linear-gradient(145deg,#030713,#07152d 58%,#040a18)!important}
+body:before{opacity:.12;background-image:radial-gradient(#69d5ff 0.65px,transparent .8px)!important}
+.shell{padding-top:18px}
+.top,.panel,.sidebox,.post,.feedform,.member-page-card,.settings-dialog,.ai-shell{background:linear-gradient(145deg,rgba(13,31,64,.94),rgba(5,15,34,.96))!important;border:1px solid rgba(69,190,255,.25)!important;box-shadow:0 16px 48px #0007,0 0 26px #087bd31a!important;backdrop-filter:blur(18px)}
+.top{border-radius:20px!important}
+.mark,.useravatar,.avatar,.inbox-avatar,.friendpic{box-shadow:0 0 0 1px #73d8ff55,0 0 22px #129dff30!important}
+.brand,.inbox-title,.viewhead h2,.sidebox h3,.dmhead h2{color:#f2faff!important}
+.navbtn,.tab,.back,.subtle,.dm-back,.inbox-icon,.feature-btn,.attach-btn,.dm-call-btn{background:rgba(30,75,125,.22)!important;border:1px solid rgba(76,190,255,.2)!important;color:#bceaff!important}
+.navbtn:hover,.navbtn.active,.tab.active,.frienditem.active{background:linear-gradient(120deg,#0879c9aa,#164b91aa)!important;border-color:#49c9ff88!important;color:#fff!important;box-shadow:0 0 20px #159dff22!important}
+.inbox-row,.frienditem{color:#eff8ff!important;border-color:#63caff16!important}
+.inbox-row:hover,.frienditem:hover{background:#168bd51b!important}
+.inbox-search,.friendadd,.feedform,.inbox-settings{background:rgba(4,17,39,.72)!important;border-color:#45baff35!important}
+.inbox-search input,.friendadd input,.feedform input,.composer textarea,.inbox-settings select,input,textarea,select{background:#06152c!important;color:#f1f9ff!important;border-color:#3a9edb55!important}
+input::placeholder,textarea::placeholder{color:#7897b6!important}
+input:focus,textarea:focus,select:focus,.composer textarea:focus{border-color:#48caff!important;box-shadow:0 0 0 3px #159dff25,0 0 18px #159dff20!important}
+.bubble{background:linear-gradient(145deg,#10294a,#0a1c35)!important;border:1px solid #53bfff2b!important;color:#eff8ff!important}
+.msg.mine .bubble,#dmView .msg.mine .bubble{background:linear-gradient(135deg,#087fc9,#1556a5)!important;border-color:#54d4ff88!important;color:#fff!important;box-shadow:0 7px 25px #078de344!important}
+.meta,.hint,.inbox-preview,.inbox-time,.sidebox p{color:#91abc8!important}
+.meta b,.inbox-name,.inbox-title{color:#eaf8ff!important}
+.send,.friendadd button,.mini-action,.feature-btn,.call-actions button:not(.call-reject),.incoming-call-accept{background:linear-gradient(120deg,#26c5ff,#1678e8)!important;color:#031326!important;border:1px solid #83e4ff!important;box-shadow:0 7px 24px #079fff45!important}
+.send:hover,.friendadd button:hover,.mini-action:hover{filter:brightness(1.12)!important;box-shadow:0 0 28px #16aaff66!important}
+.role.owner{box-shadow:0 0 14px #3bc9ff40}
+.toast{background:#0b2142!important;border-color:#48caff88!important;box-shadow:0 0 30px #078de344!important}
+.messenger-bottom{background:rgba(4,13,31,.96)!important;border-color:#45baff35!important;backdrop-filter:blur(20px)}
+.messenger-bottom button{color:#89a9ca!important}.messenger-bottom button.active{color:#51ceff!important;text-shadow:0 0 14px #1aaaff}
+.online{background:#39dca40d!important;border-color:#48e6b344!important;box-shadow:0 0 18px #32d89a12}
+#inboxView,#dmView,#community,#feed{color:#eff8ff!important}
+#inboxView .inbox-head,#dmView .dmhead{border-color:#45baff2b!important}
+.post:hover{border-color:#50caff77!important;box-shadow:0 0 28px #078de322!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #58d4ff!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
