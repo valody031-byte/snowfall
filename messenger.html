@@ -1199,6 +1199,7 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
 .notification-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
 .notification-read-all{border:1px solid #65b4ed;border-radius:11px;padding:9px 12px;background:#e4f4ff;color:#075b9d;font-size:11px;font-weight:850}
 .notification-list{max-height:min(72vh,850px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.notification-item{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);display:flex;gap:12px;padding:14px;border-radius:16px;transition:border-color .2s,transform .2s}.notification-item:hover{border-color:var(--accent);transform:translateY(-1px)}.notification-item:disabled{cursor:default;opacity:.72}.notification-item .notification-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.notification-open-hint{font-size:12px;color:var(--accent);margin-top:5px}.notification-post-focus{outline:2px solid var(--accent);outline-offset:4px;transition:outline-color .3s}
 .notification-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}
 .notification-item.unread{border-color:#168ff077;background:linear-gradient(110deg,#168ff018,#ffffff08)}
 .notification-symbol{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:13px;background:#168ff018;color:#168ff0;font-size:18px}
@@ -2271,7 +2272,7 @@ async function togglePostLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
  const saved=readLocalFeed();saved.likes=saved.likes||{};const list=Array.isArray(saved.likes[id])?saved.likes[id]:[];const me=localUserKey();const exists=list.includes(me);
  saved.likes[id]=exists?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
- if(!exists){const post=lastPostRows.find(x=>String(x.id)===String(id));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,kind:'like',title:'Новый лайк',body:profileName+' понравилась твоя публикация.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});}
+ if(!exists){const post=lastPostRows.find(x=>String(x.id)===String(id));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,post_id:String(post.id),kind:'like',title:'Новый лайк',body:profileName+' понравилась твоя публикация.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});}
  await loadPostEngagement(lastPostRows);renderPosts(lastPostRows);
 }
 async function togglePostRepost(id){
@@ -2297,7 +2298,7 @@ async function submitPostComment(event){
  const saved=readLocalFeed();saved.comments=saved.comments||{};const list=Array.isArray(saved.comments[activeCommentsPost])?saved.comments[activeCommentsPost]:[];
  list.push({id:'local-comment-'+Date.now()+'-'+Math.random().toString(36).slice(2),post_id:activeCommentsPost,user_id:user.id,author_name:profileName,author_role:profileRole,body,created_at:new Date().toISOString()});
  saved.comments[activeCommentsPost]=list;if(!writeLocalFeed(saved))return;
- const post=lastPostRows.find(x=>String(x.id)===String(activeCommentsPost));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,kind:'comment',title:'Новый комментарий',body:profileName+' прокомментировал(а) твою публикацию.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});
+ const post=lastPostRows.find(x=>String(x.id)===String(activeCommentsPost));if(post&&post.user_id!==user.id)sb.from('snow_notifications').insert({user_id:post.user_id,actor_id:user.id,post_id:String(post.id),kind:'comment',title:'Новый комментарий',body:profileName+' прокомментировал(а) твою публикацию.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});
  input.value='';await loadPostComments(activeCommentsPost);await loadPostEngagement(lastPostRows);renderPosts(lastPostRows);
 }
 async function deletePostComment(id){
@@ -2318,7 +2319,7 @@ async function toggleCommentLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы лайкать комментарии.');
  const saved=readLocalFeed();saved.commentLikes=saved.commentLikes||{};const list=Array.isArray(saved.commentLikes[id])?saved.commentLikes[id]:[];const me=localUserKey();
  const exists=list.includes(me);saved.commentLikes[id]=exists?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
- if(!exists){for(const comments of Object.values(saved.comments||{})){const comment=(Array.isArray(comments)?comments:[]).find(x=>String(x.id)===String(id));if(comment&&comment.user_id!==user.id){sb.from('snow_notifications').insert({user_id:comment.user_id,actor_id:user.id,kind:'comment_like',title:'Лайк комментария',body:profileName+' оценил(а) твой комментарий.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});break;}}}
+ if(!exists){for(const comments of Object.values(saved.comments||{})){const comment=(Array.isArray(comments)?comments:[]).find(x=>String(x.id)===String(id));if(comment&&comment.user_id!==user.id){sb.from('snow_notifications').insert({user_id:comment.user_id,actor_id:user.id,post_id:String(comment.post_id),kind:'comment_like',title:'Лайк комментария',body:profileName+' оценил(а) твой комментарий.'}).then(({error})=>{if(error)console.warn('SNOW notification:',error.message);});break;}}}
  if(activeCommentsPost)await loadPostComments(activeCommentsPost);
 }
 const LOCAL_VIDEO_DB='snowatmosfer_local_videos',LOCAL_VIDEO_STORE='videos';
@@ -2557,15 +2558,35 @@ function renderNotifications(){
  const badge=$('notificationBadge');if(badge){badge.hidden=!unread;badge.textContent=unread>99?'99+':String(unread);}
  $('notificationSummary').textContent=unread?unread+' непрочитанных':'Все уведомления просмотрены';
  if(!notificationRows.length){box.innerHTML='<div class="inbox-empty">Пока нет уведомлений. Здесь появятся лайки и комментарии к твоим публикациям. ❄</div>';return;}
- box.innerHTML=notificationRows.map(n=>'<article class="notification-item '+(!n.read_at?'unread':'')+'"><div class="notification-symbol">'+notificationIcon(n.kind)+'</div><div class="notification-copy"><b>'+esc(n.title||'Новое событие')+'</b><p>'+esc(n.body||'')+'</p><time>'+esc(notificationDate(n.created_at))+'</time></div></article>').join('');
+ box.innerHTML=notificationRows.map(n=>'<button type="button" class="notification-item '+(!n.read_at?'unread':'')+'" data-notification-post="'+esc(n.post_id||'')+'" data-notification-id="'+esc(n.id)+'" data-notification-kind="'+esc(n.kind)+'" '+(!n.post_id?'disabled':'')+'><span class="notification-symbol">'+notificationIcon(n.kind)+'</span><span class="notification-copy"><b>'+esc(n.title||'Новое событие')+'</b><p>'+esc(n.body||'')+'</p><time>'+esc(notificationDate(n.created_at))+'</time><span class="notification-open-hint">Открыть публикацию →</span></span></button>').join('');
 }
 async function loadNotifications(){
  const box=$('notificationList');if(!user||!box)return;
  box.innerHTML='<div class="inbox-empty">Загружаем уведомления…</div>';
- const {data,error}=await sb.from('snow_notifications').select('id,actor_id,kind,title,body,created_at,read_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await sb.from('snow_notifications').select('id,actor_id,post_id,kind,title,body,created_at,read_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
  if(error){console.warn('Notifications:',error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить уведомления. Проверь миграцию snow-notifications-center.sql в Supabase.</div>';toast('Ошибка уведомлений: '+error.message);return;}
  notificationRows=data||[];renderNotifications();
 }
+async function openNotificationPost(button){
+  const postId=button?.dataset.notificationPost;if(!postId)return;
+  const row=notificationRows.find(n=>String(n.id)===String(button.dataset.notificationId));
+  if(row&&!row.read_at){
+   const now=new Date().toISOString();
+   const {error}=await sb.from('snow_notifications').update({read_at:now}).eq('id',row.id).eq('user_id',user.id);
+   if(!error){row.read_at=now;renderNotifications();}
+  }
+  showSection('feed');
+  await loadPosts();
+  const card=$('posts').querySelector('[data-post-card="'+CSS.escape(String(postId))+'"]');
+  if(!card){toast('Эта публикация больше недоступна в ленте.');return;}
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+  card.classList.add('notification-post-focus');
+  setTimeout(()=>card.classList.remove('notification-post-focus'),2200);
+  if(['comment','comment_like'].includes(button.dataset.notificationKind))await openPostComments(postId);
+}
+$('notificationList').addEventListener('click',event=>{
+ const button=event.target.closest('[data-notification-post]');if(button&&!button.disabled)openNotificationPost(button).catch(error=>{console.warn('Open notification:',error);toast('Не удалось открыть публикацию.');});
+});
 async function markAllNotificationsRead(){
  if(!user)return;
  const ids=notificationRows.filter(n=>!n.read_at).map(n=>n.id);if(!ids.length){toast('Новых уведомлений нет.');return;}
