@@ -135,6 +135,9 @@ begin
  if v_balance<1000 then raise exception 'Для обращения нужно 1000 монет. Сейчас у тебя: %',v_balance; end if;
  update public.snow_wallets set balance=balance-1000,updated_at=now() where user_id=v_uid returning balance into v_balance;
  insert into public.snow_admin_requests(user_id,message) values(v_uid,btrim(p_message)) returning id into v_id;
+ insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+ select id,v_uid,'admin_request','Новое обращение','Поступило обращение №'||v_id||' от участника.'
+ from auth.users where coalesce(raw_app_meta_data->>'role','') in ('owner','editor');
  return jsonb_build_object('success',true,'id',v_id,'balance',v_balance);
 end $$;
 
@@ -163,3 +166,16 @@ language sql stable security definer set search_path=public as $$
 $$;
 revoke all on function public.snow_get_leaderboard() from public,anon;
 grant execute on function public.snow_get_leaderboard() to authenticated;
+
+create or replace function public.snow_notify_admin_reply()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ if new.admin_reply is distinct from old.admin_reply and length(btrim(coalesce(new.admin_reply,'')))>0 then
+  insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+  values(new.user_id,auth.uid(),'admin_reply','Ответ администрации','Администратор ответил на обращение №'||new.id||'.');
+ end if;
+ return new;
+end $$;
+drop trigger if exists snow_admin_reply_notification on public.snow_admin_requests;
+create trigger snow_admin_reply_notification after update of admin_reply on public.snow_admin_requests
+for each row execute function public.snow_notify_admin_reply();
