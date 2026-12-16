@@ -38,9 +38,9 @@ set search_path = public
 as $$
 begin
   insert into public.community_game_stats
-    (user_id, display_name, messages_sent, snowflakes, updated_at)
+    (user_id, display_name, messages_sent, snowflakes, achievements, updated_at)
   values
-    (new.user_id, coalesce(nullif(new.author_name, ''), 'Игрок'), 1, 1, now())
+    (new.user_id, coalesce(nullif(new.author_name, ''), 'Игрок'), 1, 1, array['Первый в чате'], now())
   on conflict (user_id) do update
     set messages_sent = public.community_game_stats.messages_sent + 1,
         snowflakes = public.community_game_stats.snowflakes + 1,
