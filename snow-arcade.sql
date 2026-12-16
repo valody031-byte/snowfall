@@ -44,6 +44,9 @@ begin
   on conflict (user_id) do update
     set messages_sent = public.community_game_stats.messages_sent + 1,
         snowflakes = public.community_game_stats.snowflakes + 1,
+        achievements = case when public.community_game_stats.messages_sent = 0
+          then array(select distinct unnest(public.community_game_stats.achievements || array['Первый в чате']))
+          else public.community_game_stats.achievements end,
         display_name = coalesce(nullif(new.author_name, ''), public.community_game_stats.display_name),
         updated_at = now();
   return new;
