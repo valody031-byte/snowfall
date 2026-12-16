@@ -8,6 +8,12 @@ create index if not exists snow_notifications_user_created_idx
 
 alter table public.snow_notifications enable row level security;
 
+drop policy if exists "SNOW users create notifications as actor" on public.snow_notifications;
+create policy "SNOW users create notifications as actor"
+on public.snow_notifications
+for insert to authenticated
+with check (actor_id = auth.uid());
+
 drop policy if exists "SNOW users read own notifications" on public.snow_notifications;
 create policy "SNOW users read own notifications"
 on public.snow_notifications
