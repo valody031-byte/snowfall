@@ -1303,11 +1303,26 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  document.getElementById('profileLogout').addEventListener('click',async()=>{
   if(sb)await sb.auth.signOut();window.snowatmosferSession=null;closeProfile();document.getElementById('assistantPanel').style.display='none';document.getElementById('assistantOpen').style.display='none';updateAccountUI();notify('Ты вышел из аккаунта');
  });
+ // Восстанавливаем сохранённую Supabase-сессию даже если библиотека загрузилась с задержкой.
+ sb=await ensureAuthClient();
  if(sb){
-  sb.auth.getSession().then(({data,error})=>{if(error)console.error(error);window.snowatmosferSession=data&&data.session||null;updateAccountUI();const helperButton=document.getElementById('assistantOpen');if(helperButton)helperButton.style.display=(window.snowatmosferSession?.user?.app_metadata?.role==='owner')?'block':'none';});
-  sb.auth.onAuthStateChange((event,session)=>{window.snowatmosferSession=session;updateAccountUI();const helperButton=document.getElementById('assistantOpen');if(helperButton)helperButton.style.display=(session?.user?.app_metadata?.role==='owner')?'block':'none';if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}});
- }else{authStatus.textContent=libraryLoaded?'Модуль Supabase не запустился. Обнови страницу.':'Не удалось загрузить модуль авторизации с двух серверов. Проверь интернет или попробуй отключить блокировщик.';}
- updateAccountUI();
+  const {data,error}=await sb.auth.getSession();
+  if(error)console.error('Session restore:',error);
+  window.snowatmosferSession=data&&data.session||null;
+  updateAccountUI();
+  const helperButton=document.getElementById('assistantOpen');
+  if(helperButton)helperButton.style.display=(window.snowatmosferSession?.user?.app_metadata?.role==='owner')?'block':'none';
+  sb.auth.onAuthStateChange((event,session)=>{
+   window.snowatmosferSession=session;
+   updateAccountUI();
+   const button=document.getElementById('assistantOpen');
+   if(button)button.style.display=(session?.user?.app_metadata?.role==='owner')?'block':'none';
+   if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}
+  });
+ }else{
+  authStatus.textContent=libraryLoaded?'Модуль Supabase не запустился. Обнови страницу.':'Не удалось загрузить модуль авторизации с двух серверов. Проверь интернет или попробуй отключить блокировщик.';
+  updateAccountUI();
+ }
 })();// SNOW Helper: local guidance + optional secure GitHub PR backend.
 const SNOW_HELPER_API_URL = "https://YOUR-WORKER.workers.dev";
 const assistantPanel=document.getElementById('assistantPanel');
