@@ -1572,7 +1572,7 @@ function renderPosts(rows){
  const box=$('posts');
  if(!rows||!rows.length){box.innerHTML='<div class="empty"><span class="big">📷</span>Пока нет публикаций. Поделись первым моментом!</div>';return;}
  box.innerHTML=rows.map(p=>{
-  const isVideo=(p.media_type||'image')==='video';
+  const isVideo=(p.media_type||'').toLowerCase()==='video'||/\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''));
   const media=isVideo?'<video class="post-media post-video" data-feed-video controls playsinline preload="metadata" muted src="'+esc(p.image_url)+'"></video>':'<button type="button" class="post-image-open" data-post-comments="'+esc(p.id)+'" aria-label="Открыть комментарии к фото"><img class="post-media" src="'+esc(p.image_url)+'" alt="Публикация участника" loading="lazy"></button>';
   const liked=!!postEngagement.liked[p.id],reposted=!!postEngagement.reposted[p.id];
   return '<article class="post" data-post-card="'+esc(p.id)+'"><div class="postmeta"><span style="display:flex;align-items:center;gap:8px"><span class="friendpic">'+(profileCache[p.user_id]?.avatar_url?'<img src="'+esc(profileCache[p.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(p.author_name)))+'</span><span><b>'+esc(p.author_name||'Участник')+'</b> '+roleBadge(p.author_role)+'</span></span><time>'+esc(formatTime(p.created_at))+'</time></div>'+(p.caption?'<p class="postcaption">'+esc(p.caption)+'</p>':'')+media+'<div class="post-social-actions"><button type="button" class="post-social-btn '+(liked?'is-active':'')+'" data-post-like="'+esc(p.id)+'" aria-pressed="'+liked+'">♥ <span>Нравится</span> <b>'+(postEngagement.likes[p.id]||0)+'</b></button><button type="button" class="post-social-btn" data-post-comments="'+esc(p.id)+'">▤ <span>Комментарии</span> <b>'+(postEngagement.comments[p.id]||0)+'</b></button><button type="button" class="post-social-btn '+(reposted?'is-active':'')+'" data-post-repost="'+esc(p.id)+'" aria-pressed="'+reposted+'">↗ <span>Репост</span> <b>'+(postEngagement.reposts[p.id]||0)+'</b></button></div>'+(canDeleteContent(p)?'<div class="post-actions"><button class="delete-action" data-delete-post="'+esc(p.id)+'" type="button">Удалить публикацию</button></div>':'')+'</article>';
@@ -1585,7 +1585,7 @@ async function loadPosts(){
  // Старые базы могут не иметь media_type. В таком случае загружаем обычные фото без этого поля.
  if(result.error&&/media_type|schema cache|column/i.test(result.error.message||'')){
   result=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at').order('created_at',{ascending:false}).limit(40);
-  if(!result.error)remote=(result.data||[]).map(p=>({...p,media_type:'image'}));
+  if(!result.error)remote=(result.data||[]).map(p=>({...p,media_type:/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''))?'video':'image'}));
  }
  if(result.error)console.warn('Remote posts unavailable:',result.error.message);else if(!remote.length)remote=result.data||[];
  const local=await getLocalVideoPosts();
@@ -1686,7 +1686,7 @@ async function publishPost(event){
  if(!isVideo&&!original.type.startsWith('image/')){toast('Выбери фото или видео.');return;}
  if(original.size>(isVideo?50:40)*1024*1024){toast(isVideo?'Видео должно быть не больше 50 МБ.':'Фото должно быть не больше 40 МБ.');return;}
  const button=$('postButton');button.disabled=true;button.textContent=isVideo?'Подготавливаем видео…':'Сжимаем фото…';
- let uploadedPath=null,bucketName=isVideo?'community-videos':'community-images';
+ let uploadedPath=null,bucketName='community-images';
  try{
   let file=original,ext='';
   if(!isVideo){
@@ -1705,15 +1705,14 @@ async function publishPost(event){
   const baseRow={user_id:user.id,author_name:profileName,author_role:profileRole,caption,image_url:publicUrl,storage_path:storagePath,media_type:isVideo?'video':'image'};
   let inserted=await sb.from('community_posts').insert(baseRow).select('id').single();
   if(inserted.error&&/media_type|schema cache|column/i.test(inserted.error.message||'')){
-   if(isVideo)throw new Error('В таблице community_posts отсутствует колонка media_type. Для видео добавь её в Supabase: ALTER TABLE public.community_posts ADD COLUMN IF NOT EXISTS media_type text NOT NULL DEFAULT \'image\';');
-   const {media_type,...imageRow}=baseRow;
-   inserted=await sb.from('community_posts').insert(imageRow).select('id').single();
+   const {media_type,...withoutMediaType}=baseRow;
+   inserted=await sb.from('community_posts').insert(withoutMediaType).select('id').single();
   }
   if(inserted.error&&/author_role|author_name|schema cache|column/i.test(inserted.error.message||'')){
-   const minimal={user_id:user.id,caption,image_url:publicUrl,storage_path:storagePath,media_type:isVideo?'video':'image'};
+   const minimal={user_id:user.id,caption,image_url:publicUrl,storage_path:storagePath};
    inserted=await sb.from('community_posts').insert(minimal).select('id').single();
   }
-  if(inserted.error)throw new Error('Файл загружен, но запись в community_posts не создана: '+inserted.error.message+'. Проверь INSERT-политику RLS таблицы community_posts.');
+  if(inserted.error)throw new Error('Файл загружен, но запись в общей ленте не создана: '+inserted.error.message+'.');
   $('postForm').reset();toast((isVideo?'Видео':'Фото')+' опубликовано для всех участников!');await loadPosts();
  }catch(error){
   if(uploadedPath){const cleanup=await sb.storage.from(bucketName).remove([uploadedPath]);if(cleanup.error)console.warn('Не удалось убрать незавершённую загрузку:',cleanup.error);}
