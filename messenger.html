@@ -1415,9 +1415,7 @@ let pendingChatRefresh=false;
     }
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
    const composer=$('messageInput');
-   // Не перерисовываем чат, пока в поле есть текст — даже если мобильная клавиатура
-   // временно сняла фокус с textarea.
-   const userIsTyping=!!composer&&composer.value.length>0;
+   const userIsTyping=!!composer&&document.activeElement===composer&&composer.value.trim().length>0;
    if(signature!==lastMessageFetchSignature){
     if(userIsTyping){pendingChatRefresh=true;}
     else{lastMessageFetchSignature=signature;pendingChatRefresh=false;try{await cacheProfiles(rows);}catch(e){console.warn('Profile cache:',e);}renderMessages(rows);}
@@ -1483,7 +1481,7 @@ async function toggleVoiceRecording(){
  }catch(error){console.warn('Voice recording:',error);toast(error.name==='NotAllowedError'?'Разреши доступ к микрофону в браузере.':'Не удалось включить микрофон.');setVoiceButton(false);}
 }
 async function sendMessage(event){
-  event?.preventDefault?.();if(!user){toast('Сессия входа не найдена. Обнови страницу и войди снова.');return;}const sendGuard=$('sendButton');if(sendGuard.disabled)return;
+  event.preventDefault();if(!user)return;const sendGuard=$('sendButton');if(sendGuard.disabled)return;
   const input=$('messageInput'),body=input.value.trim(),mediaFile=recordedVoiceFile||$('chatMediaInput').files[0];if(!body&&!mediaFile)return;
   if(containsChatInsult(body)){toast('Сообщение не отправлено: оскорбления и мат запрещены.');return;}
   if(body.length>1500){toast('Максимум 1500 символов.');return;}
@@ -1528,7 +1526,7 @@ async function sendMessage(event){
    if(attachment){messageRow.attachment_url=attachment.data.publicUrl;messageRow.attachment_type=attachment.type;}
    let {error}=await insertChatRowWithSessionRetry('community_messages',messageRow);if(error&&(/author_role|author_name|column .* does not exist|schema cache/i.test(error.message||''))){const minimal={user_id:user.id,body:storedBody};if(attachment){minimal.attachment_url=attachment.data.publicUrl;minimal.attachment_type=attachment.type;}const retry=await insertChatRowWithSessionRetry('community_messages',minimal);error=retry.error;}
    if(error&&attachment&&(String(error.message||'').includes('attachment_url')||String(error.message||'').includes('attachment_type'))){delete messageRow.attachment_url;delete messageRow.attachment_type;error=(await sb.from('community_messages').insert(messageRow)).error;if(!error)toast('Текст отправлен. Для вложений нужно обновить SQL.');}
-   if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку (RLS).');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Ошибка отправки: '+(msg||'неизвестная ошибка')+'. Текст оставлен в поле.',true);return;}
+   if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку. Запусти messenger-chat-fix.sql в Supabase → SQL Editor.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Если ошибка 42501 или RLS — выполни messenger-chat-fix.sql в Supabase SQL Editor.',true);return;}
    input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearVoicePreview();clearReplyDraft();setChatStatus('Сообщение отправлено.',false);loadMessages();input.focus();
   }catch(error){console.error(error);input.value=body;setChatStatus('Не удалось отправить: '+(error?.message||'ошибка сети')+'. Текст сохранён в поле.',true);toast(error?.message||'Не удалось связаться с сервером. Текст остался в поле.');}
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
@@ -1801,12 +1799,8 @@ $('dmForm').addEventListener('submit',sendDirectMessage);
 $('blockFriendBtn').addEventListener('click',toggleBlock);
 $('avatarFile').addEventListener('change',uploadAvatar);
 
-$('messageInput').addEventListener('input',()=>{const field=$('messageInput');if(pendingChatRefresh&&user&&field&&!field.value.length){setTimeout(()=>{if(!$('messageInput').value.length)loadMessages();},250);}});
-$('messageForm').addEventListener('submit',sendMessage);
-// На Android/WebView явно запускаем отправку по нажатию кнопки; защита sendMessage
-// не даст отправить дважды, если браузер дополнительно вызовет submit формы.
-$('sendButton').addEventListener('click',e=>{if(e.detail!==0){sendMessage(e);}});
-$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording'){voiceDiscardOnStop=true;voiceRecorder.stop();}clearVoicePreview();$('chatMediaHint').textContent='';});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
+$('messageInput').addEventListener('blur',()=>{if(pendingChatRefresh&&user){setTimeout(()=>{if(document.activeElement!==$('messageInput'))loadMessages();},120);}});
+$('messageForm').addEventListener('submit',sendMessage);$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording'){voiceDiscardOnStop=true;voiceRecorder.stop();}clearVoicePreview();$('chatMediaHint').textContent='';});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
