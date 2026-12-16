@@ -864,7 +864,11 @@ body{width:100%;max-width:100%;overflow-x:clip}
 #snowDeviceChange{border:1px solid #9bdcff55;border-radius:999px;background:#102b49;color:#e8f7ff;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
 body[data-device="phone"]{overflow-x:hidden}
 @media(max-width:700px){
+ body[data-device="phone"] header{position:relative;top:auto;left:auto;right:auto;margin:0;transform:none;min-height:60px;height:auto;display:flex;align-items:center;justify-content:space-between}
+ body[data-device="phone"] .hero{margin-top:0;position:relative;top:auto;transform:none}
  body[data-device="phone"] .wrap{width:min(100% - 24px,560px)}
+ body[data-device="phone"] nav{display:none!important}
+ body[data-device="phone"] .header-actions{min-width:0;flex-wrap:wrap;justify-content:flex-end}
  body[data-device="phone"] header{height:auto;min-height:60px;gap:10px}
  body[data-device="phone"] nav{display:none}
  body[data-device="phone"] h1{font-size:clamp(38px,12vw,58px);letter-spacing:-2.5px}
