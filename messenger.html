@@ -732,6 +732,73 @@ html[data-ui-mode="dark"] body{
  body{background:linear-gradient(180deg,#07182b 0%,#061426 55%,#04101f 100%)!important}
 }
 </style>
+<style id="snow-messenger-phone-layout">
+/* SNOWATMOSFER — true mobile layout: full-width content and native bottom navigation */
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body[data-device="phone"] .shell{width:100%;max-width:100%;margin:0;padding:8px 8px calc(88px + env(safe-area-inset-bottom))}
+ body[data-device="phone"] .top{display:flex;align-items:center;gap:6px;padding:8px;border-radius:13px;min-width:0}
+ body[data-device="phone"] .top .brand{font-size:11px;letter-spacing:.6px;white-space:nowrap;min-width:0}
+ body[data-device="phone"] .top .top-actions{gap:5px!important;flex-wrap:nowrap!important;overflow-x:auto;min-width:0}
+ body[data-device="phone"] .top .back{font-size:9px;padding:7px 8px;white-space:nowrap}
+ body[data-device="phone"] .hero{padding:14px 12px;margin:9px 0 10px;gap:7px;border-radius:16px;flex-direction:row;align-items:center}
+ body[data-device="phone"] .hero h1{font-size:clamp(24px,7vw,34px);letter-spacing:-1.3px;margin:6px 0}
+ body[data-device="phone"] .hero p{font-size:11px;line-height:1.45;margin:4px 0}
+ body[data-device="phone"] .hero .eyebrow{font-size:8px;padding:5px 7px}
+ body[data-device="phone"] .online{font-size:9px;padding:7px;white-space:nowrap}
+ body[data-device="phone"] #community.layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;width:100%;min-width:0;margin:0}
+ body[data-device="phone"] #community>.socialnav{display:none!important}
+ body[data-device="phone"] #community>.panel:not(.socialnav){grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:10px!important;border-radius:15px}
+ body[data-device="phone"] #community>.side{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0;width:100%;gap:9px;margin-top:10px}
+ body[data-device="phone"] .view{width:100%;min-width:0;max-width:100%;padding:10px!important;overflow:hidden}
+ body[data-device="phone"] .viewhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ body[data-device="phone"] .viewhead h2{font-size:17px!important;line-height:1.2}
+ body[data-device="phone"] .tabs{display:flex;gap:5px;padding:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+ body[data-device="phone"] .tabs::-webkit-scrollbar{display:none}
+ body[data-device="phone"] .tab{flex:0 0 auto;min-width:0;padding:9px 10px;font-size:11px;white-space:nowrap}
+ body[data-device="phone"] .chatlist{width:100%;min-width:0;height:clamp(260px,48dvh,520px);min-height:260px;max-height:58dvh;padding:8px 3px}
+ body[data-device="phone"] .msg{max-width:92%;min-width:0;gap:6px}
+ body[data-device="phone"] .bubble{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word;padding:10px 11px;font-size:13px}
+ body[data-device="phone"] .composer{display:flex;gap:6px;align-items:flex-end;min-width:0}
+ body[data-device="phone"] .composer textarea{flex:1;min-width:0;width:0;min-height:43px;max-height:110px;font-size:14px;padding:10px}
+ body[data-device="phone"] .composer .send{flex:0 0 auto;min-width:48px;min-height:43px;padding:0 11px}
+ body[data-device="phone"] .composer button{min-width:38px;min-height:40px}
+ body[data-device="phone"] .feedform,body[data-device="phone"] .post,body[data-device="phone"] .sidebox,body[data-device="phone"] .friendadd{width:100%;min-width:0;padding:12px;border-radius:13px}
+ body[data-device="phone"] .post img,body[data-device="phone"] .post video,body[data-device="phone"] .post iframe{max-width:100%;height:auto;object-fit:contain}
+ body[data-device="phone"] .post-actions{display:flex;flex-wrap:wrap;gap:7px}
+ body[data-device="phone"] .post-actions button{flex:1 1 auto;min-width:0}
+ body[data-device="phone"] input,body[data-device="phone"] textarea,body[data-device="phone"] select{max-width:100%;font-size:16px}
+ body[data-device="phone"] .inbox-list{height:clamp(280px,58dvh,620px)!important;max-height:62dvh;overflow-y:auto}
+ body[data-device="phone"] #dmView .dmstream{min-width:0;width:100%;max-height:55dvh;overflow-y:auto}
+ body[data-device="phone"] .dm-composer,body[data-device="phone"] .dm-compose{min-width:0;display:flex;flex-wrap:wrap}
+ body[data-device="phone"] .dm-composer textarea,body[data-device="phone"] .dm-compose textarea{min-width:0;flex:1}
+ body[data-device="phone"] .messenger-bottom{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px;left:0;right:0;bottom:0;padding:6px 4px calc(7px + env(safe-area-inset-bottom));min-height:61px;background:rgba(5,19,35,.97);border-top:1px solid #9bdcff35;backdrop-filter:blur(12px)}
+ body[data-device="phone"] .messenger-bottom button{min-width:0;padding:5px 1px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-device="phone"] .messenger-bottom button span{font-size:18px;margin-bottom:1px}
+ body[data-device="phone"] .foot{font-size:10px;text-align:center;padding:15px 0}
+ body[data-device="phone"] .jump-latest{bottom:calc(78px + env(safe-area-inset-bottom))}
+ body[data-device="phone"] .call-window,body[data-device="phone"] .modal-window{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 24px);overflow:auto;padding:12px}
+ body[data-device="phone"] .call-videos{grid-template-columns:1fr}
+ body[data-device="phone"] #snowWorldView .sw-grid{grid-template-columns:minmax(0,1fr)!important}
+ body[data-device="phone"] #snowWorldView .sw-card{min-width:0;padding:12px}
+ body[data-device="phone"] #snowWorldView .sw-game-board{grid-template-columns:repeat(3,minmax(0,1fr));max-width:290px}
+ body[data-device="phone"] #snowWorldView .sw-cell{min-width:0;font-size:30px}
+ body[data-device="phone"] #snowWorldView .sw-balance{font-size:23px}
+ body[data-device="phone"] .view *{max-width:100%}
+ body[data-device="phone"] .view [style*="width:"]{max-width:100%}
+ body[data-device="phone"] .view table{display:block;max-width:100%;overflow-x:auto}
+ body[data-device="phone"] .view .grid,body[data-device="phone"] .view .profile-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:390px){
+ body[data-device="phone"] .shell{padding-left:6px;padding-right:6px}
+ body[data-device="phone"] .top .top-actions .back:not(#snowDeviceChange){display:none}
+ body[data-device="phone"] .hero{padding:12px 9px}
+ body[data-device="phone"] .hero .online{display:none}
+ body[data-device="phone"] .view{padding:8px!important}
+ body[data-device="phone"] .composer .send{padding:0 8px}
+}
+@media(min-width:701px){body[data-device="desktop"] .shell{width:min(1240px,calc(100% - 34px))}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -2689,6 +2756,23 @@ html[data-ui-mode="light"] .snow-comment-form input{background:#fff;color:#173a5
 }
 </style>
 <script src="snow-world.js?v=1" defer></script>
+
+<script id="snow-device-choice">
+(()=>{'use strict';const KEY='snow-device-choice';const phone=()=>matchMedia('(max-width:700px), (pointer:coarse)').matches;
+const apply=v=>{document.body.dataset.device=v;document.documentElement.dataset.device=v;};
+const saved=localStorage.getItem(KEY);if(saved==='phone'||saved==='desktop')apply(saved);
+const gate=document.createElement('div');gate.id='snowDeviceGate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','snowDeviceTitle');
+gate.innerHTML='<div class="sd-card"><div class="sd-logo">❄️</div><h2 id="snowDeviceTitle">Где ты открываешь SNOWATMOSFER?</h2><p>Подберём удобное расположение элементов. На компьютере дизайн останется прежним, а на телефоне включится компактная версия.</p><div class="sd-choices"><button type="button" data-choice="phone"><span>📱</span>Телефон</button><button type="button" data-choice="desktop"><span>💻</span>Компьютер</button></div><button type="button" class="sd-cancel" id="snowDeviceLater" hidden>Закрыть</button></div>';
+document.body.appendChild(gate);
+const open=()=>{gate.classList.add('open');gate.querySelector('[data-choice="'+(phone()?'phone':'desktop')+'"]').focus();};
+const close=()=>gate.classList.remove('open');
+gate.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;localStorage.setItem(KEY,b.dataset.choice);apply(b.dataset.choice);close();});
+const change=document.createElement('button');change.type='button';change.id='snowDeviceChange';change.textContent='Устройство ⚙';change.addEventListener('click',open);
+const host=document.querySelector('.top-actions,.header-actions');if(host)host.appendChild(change);else{change.style.cssText='position:fixed;top:10px;right:10px;z-index:9999';document.body.appendChild(change);}
+if(saved!=='phone'&&saved!=='desktop')open();
+})();
+</script>
+
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
