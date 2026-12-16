@@ -1166,7 +1166,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 /* Облачная авторизация SNOWATMOSFER через Supabase Auth */
 (async()=>{
  const modal=document.getElementById('authModal');if(!modal)return;
- const libraryLoaded=await window.snowatmosferSupabaseReady;
+ // Не блокируем открытие окна входа ожиданием внешней библиотеки Supabase.
  const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
  const authStatus=document.getElementById('authStatus');
@@ -1186,7 +1186,13 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    forgotButton.hidden=false;
   }
  }
- const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ let sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ async function ensureAuthClient(){
+  if(!sb&&window.snowatmosferSupabaseReady)await window.snowatmosferSupabaseReady;
+  if(!sb&&window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.snowatmosferSupabase=sb;
+  return sb;
+ }
  window.snowatmosferSupabase=sb;
  window.snowatmosferSession=null;
  function setTab(next){setRecoveryMode(false);tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
@@ -1220,7 +1226,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  document.getElementById('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const email=emailInput.value.trim().toLowerCase(),pass=password.value;
-  if(!sb){authStatus.textContent='Не загрузился модуль авторизации. Обнови страницу и попробуй снова.';return;}
+  if(!await ensureAuthClient()){authStatus.textContent='Не загрузился модуль авторизации. Проверь интернет и обнови страницу.';return;}
   if(recoveryMode){
    if(pass.length<6){authStatus.textContent='Новый пароль должен содержать минимум 6 символов.';password.focus();return;}
    if(pass!==confirmPassword.value){passwordError.style.display='block';authStatus.textContent='Пароли не совпадают.';confirmPassword.focus();return;}
@@ -1269,7 +1275,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    authStatus.textContent=friendly;
   }finally{submit.disabled=false;}
  });
- forgotButton.addEventListener('click',async()=>{const email=emailInput.value.trim().toLowerCase();if(!email){authStatus.textContent='Сначала введи свою почту выше.';document.getElementById('authEmail').focus();return;}if(!sb){authStatus.textContent='Сервис авторизации не загрузился. Обнови страницу.';return;}const button=document.getElementById('forgotPassword');button.disabled=true;authStatus.textContent='Отправляем ссылку для сброса пароля…';try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authStatus.textContent='Если аккаунт с этой почтой существует, на неё придёт письмо для сброса пароля. Проверь также папку «Спам».';}catch(err){console.error('Password reset error:',err);authStatus.textContent=err&&err.message?err.message:'Не удалось отправить письмо. Попробуй позже.';}finally{button.disabled=false;}});
+ forgotButton.addEventListener('click',async()=>{const email=emailInput.value.trim().toLowerCase();if(!email){authStatus.textContent='Сначала введи свою почту выше.';document.getElementById('authEmail').focus();return;}if(!await ensureAuthClient()){authStatus.textContent='Сервис авторизации не загрузился. Проверь интернет и обнови страницу.';return;}const button=document.getElementById('forgotPassword');button.disabled=true;authStatus.textContent='Отправляем ссылку для сброса пароля…';try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authStatus.textContent='Если аккаунт с этой почтой существует, на неё придёт письмо для сброса пароля. Проверь также папку «Спам».';}catch(err){console.error('Password reset error:',err);authStatus.textContent=err&&err.message?err.message:'Не удалось отправить письмо. Попробуй позже.';}finally{button.disabled=false;}});
  password.addEventListener('input',()=>{if(tab==='register'&&confirmPassword.value)passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  confirmPassword.addEventListener('input',()=>{passwordError.style.display=password.value===confirmPassword.value?'none':'block'});
  document.getElementById('profileOpen').addEventListener('click',()=>{if(currentUser()){updateAccountUI();profileModal.classList.add('open');}});
@@ -1823,28 +1829,7 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
 
 
 <!-- Надёжное открытие нужной вкладки входа или регистрации -->
-<style id="login-button-click-fix">
-#loginOpen,#registerOpen{position:relative;z-index:12;pointer-events:auto;touch-action:manipulation;cursor:pointer}
-</style>
-<script id="login-button-click-fix-runtime">
-(()=>{
- const openAuth=(mode)=>{
-  const modal=document.getElementById('authModal');
-  if(!modal)return;
-  const tab=document.getElementById(mode==='register'?'authRegisterTab':'authLoginTab');
-  if(tab)tab.click();
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden','false');
- };
- document.addEventListener('click',event=>{
-  const button=event.target.closest('#loginOpen,#registerOpen,#heroAuthOpen');
-  if(!button)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  openAuth(button.id==='registerOpen'?'register':'login');
- },true);
-})();
-</script>
+
 
 </body>
 </html>
