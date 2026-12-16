@@ -885,6 +885,35 @@ body[data-device="phone"]{overflow-x:hidden}
  body[data-device="phone"] .wrap,body[data-device="phone"] .section,body[data-device="phone"] .game,body[data-device="phone"] .feature{min-width:0;max-width:100%}
 }
 </style>
+
+<style id="snow-arcade-style">
+#snow-arcade .sa-game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#snow-arcade .sa-card,#snow-arcade .sa-progress,#snow-arcade .sa-custom,#snow-arcade .sa-home-scene{border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(16px);padding:19px;min-width:0}
+#snow-arcade .sa-icon{font-size:28px}#snow-arcade .sa-card h3,#snow-arcade .sa-custom h3,#snow-arcade .sa-progress h3{margin:8px 0;font-size:17px}
+#snow-arcade .sa-card p,#snow-arcade .sa-custom p,#snow-arcade .sa-progress p{color:var(--muted);font-size:12px;min-height:34px}
+#snow-arcade .sa-btn{border:1px solid #9bdcff66;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;border-radius:12px;padding:10px 14px;font-weight:850}
+#snow-arcade .sa-board{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}
+#snow-arcade .sa-cell{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:#ffffff0b;color:var(--text);font-size:25px;font-weight:900}
+#snow-arcade .sa-status{min-height:34px;color:var(--blue);font-size:12px;margin:8px 0}
+#snow-arcade .sa-rps{display:flex;gap:8px;margin:14px 0}#snow-arcade .sa-rps button{flex:1;padding:12px 4px;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:var(--text);font-size:23px}
+#snow-arcade .sa-click-count{font-size:36px;font-weight:900;color:var(--blue);margin:12px 0}
+#snow-arcade .sa-guess-row{display:flex;gap:6px;margin:12px 0}#snow-arcade .sa-guess-row input{width:75px;min-width:0;border:1px solid var(--line);border-radius:10px;background:#ffffff0b;color:var(--text);padding:8px}
+#snow-arcade .sa-progress{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+#snow-arcade .sa-achievements{display:flex;flex-wrap:wrap;gap:7px}#snow-arcade .sa-achievements span{padding:8px 10px;border:1px solid var(--line);border-radius:99px;font-size:11px}
+#snow-arcade .sa-custom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:16px}
+#snow-arcade .sa-custom label{display:grid;gap:7px;font-size:12px;color:var(--muted)}#snow-arcade select{background:#102944;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px}
+#snow-arcade input[type=range]{accent-color:#83d3ff}#snow-arcade .sa-sound{display:flex;align-items:center;gap:8px}
+#snow-arcade .sa-home-scene{text-align:center;margin-top:14px;background:radial-gradient(ellipse at 50% 20%,#2d6384,#0a1a31)}
+#snow-arcade .sa-house{font-size:86px;filter:drop-shadow(0 10px 20px #0008)}#snow-arcade .sa-house-decor{font-size:26px;letter-spacing:12px;min-height:38px}
+#snow-arcade .sa-chat-link{display:inline-flex;margin-top:16px;padding:12px 16px;border:1px solid var(--line);border-radius:13px;color:var(--blue)}
+body[data-sa-theme="space"]{background:radial-gradient(ellipse at 20% 5%,#30205f,transparent 45%),linear-gradient(145deg,#050615,#10152e 55%,#090b20)!important}
+body[data-sa-theme="cozy"]{background:radial-gradient(ellipse at 70% 5%,#68452c,transparent 45%),linear-gradient(145deg,#1d120e,#38251d 55%,#17100e)!important}
+body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="warm"]{--accent:#78aaff;--blue:#9fc5ff}
+#saCursorSnow{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}#saCursorSnow i{position:absolute;color:#e8f8ff;text-shadow:0 0 10px #8bdcff;animation:sa-fade .9s ease-out forwards;font-style:normal}
+@keyframes sa-fade{to{opacity:0;transform:translateY(-28px) scale(.3)}}
+@media(max-width:900px){#snow-arcade .sa-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#snow-arcade .sa-game-grid{grid-template-columns:1fr}#snow-arcade .sa-progress{align-items:flex-start;flex-direction:column}#snow-arcade .sa-custom{align-items:stretch;flex-direction:column}#snow-arcade .sa-custom label{width:100%}}
+</style>
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
@@ -920,6 +949,29 @@ body[data-device="phone"]{overflow-x:hidden}
   <article class="game"><div class="game-art ice"><img src="assets/ice-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
   <article class="game"><div class="game-art night"><img src="assets/snow-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
  </div>
+</section>
+
+<section class="section" id="snow-arcade">
+ <div class="section-head"><div><div class="kicker">ИГРАЙ • ЗАРАБАТЫВАЙ ❄</div><h2>Зимняя игровая комната</h2></div><p class="sub">Короткие игры, снежинки за активность и личные достижения.</p></div>
+ <div class="sa-game-grid">
+  <article class="sa-card"><div class="sa-icon">⭕</div><h3>Крестики-нолики</h3><p>Два игрока за одним экраном.</p><div class="sa-board" id="saTttBoard"></div><div class="sa-status" id="saTttStatus">Ход: ❄ X</div><button class="sa-btn" id="saTttReset">Новая партия</button></article>
+  <article class="sa-card"><div class="sa-icon">✊</div><h3>Камень, ножницы, бумага</h3><p>Сыграй против компьютера.</p><div class="sa-rps"><button data-rps="Камень">✊</button><button data-rps="Ножницы">✌️</button><button data-rps="Бумага">✋</button></div><div class="sa-status" id="saRpsStatus">Выбирай жест</div></article>
+  <article class="sa-card"><div class="sa-icon">❄️</div><h3>Снежный кликер</h3><p>Собирай снежинки кликами.</p><div class="sa-click-count" id="saClickCount">0</div><button class="sa-btn" id="saClicker">Собрать ❄</button></article>
+  <article class="sa-card"><div class="sa-icon">🔢</div><h3>Угадай число</h3><p>Я загадал число от 1 до 20.</p><div class="sa-guess-row"><input id="saGuessInput" type="number" min="1" max="20" placeholder="1–20"><button class="sa-btn" id="saGuess">Проверить</button></div><div class="sa-status" id="saGuessStatus">У тебя 5 попыток.</div></article>
+ </div>
+ <div class="sa-progress">
+  <div><div class="kicker">ТВОЯ КОЛЛЕКЦИЯ</div><h3>❄ Снежинки: <b id="saSnowCount">0</b></h3><p id="saAchievementText">Достижения появятся после первых игр.</p></div>
+  <div class="sa-achievements" id="saAchievements"><span>🔒 Первый шаг</span><span>🔒 Три победы</span><span>🔒 Активный день</span></div>
+ </div>
+ <div class="sa-custom">
+  <div><div class="kicker">АТМОСФЕРА</div><h3>Настрой свой мир</h3><p>Выбери настроение и температуру оформления.</p></div>
+  <label>Тема <select id="saTheme"><option value="winter">❄ Зима</option><option value="space">🌌 Космос</option><option value="cozy">🕯 Уютный вечер</option></select></label>
+  <label>Температура <input id="saTemperature" type="range" min="0" max="100" value="50"><span id="saTempLabel">−10°</span></label>
+  <label class="sa-sound"><input type="checkbox" id="saSound"> Мягкие звуки</label>
+  <button class="sa-btn" id="saHomeScene">🏠 Украсить зимний дом</button>
+ </div>
+ <div class="sa-home-scene" id="saHomeSceneBox" hidden><div class="sa-house">🏡</div><div class="sa-house-decor" id="saHouseDecor">✨</div><p>Нажимай «Добавить украшение» — трать собранные снежинки.</p><button class="sa-btn" id="saDecorate">Добавить украшение · 5 ❄</button></div>
+ <a class="sa-chat-link" href="messenger.html">💬 Перейти в общий чат и поделиться победами ↗</a>
 </section>
 <section class="section" id="features">
  <div class="section-head"><div><div class="kicker">БОЛЬШЕ ЧЕМ ИГРЫ</div><h2>Создано для настроения.</h2></div></div>
@@ -1728,5 +1780,18 @@ if(saved!=='phone'&&saved!=='desktop')open();
 })();
 </script>
 
+
+<script id="snow-arcade-runtime">
+(()=>{const $=id=>document.getElementById(id);const KEY='snow-arcade-v1';let data;try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{data={}}data.snow=Number(data.snow)||0;data.clicks=Number(data.clicks)||0;data.wins=Number(data.wins)||0;data.played=Number(data.played)||0;data.ach=Array.isArray(data.ach)?data.ach:[];const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};const earn=n=>{data.snow+=n;save();};const unlock=(id)=>{if(!data.ach.includes(id)){data.ach.push(id);announce('🏆 Получено достижение: '+id);save();}};const render=()=>{$('saSnowCount').textContent=data.snow;$('saClickCount').textContent=data.clicks;$('saAchievements').innerHTML=['Первый в игре','Три победы подряд','Активный день'].map((x,i)=>'<span>'+(data.ach.includes(x)?'🏆 ':'🔒 ')+x+'</span>').join('');$('saAchievementText').textContent=data.ach.length+' из 3 достижений открыто';};function announce(msg){try{const sb=window.snowatmosferSupabase;if(!sb)return;sb.auth.getUser().then(async({data:d})=>{if(!d?.user)return;let name=d.user.user_metadata?.username||d.user.user_metadata?.display_name||d.user.email?.split('@')[0]||'Игрок';const {error}=await sb.from('community_messages').insert({user_id:d.user.id,author_name:name,body:msg});if(error)console.warn('Chat achievement announcement:',error.message);});}catch(e){console.warn(e)}}render();
+let board=Array(9).fill(''),turn='X',over=false;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];function draw(){ $('saTttBoard').innerHTML=board.map((v,i)=>'<button class="sa-cell" data-cell="'+i+'">'+(v==='X'?'❄':v==='O'?'🔵':'')+'</button>').join('');$('saTttStatus').textContent=over?'Раунд завершён — начни заново':'Ход: '+(turn==='X'?'❄ X':'🔵 O');}function reset(){board=Array(9).fill('');turn='X';over=false;draw()}$('saTttBoard').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(!b||over||board[b.dataset.cell])return;board[b.dataset.cell]=turn;const win=wins.some(w=>w.every(i=>board[i]===turn));if(win||board.every(Boolean)){over=true;if(win){if(turn==='X'){data.wins++;earn(3);unlock('Первый в игре');if(data.wins>=3)unlock('Три победы подряд');announce('❄ Игрок снова выиграл раунд в крестики-нолики!');}else earn(1);}else earn(1);}else turn=turn==='X'?'O':'X';draw();});$('saTttReset').onclick=reset;reset();
+const rps=['Камень','Ножницы','Бумага'];$('snow-arcade').addEventListener('click',e=>{const b=e.target.closest('[data-rps]');if(!b)return;const u=b.dataset.rps,c=rps[Math.floor(Math.random()*3)];const win=u===c?0:(u==='Камень'&&c==='Ножницы'||u==='Ножницы'&&c==='Бумага'||u==='Бумага'&&c==='Камень')?1:-1;$('saRpsStatus').textContent='Ты: '+u+' · Компьютер: '+c+' — '+(win===1?'Победа!':win===0?'Ничья':'Попробуй ещё');if(win===1){earn(2);data.wins++;unlock('Первый в игре');announce('🏆 Игрок выиграл раунд в «Камень, ножницы, бумага»!');}else earn(1);});
+$('saClicker').onclick=()=>{data.clicks++;earn(1);if(data.clicks>=1)unlock('Первый в игре');};let target=Math.floor(Math.random()*20)+1,tries=5;$('saGuess').onclick=()=>{const v=Number($('saGuessInput').value);if(!v||v<1||v>20){$('saGuessStatus').textContent='Введи число от 1 до 20';return;}tries--;if(v===target){$('saGuessStatus').textContent='Угадал! +5 снежинок';earn(5);data.wins++;announce('🔢 Игрок угадал загаданное число!');target=Math.floor(Math.random()*20)+1;tries=5;}else if(!tries){$('saGuessStatus').textContent='Попытки закончились. Число было '+target;target=Math.floor(Math.random()*20)+1;tries=5;}else $('saGuessStatus').textContent=(v<target?'Больше!':'Меньше!')+' Осталось: '+tries;};
+$('saTheme').onchange=e=>{document.body.dataset.saTheme=e.target.value;localStorage.setItem('sa-theme',e.target.value)};const savedTheme=localStorage.getItem('sa-theme');if(savedTheme){$('saTheme').value=savedTheme;document.body.dataset.saTheme=savedTheme;}
+$('saTemperature').oninput=e=>{const v=Number(e.target.value);$('saTempLabel').textContent=Math.round(-25+v*.45)+'°';document.body.dataset.saTemp=v<35?'cold':v>70?'warm':'normal';};
+let audio=false,ctx; $('saSound').onchange=e=>{audio=e.target.checked;if(audio){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{}}};document.addEventListener('click',e=>{if(!audio||!e.target.closest('#snow-arcade'))return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.12);}catch{}});
+$('saHomeScene').onclick=()=>$('saHomeSceneBox').hidden=!$('saHomeSceneBox').hidden;$('saDecorate').onclick=()=>{if(data.snow<5){$('saHouseDecor').textContent='Нужно ещё снежинок ❄';return;}data.snow-=5;$('saHouseDecor').textContent+=' ✨ ❄';save();};const layer=document.createElement('div');layer.id='saCursorSnow';document.body.appendChild(layer);let last=0;document.addEventListener('pointermove',e=>{const now=Date.now();if(now-last<65)return;last=now;const f=document.createElement('i');f.textContent=Math.random()>.5?'❄':'✦';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';f.style.fontSize=(8+Math.random()*9)+'px';layer.appendChild(f);setTimeout(()=>f.remove(),950);},{passive:true});
+if(!sessionStorage.getItem('sa-visited')){sessionStorage.setItem('sa-visited','1');unlock('Активный день');earn(1);}
+})();
+</script>
 </body>
 </html>
