@@ -1420,7 +1420,11 @@ async function openMemberProfile(id){
   if(error||!p){$('memberPageName').textContent='Профиль недоступен';$('memberPageStatus').textContent='Не удалось загрузить профиль. '+(error?.message||'');return;}
   profileCache[id]=p;
   $('memberPageName').textContent=p.display_name||'Участник';$('memberPageId').textContent=p.public_id?'ID · '+p.public_id:'ID не назначен';
-  $('memberPagePhoto').innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name));\n  $('memberPageName').style.color=/^#[0-9a-f]{6}$/i.test(p.name_color||'')?p.name_color:'';\n  $('memberPagePhoto').style.borderColor=({ice:'#dff7ff',blue:'#258bd7',violet:'#b49aff',gold:'#ffd36d',none:'transparent'})[p.avatar_frame]||'#dff7ff';\n  $('memberPagePhoto').style.boxShadow=p.avatar_frame==='none'?'none':'0 0 0 3px '+$('memberPagePhoto').style.borderColor+'55';\n  $('memberPagePhoto').parentElement.style.backgroundImage=p.cover_url?'linear-gradient(#07182a66,#07182a66),url("'+String(p.cover_url).replace(/["\\\\]/g,'')+'")':'';
+  $('memberPagePhoto').innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name));
+  $('memberPageName').style.color=/^#[0-9a-f]{6}$/i.test(p.name_color||'')?p.name_color:'';
+  $('memberPagePhoto').style.borderColor=({ice:'#dff7ff',blue:'#258bd7',violet:'#b49aff',gold:'#ffd36d',none:'transparent'})[p.avatar_frame]||'#dff7ff';
+  $('memberPagePhoto').style.boxShadow=p.avatar_frame==='none'?'none':'0 0 0 3px '+$('memberPagePhoto').style.borderColor+'55';
+  $('memberPagePhoto').parentElement.style.backgroundImage=p.cover_url?'linear-gradient(#07182a66,#07182a66),url("'+String(p.cover_url).replace(/["\\\\]/g,'')+'")':'';
   $('memberPageStatus').textContent=st?.status_text||'❄ Участник пока не добавил статус.';
   $('memberPageRole').textContent=id===user.id?(roleNames[profileRole]||'Участник'):(friendRows.find(x=>x.user_id===id)?.role||'Участник');
   $('memberPageSince').textContent=p.created_at?new Date(p.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Дата регистрации недоступна';
