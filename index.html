@@ -811,6 +811,44 @@ body{width:100%;max-width:100%;overflow-x:clip}
 }
 </style>
 
+
+<style id="snow-bottom-nav-polish">
+#snowBottomNav{display:none}
+@media(max-width:700px),(pointer:coarse){
+ #snowBottomNav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  gap:4px;padding:7px 7px calc(7px + env(safe-area-inset-bottom));
+  border:1px solid rgba(166,220,255,.2);border-radius:22px;
+  background:linear-gradient(145deg,rgba(13,37,62,.97),rgba(4,17,34,.96));
+  box-shadow:0 10px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+ }
+ body.light #snowBottomNav{background:linear-gradient(145deg,rgba(246,252,255,.98),rgba(220,240,252,.97));border-color:#6cadd044}
+ #snowBottomNav a,#snowBottomNav button{
+  min-width:0;min-height:54px;padding:6px 2px 5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:1px solid transparent;border-radius:15px;background:transparent;
+  color:#a9c1d8;font-family:inherit;font-size:10px;font-weight:800;line-height:1.1;
+  text-decoration:none;white-space:nowrap;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s,color .18s;
+ }
+ body.light #snowBottomNav a{color:#54718a}
+ #snowBottomNav .nav-icon{width:29px;height:27px;display:grid;place-items:center;
+  border-radius:10px;font-size:19px;line-height:1;background:rgba(255,255,255,.055)}
+ #snowBottomNav a.active{
+  color:#e7f7ff;background:linear-gradient(145deg,rgba(94,177,226,.25),rgba(78,144,204,.12));
+  border-color:rgba(144,211,255,.24)
+ }
+ #snowBottomNav a.active .nav-icon{background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;box-shadow:0 3px 12px #72caff35}
+ body.light #snowBottomNav a.active{color:#123d5c}
+ #snowBottomNav a:active{transform:scale(.96)}
+ #backTop{bottom:calc(94px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:360px){
+ #snowBottomNav{left:6px;right:6px;gap:2px;padding-left:4px;padding-right:4px}
+ #snowBottomNav a{font-size:9px}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 
