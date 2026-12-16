@@ -1,0 +1,38 @@
+name: Build SNOWATMOSFER Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "snow-app/**"
+      - ".github/workflows/build-snow-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: snow-app/package.json
+      - name: Install dependencies
+        working-directory: snow-app
+        run: npm install
+      - name: Build portable EXE
+        working-directory: snow-app
+        run: npx electron-builder --win portable
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: SNOWATMOSFER-Windows-EXE
+          path: snow-app/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
