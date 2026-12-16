@@ -852,19 +852,6 @@ body{width:100%;max-width:100%;overflow-x:clip}
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
-<script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
-
-<div id="snowIntro" role="status" aria-label="Загрузка SNOWATMOSFER">
- <span class="intro-flake f1" aria-hidden="true">❄</span><span class="intro-flake f2" aria-hidden="true">✦</span><span class="intro-flake f3" aria-hidden="true">❄</span><span class="intro-flake f4" aria-hidden="true">✧</span>
- <div class="intro-content">
-  <div class="intro-mark" aria-hidden="true">❄</div>
-  <p class="intro-name">SNOWATMOSFER</p>
-  <p class="intro-sub">Твой зимний игровой мир</p>
-  <div class="intro-track" aria-hidden="true"><span id="snowIntroProgress"></span></div>
-  <div class="intro-status" id="snowIntroStatus">СОЗДАЁМ АТМОСФЕРУ...</div>
- </div>
-</div>
-
 <div id="snowProgress" aria-hidden="true"><span></span></div><button id="backTop" aria-label="Наверх" title="Наверх">↑</button>
 <div class="snow" aria-hidden="true"><span class="flake">✦</span><span class="flake">❄</span><span class="flake">✧</span><span class="flake">❄</span><span class="flake">✦</span></div>
 <div class="wrap">
@@ -1680,24 +1667,12 @@ body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
 
 
 <style id="snow-home-zero-top-space">
-/* Главная: убираем пустую полосу сверху и гарантируем видимость содержимого */
-#snowIntro{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-html.sa-booting::before,html.sa-booting::after{display:none!important;content:none!important}
-html,body{min-height:100%;margin:0!important}
+/* Eliminar el espacio superior: el contenido comienza directamente en el borde superior */
+html,body{margin:0!important;padding:0!important}
+body>.wrap{margin:0 auto!important;padding:0!important;position:relative!important;top:0!important}
+body>.wrap>header{margin:0!important;top:0!important}
+#snowIntro,html.sa-booting::before,html.sa-booting::after{display:none!important;content:none!important}
 body.intro-lock{overflow-y:auto!important}
-body>.wrap{
- position:relative!important;z-index:5!important;
- display:block!important;visibility:visible!important;opacity:1!important;
- transform:none!important;filter:none!important;
- margin:0 auto!important;padding:0!important;
-}
-body>.wrap>header,body>.wrap>main,body>.wrap>footer,
-body>.wrap>main>section{
- visibility:visible!important;opacity:1!important;
-}
-body>.wrap>header{position:relative!important;top:0!important;margin-top:0!important}
-body>.wrap>main{display:block!important;margin:0!important;padding:0!important}
-body>.wrap>.hero{margin-top:0!important}
 </style>
 
 </body>
