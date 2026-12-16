@@ -3060,6 +3060,35 @@ html[data-ui-mode="dark"] .snow-admin-stat small,html[data-ui-mode="dark"] .snow
 html[data-ui-mode="dark"] .snow-admin-row b{color:#c6eaff}
 @media(max-width:760px){.snow-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.snow-admin-columns{grid-template-columns:1fr}.snow-admin-hero{align-items:flex-start;flex-direction:column;padding:18px}.snow-admin-hero h3{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.snow-admin-view *{animation:none!important;transition:none!important}}
+
+/* Expanded owner console */
+.snow-admin-view{width:100%!important;max-width:none!important;min-height:calc(100vh - 150px);padding:clamp(24px,3.2vw,48px)!important}
+.snow-admin-view .viewhead{margin-bottom:24px;gap:18px}
+.snow-admin-view .viewhead h2{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.8px}
+.snow-admin-view .viewhead .hint{font-size:13px}
+.snow-admin-view .viewhead button{padding:12px 18px;font-size:13px}
+.snow-admin-hero{min-height:190px;padding:clamp(28px,3vw,42px);border-radius:26px;margin:18px 0 22px}
+.snow-admin-hero h3{font-size:clamp(27px,3vw,38px);margin:10px 0}
+.snow-admin-hero p{font-size:14px;line-height:1.75;max-width:760px}
+.snow-admin-kicker{font-size:12px;letter-spacing:2.5px}
+.snow-admin-owner{font-size:13px;padding:12px 17px}
+.snow-admin-grid{gap:16px;margin:18px 0 24px}
+.snow-admin-stat,.snow-admin-card{padding:24px;border-radius:21px}
+.snow-admin-stat small,.snow-admin-stat span{font-size:13px}
+.snow-admin-stat b{font-size:clamp(34px,3vw,44px);margin:12px 0}
+.snow-admin-columns{gap:18px}
+.snow-admin-card h3{font-size:19px;margin-bottom:16px}
+.snow-admin-row{padding:14px 0;font-size:14px}
+.snow-admin-card>a{padding:15px 0;font-size:15px}
+.snow-admin-note{font-size:13px;line-height:1.75}
+.snow-admin-view .status{font-size:13px;padding:12px 0}
+@media(max-width:760px){
+ .snow-admin-view{padding:16px!important;min-height:0}
+ .snow-admin-hero{min-height:0;padding:22px;border-radius:20px}
+ .snow-admin-stat,.snow-admin-card{padding:17px}
+ .snow-admin-stat b{font-size:31px}
+ .snow-admin-row{font-size:12px}
+}
 </style>
 
 <style id="snow-premium-visual-refresh">
