@@ -1220,6 +1220,19 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
 .feed-result-count{color:var(--muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.feed-discovery{grid-template-columns:1fr;gap:8px;padding:10px}.feed-filters{display:grid;grid-template-columns:repeat(3,1fr)}.feed-filter{padding:9px 5px}.feed-result-count{text-align:right}}
 </style>
+
+<style id="snow-tiktok-feed-default">
+#feed.tiktok-layout{min-height:calc(100vh - 30px)}
+#posts.tiktok-feed{height:calc(100vh - 285px);min-height:540px;max-height:900px;gap:12px;padding:4px 8px 18px;scroll-snap-type:y mandatory;scroll-behavior:smooth;overscroll-behavior-y:contain;touch-action:pan-y}
+#posts.tiktok-feed .post{flex:0 0 calc(100% - 8px);min-height:500px;max-height:860px;display:flex;flex-direction:column;justify-content:flex-start;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:clamp(12px,2vw,20px);background:linear-gradient(155deg,#102b45,#071728 75%);border:1px solid #78caff38;box-shadow:0 14px 40px #0005}
+#posts.tiktok-feed .post .post-media{flex:1 1 auto;min-height:180px;max-height:none;width:100%;height:100%;object-fit:contain;background:#020914;border-radius:13px}
+#posts.tiktok-feed .post .post-video{aspect-ratio:9/16;object-fit:contain}
+#posts.tiktok-feed .post .post-image-open{flex:1 1 auto;min-height:180px;display:grid;place-items:center;overflow:hidden}
+#posts.tiktok-feed .post .post-image-open img{height:100%;max-height:none;object-fit:contain}
+#posts.tiktok-feed .post-social-actions{flex-shrink:0}
+@media(max-width:700px){#posts.tiktok-feed{height:calc(100dvh - 285px);min-height:420px;padding:2px 3px 14px;gap:10px}#posts.tiktok-feed .post{flex-basis:calc(100% - 4px);min-height:400px;padding:11px}#posts.tiktok-feed .post .post-media{min-height:150px}#feed .feed-toolbar{position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}}
+@media(prefers-reduced-motion:reduce){#posts.tiktok-feed{scroll-behavior:auto}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -2218,7 +2231,7 @@ async function sendMessage(event){
  }
  let lastPostRows=[];
 let postEngagement={likes:{},comments:{},reposts:{},liked:{},reposted:{}};
-let activeCommentsPost=null,commentRows=[],commentLikeState={},tiktokMode=false,videoObserver=null,feedFilter='all',feedQuery='';
+let activeCommentsPost=null,commentRows=[],commentLikeState={},tiktokMode=true,videoObserver=null,feedFilter='all',feedQuery='';
 const FEED_LOCAL_KEY='snowatmosfer-feed-social-local-v1';
 function readLocalFeed(){
  try{return JSON.parse(localStorage.getItem(FEED_LOCAL_KEY)||'{}')||{};}
@@ -2234,6 +2247,7 @@ function ensureFeedTools(){
  if(search&&!search.dataset.ready){search.dataset.ready='1';search.addEventListener('input',()=>{feedQuery=search.value.trim().toLocaleLowerCase('ru');renderPosts(lastPostRows);});}
  document.querySelectorAll('[data-feed-filter]').forEach(button=>{if(button.dataset.ready)return;button.dataset.ready='1';button.addEventListener('click',()=>{feedFilter=button.dataset.feedFilter;document.querySelectorAll('[data-feed-filter]').forEach(x=>x.classList.toggle('active',x===button));renderPosts(lastPostRows);});});
  const mode=$('tiktokModeBtn');
+ if(mode){mode.classList.toggle('active',tiktokMode);mode.setAttribute('aria-pressed',String(tiktokMode));mode.textContent=tiktokMode?'▣ Обычная лента':'▶ Режим видео';$('posts').classList.toggle('tiktok-feed',tiktokMode);}
  if(mode&&!mode.dataset.ready){mode.dataset.ready='1';mode.addEventListener('click',()=>{tiktokMode=!tiktokMode;mode.classList.toggle('active',tiktokMode);mode.setAttribute('aria-pressed',String(tiktokMode));mode.textContent=tiktokMode?'▣ Обычная лента':'▶ Режим видео';$('posts').classList.toggle('tiktok-feed',tiktokMode);observeTikTokVideos();});}
  if(!$('postCommentsDialog')){
   const modal=document.createElement('div');modal.id='postCommentsDialog';modal.className='snow-comments-overlay';modal.hidden=true;
@@ -2267,7 +2281,7 @@ function observeTikTokVideos(){
 }
 function renderPosts(rows){
  lastPostRows=rows||[];ensureFeedTools();
- const box=$('posts');
+ const box=$('posts');box.classList.toggle('tiktok-feed',tiktokMode);
  const visibleRows=lastPostRows.filter(p=>{const video=(p.media_type||'').toLowerCase()==='video'||/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''));const matchesType=feedFilter==='all'||(feedFilter==='video'?video:!video);const haystack=(String(p.author_name||'')+' '+String(p.caption||'')).toLocaleLowerCase('ru');return matchesType&&(!feedQuery||haystack.includes(feedQuery));});
  const count=$('feedResultCount');if(count)count.textContent=visibleRows.length+' из '+lastPostRows.length;
  if(!visibleRows.length){box.innerHTML='<div class="empty"><span class="big">'+(lastPostRows.length?'⌕':'📷')+'</span>'+(lastPostRows.length?'Ничего не найдено. Попробуй изменить поиск или фильтр.':'Пока нет публикаций. Поделись первым моментом!')+'</div>';return;}
