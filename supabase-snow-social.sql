@@ -112,6 +112,24 @@ end $$;
 drop trigger if exists snow_friend_request_notification on public.community_friend_requests;
 create trigger snow_friend_request_notification after insert on public.community_friend_requests for each row execute function public.snow_notify_friend_request();
 
+-- Notify users when their display name is mentioned in the shared chat.
+create or replace function public.snow_notify_chat_mentions()
+returns trigger language plpgsql security definer set search_path=public as $snow$
+declare p record; v_body text := coalesce(new.body,'');
+begin
+ for p in select user_id,display_name from public.community_profiles where user_id<>new.user_id and nullif(trim(display_name),'') is not null loop
+  if position(lower('@'||p.display_name) in lower(v_body))>0 then
+   insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+   values(p.user_id,new.user_id,'mention','Тебя упомянули','Тебя упомянули в общем чате.');
+  end if;
+ end loop;
+ return new;
+end;
+$snow$;
+drop trigger if exists snow_chat_mention_notification on public.community_messages;
+create trigger snow_chat_mention_notification after insert on public.community_messages for each row execute function public.snow_notify_chat_mentions();
+
+
 alter table public.snow_notifications enable row level security;
 alter table public.snow_market_items enable row level security;
 alter table public.snow_wallets enable row level security;
