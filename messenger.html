@@ -1476,12 +1476,9 @@ function renderMessages(rows){
  const wasNearBottom=wasRendered&&(box.scrollHeight-box.scrollTop-box.clientHeight<140);
  const previousScrollTop=box.scrollTop;
  lastMessageRows=rows||[];
- const visible=(rows||[]).filter(m=>{
-  if(containsChatInsult(m.body))return false;
-  const author=String(m.author_name||profileCache[m.user_id]?.display_name||'').trim().toLocaleLowerCase('ru');
-  const alwaysVisible=author.startsWith('негр')||author.startsWith('negro');
-  return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
- });
+ // Never hide or delete chat history based on message text.
+ // Users only hide accounts they explicitly blocked.
+ const visible=(rows||[]).filter(m=>m.user_id===user.id||!blockedIds.has(m.user_id));
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
 
 
@@ -2019,11 +2016,7 @@ let pendingChatRefresh=false;
    if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(120);}
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    let rows=result.data||[];
-    const flagged=rows.filter(m=>containsChatInsult(m.body));
-    if(flagged.length&&canModerateContent()){
-     const ids=flagged.map(m=>m.id).filter(id=>/^\\d+$/.test(String(id)));
-     if(ids.length){const removed=await sb.from('community_messages').delete().in('id',ids);if(removed.error)console.warn('Auto moderation delete failed:',removed.error);else rows=rows.filter(m=>!ids.some(id=>String(id)===String(m.id)));}
-    }
+    // Loading messages must never perform destructive moderation or delete history.
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role,m.is_pinned]));
    const composer=$('messageInput');
    const userIsTyping=!!composer&&document.activeElement===composer&&composer.value.trim().length>0;
@@ -2097,7 +2090,6 @@ async function toggleVoiceRecording(){
 async function sendMessage(event){
   event.preventDefault();if(!user)return;const sendGuard=$('sendButton');if(sendGuard.disabled)return;
   const input=$('messageInput'),body=input.value.trim(),mediaFile=recordedVoiceFile||$('chatMediaInput').files[0];if(!body&&!mediaFile)return;
-  if(containsChatInsult(body)){toast('Сообщение не отправлено: оскорбления и мат запрещены.');return;}
   if(body.length>1500){toast('Максимум 1500 символов.');return;}
   if(!navigator.onLine){setChatStatus('Нет подключения к интернету. Сообщение осталось в поле.',true);toast('Нет интернета — сообщение не отправлено.');return;}
   const btn=$('sendButton');btn.disabled=true;btn.textContent='Отправка…';
