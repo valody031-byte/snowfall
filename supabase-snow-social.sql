@@ -180,3 +180,63 @@ drop policy if exists "snow rooms owner delete" on public.snow_voice_rooms;
 create policy "snow rooms owner delete" on public.snow_voice_rooms for delete to authenticated using(owner_id=auth.uid());
 
 grant execute on function public.snow_buy_item(bigint) to authenticated;
+
+
+-- Additional feed notifications: post likes, post comments and comment likes.
+create or replace function public.snow_notify_post_like()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_owner uuid; v_actor text;
+begin
+ select user_id into v_owner from public.community_posts where id=new.post_id;
+ if v_owner is not null and v_owner<>new.user_id then
+  select display_name into v_actor from public.community_profiles where user_id=new.user_id;
+  insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+  values(v_owner,new.user_id,'like','Новый лайк',coalesce(v_actor,'Участник')||' оценил(а) твою публикацию.');
+ end if;
+ return new;
+end $$;
+drop trigger if exists snow_post_like_notification on public.community_post_likes;
+create trigger snow_post_like_notification after insert on public.community_post_likes
+for each row execute function public.snow_notify_post_like();
+
+create or replace function public.snow_notify_post_comment()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_owner uuid; v_actor text;
+begin
+ select user_id into v_owner from public.community_posts where id=new.post_id;
+ if v_owner is not null and v_owner<>new.user_id then
+  select display_name into v_actor from public.community_profiles where user_id=new.user_id;
+  insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+  values(v_owner,new.user_id,'comment','Новый комментарий',coalesce(v_actor,'Участник')||': '||left(new.body,180));
+ end if;
+ return new;
+end $$;
+drop trigger if exists snow_post_comment_notification on public.community_post_comments;
+create trigger snow_post_comment_notification after insert on public.community_post_comments
+for each row execute function public.snow_notify_post_comment();
+
+create or replace function public.snow_notify_comment_like()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_owner uuid; v_post bigint; v_actor text;
+begin
+ select user_id,post_id into v_owner,v_post from public.community_post_comments where id=new.comment_id;
+ if v_owner is not null and v_owner<>new.user_id then
+  select display_name into v_actor from public.community_profiles where user_id=new.user_id;
+  insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+  values(v_owner,new.user_id,'like','Лайк комментария',coalesce(v_actor,'Участник')||' оценил(а) твой комментарий.');
+ end if;
+ return new;
+end $$;
+drop trigger if exists snow_comment_like_notification on public.community_comment_likes;
+create trigger snow_comment_like_notification after insert on public.community_comment_likes
+for each row execute function public.snow_notify_comment_like();
+
+-- Keep the notification center live through Supabase Realtime.
+do $$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='snow_notifications') then
+  alter publication supabase_realtime add table public.snow_notifications;
+ end if;
+exception when undefined_object then
+ raise notice 'supabase_realtime publication is unavailable; enable it in Supabase Realtime settings.';
+end $$;
