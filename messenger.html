@@ -1357,7 +1357,7 @@ async function openMemberProfile(id){
  $('memberPageFriendAction').hidden=id===user.id;$('memberPageAccept').hidden=true;$('memberPageReject').hidden=true;$('memberPageMessage').hidden=true;
  try{
   const [{data:p,error},{data:st},{data:req,error:reqError}]=await Promise.all([
-   sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,avatar_frame,bio,profile_status,cover_url,cover_theme,name_color').eq('user_id',id).maybeSingle(),
+   sb.from('community_profiles').select('*').eq('user_id',id).maybeSingle(),
    sb.from('community_user_statuses').select('status_text,updated_at').eq('user_id',id).maybeSingle(),
    id===user.id?Promise.resolve({data:null,error:null}):sb.from('community_friend_requests').select('id,requester_id,addressee_id,status,created_at').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').limit(1).maybeSingle()
   ]);
@@ -1446,7 +1446,7 @@ function getFriendAliases(){try{return JSON.parse(storageGet(friendAliasKey)||'{
 function renameFriend(id){const p=friendRows.find(x=>x.user_id===id);if(!p)return;const aliases=getFriendAliases(),old=aliases[id]||p.display_name||'Участник';const value=prompt('Как назвать этого друга у себя?',old);if(value===null)return;const name=value.trim().slice(0,32);if(!name){toast('Имя не может быть пустым.');return;}aliases[id]=name;storageSet(friendAliasKey,JSON.stringify(aliases));loadSocial().then(loadInbox);if(activeFriend===id)$('dmTitle').textContent=name;toast('Имя друга изменено только у тебя.');}
 function profileNameStyle(id){const c=profileCache[id]?.name_color||'';return /^#[0-9a-f]{6}$/i.test(c)?'color:'+c+';':'';}
 function profileAvatarStyle(id){const f=profileCache[id]?.avatar_frame||'ice',c=({ice:'#dff7ff',blue:'#258bd7',violet:'#b49aff',gold:'#ffd36d',none:'transparent'})[f]||'#dff7ff';return 'border-color:'+c+';box-shadow:0 0 0 2px '+c+'55;'}
-async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(id=>id&&!profileCache[id]))];if(!ids.length)return;const {data,error}=await sb.from('community_profiles').select('user_id,public_id,avatar_url,display_name,created_at,avatar_frame,bio,profile_status,cover_url,name_color').in('user_id',ids);if(error){console.warn('Profile cache:',error.message);return;}(data||[]).forEach(p=>profileCache[p.user_id]=p);}
+async function cacheProfiles(rows){const ids=[...new Set((rows||[]).map(x=>x.user_id).filter(id=>id&&!profileCache[id]))];if(!ids.length)return;const {data,error}=await sb.from('community_profiles').select('*').in('user_id',ids);if(error){console.warn('Profile cache:',error.message);return;}(data||[]).forEach(p=>profileCache[p.user_id]=p);}
 function canModerateContent(){return ['owner','editor'].includes(profileRole);}
 function canDeleteContent(row){return !!user&&(row.user_id===user.id||canModerateContent());}
 function canDeleteMessage(row){return !!user&&(row.user_id===user.id||canModerateContent());}
@@ -1543,7 +1543,7 @@ function applyGeneralMessageSearch(){
 function listSocialSetupHint(){const list=$('friendList');if(list)list.replaceChildren();const status=$('friendStatus');if(status)status.textContent='';const sidebarStatus=$('friendStatusSidebar');if(sidebarStatus)sidebarStatus.textContent='';}
 async function loadSocial(){
  const [profile,blocks,requests]=await Promise.all([
-  sb.from('community_profiles').select('public_id,display_name,avatar_url,avatar_frame,bio,profile_status').eq('user_id',user.id).maybeSingle(),
+  sb.from('community_profiles').select('*').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
   sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
  ]);
@@ -1552,7 +1552,7 @@ async function loadSocial(){
  const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
  const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
  const incoming=(requests.data||[]).filter(x=>x.status==='pending'&&x.addressee_id===user.id);
- const profiles=friendIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,avatar_frame,bio,profile_status').in('user_id',friendIds):{data:[]};
+ const profiles=friendIds.length?await sb.from('community_profiles').select('*').in('user_id',friendIds):{data:[]};
  friendRows=profiles.data||[];
  const pending=(requests.data||[]).filter(x=>x.status==='pending');
  const pendingIds=[...new Set(pending.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
