@@ -1,0 +1,35 @@
+{
+  "name": "snowatmosfer",
+  "version": "1.0.0",
+  "description": "SNOWATMOSFER desktop app",
+  "main": "main.js",
+  "author": "SNOWATMOSFER",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.snowatmosfer.desktop",
+    "productName": "SNOWATMOSFER",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}
