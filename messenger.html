@@ -2375,6 +2375,19 @@ startSpotify();
 startLocalPresence();
 
 })();
+/* SNOWATMOSFER chat UX: jump-to-latest without touching message sending. */
+(()=>{
+ const box=document.getElementById('messages');
+ const jump=document.getElementById('jumpLatestButton');
+ if(!box||!jump)return;
+ const nearBottom=()=>box.scrollHeight-box.scrollTop-box.clientHeight<140;
+ const update=()=>{jump.hidden=nearBottom()||!box.children.length;};
+ box.addEventListener('scroll',update,{passive:true});
+ jump.addEventListener('click',()=>{box.scrollTo({top:box.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});update();});
+ if(window.MutationObserver){new MutationObserver(()=>requestAnimationFrame(update)).observe(box,{childList:true,subtree:true});}
+ window.addEventListener('resize',update,{passive:true});
+ setTimeout(update,500);
+})();
 </script>
 <script>
 /* Emergency interaction layer: navigation and text sending if the main app stops before binding controls. */
@@ -2561,19 +2574,6 @@ body:before{opacity:.055;background-size:46px 46px}
 
 <script src="snow-atmosphere.js" defer></script>
 <script src="snow-social-plus.js?v=3.1.0" defer>
-/* SNOWATMOSFER chat UX: jump-to-latest without touching message sending. */
-(()=>{
- const box=document.getElementById('messages');
- const jump=document.getElementById('jumpLatestButton');
- if(!box||!jump)return;
- const nearBottom=()=>box.scrollHeight-box.scrollTop-box.clientHeight<140;
- const update=()=>{jump.hidden=nearBottom()||!box.children.length;};
- box.addEventListener('scroll',update,{passive:true});
- jump.addEventListener('click',()=>{box.scrollTo({top:box.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});update();});
- if(window.MutationObserver){new MutationObserver(()=>requestAnimationFrame(update)).observe(box,{childList:true,subtree:true});}
- window.addEventListener('resize',update,{passive:true});
- setTimeout(update,500);
-})();
 </script>
 
 <style id="snow-feed-social-video">
