@@ -165,6 +165,7 @@ html[data-messenger-theme="pixel"] .panel,html[data-messenger-theme="pixel"] .bu
 
 
 
+.copy-message-action{border:1px solid #80cfff35!important;color:#a9dfff!important;background:#168bd510!important}.copy-message-action:active{transform:scale(.97)}
 .jump-latest-btn{border:1px solid #80cfff55;border-radius:11px;padding:7px 10px;background:#168bd522;color:#bfe8ff;font-size:11px;font-weight:800;white-space:nowrap}.jump-latest-btn[hidden]{display:none!important}.jump-latest-btn:active{transform:scale(.97)}
 .general-message-search{width:min(190px,34vw);min-width:0;height:38px;padding:0 11px;border:1px solid #9bdcff45;border-radius:12px;background:#071a30;color:var(--text);font:inherit;font-size:12px;outline:none}.general-message-search:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff20}.msg[hidden]{display:none!important}@media(max-width:560px){.general-message-search{width:min(145px,38vw);height:35px;font-size:11px}}
 /* Refined winter community visual layer */
@@ -997,7 +998,7 @@ function renderMessages(rows){
   return m.user_id===user.id||alwaysVisible||!blockedIds.has(m.user_id);
  });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
- box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><button class="member-profile-trigger" type="button" data-profile-user="'+esc(m.user_id)+'" aria-label="Открыть профиль"><span class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">':esc(initials(m.author_name)))+'</span></button><div class="bubble"><div class="meta"><button type="button" class="member-name" data-profile-user="'+esc(m.user_id)+'">'+esc(m.author_name||profileCache[m.user_id]?.display_name||'Участник')+'</button>'+roleBadge(m.author_role)+'<button class="mini-action reply-action" data-reply-message="'+esc(m.id)+'" type="button">↩ Ответить</button>'+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteMessage(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div>'+renderMessageBody(m.body)+(m.attachment_url?(m.attachment_type?.startsWith('audio/')?'<div class="voice-message"><span class="voice-icon">♫</span><audio controls preload="none" src="'+esc(m.attachment_url)+'"></audio><span class="voice-label">Голосовое</span></div>':(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>')):'')+'</div></article>').join('');
+ box.innerHTML=visible.map(m=>'<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'"><button class="member-profile-trigger" type="button" data-profile-user="'+esc(m.user_id)+'" aria-label="Открыть профиль"><span class="avatar">'+(profileCache[m.user_id]?.avatar_url?'<img src="'+esc(profileCache[m.user_id].avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">':esc(initials(m.author_name)))+'</span></button><div class="bubble"><div class="meta"><button type="button" class="member-name" data-profile-user="'+esc(m.user_id)+'">'+esc(m.author_name||profileCache[m.user_id]?.display_name||'Участник')+'</button>'+roleBadge(m.author_role)+'<button class="mini-action copy-message-action" data-copy-message="'+esc(m.id)+'" type="button" title="Скопировать сообщение">⧉ Копировать</button><button class="mini-action reply-action" data-reply-message="'+esc(m.id)+'" type="button">↩ Ответить</button>'+(m.user_id!==user.id?'<button class="mini-action" data-block-user="'+esc(m.user_id)+'" type="button">Скрыть</button>':'')+(canDeleteMessage(m)?'<button class="delete-action" data-delete-message="'+esc(m.id)+'" type="button">Удалить</button>':'')+'<time class="time">'+esc(formatTime(m.created_at))+'</time></div>'+renderMessageBody(m.body)+(m.attachment_url?(m.attachment_type?.startsWith('audio/')?'<div class="voice-message"><span class="voice-icon">♫</span><audio controls preload="none" src="'+esc(m.attachment_url)+'"></audio><span class="voice-label">Голосовое</span></div>':(m.attachment_type?.startsWith('video/')?'<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>':'<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>')):'')+'</div></article>').join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.dataset.hasRendered='1';
  applyGeneralMessageSearch();
@@ -2130,7 +2131,22 @@ function initMessengerExtras(){
  generalSearch.addEventListener('keydown',e=>{if(e.key==='Escape'){generalSearch.value='';generalSearch.hidden=true;searchToggle.setAttribute('aria-expanded','false');applyGeneralMessageSearch();searchToggle.focus();}});
  replyBar.innerHTML='<div><b>Ответ для <span data-reply-name></span></b><span data-reply-text></span></div><button type="button" aria-label="Отменить ответ">×</button>';
  composer.parentNode.insertBefore(replyBar,composer);replyBar.querySelector('button').addEventListener('click',clearReplyDraft);
- $('messages').addEventListener('click',e=>{const b=e.target.closest('[data-reply-message]');if(!b)return;const row=lastMessageRows.find(m=>String(m.id)===String(b.dataset.replyMessage));if(row)showReplyDraft(row);});
+ $('messages').addEventListener('click',async e=>{
+ const copy=e.target.closest('[data-copy-message]');
+ if(copy){
+  const row=lastMessageRows.find(m=>String(m.id)===String(copy.dataset.copyMessage));
+  if(!row)return;
+  const body=String(row.body||'').replace(/^\\[\\[snow-reply:[^\\]]+\\]\\]\\n?/,'').trim();
+  const textToCopy=[body,row.attachment_url].filter(Boolean).join(body&&row.attachment_url?'\\n':'');
+  try{await navigator.clipboard.writeText(textToCopy);toast('Сообщение скопировано.');}
+  catch{const area=document.createElement('textarea');area.value=textToCopy;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();toast(ok?'Сообщение скопировано.':'Не удалось скопировать сообщение.');}
+  return;
+ }
+ const reply=e.target.closest('[data-reply-message]');
+ if(!reply)return;
+ const row=lastMessageRows.find(m=>String(m.id)===String(reply.dataset.replyMessage));
+ if(row)showReplyDraft(row);
+});
  $('copyMyId').addEventListener('click',async()=>{const id=$('myPublicId').dataset.publicId;if(!id){toast('ID ещё не загружен.');return;}try{await navigator.clipboard.writeText(id);toast('Твой ID скопирован: '+id);}catch{toast('Не удалось скопировать. Выдели ID вручную.');}});
  historyLimit=null;
  const openSettings=()=>{$('settingsOverlay').hidden=false;document.body.style.overflow='hidden';$('profileNameInput').value=profileName;$('turnStatus').textContent='Звонки используют Supabase Realtime и бесплатные STUN-серверы. Отдельный VPS не требуется.';};const closeSettings=()=>{$('settingsOverlay').hidden=true;document.body.style.overflow='';};$('openSettings').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);$('closeSettingsBottom').addEventListener('click',closeSettings);$('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))closeSettings();});
