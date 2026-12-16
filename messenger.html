@@ -1189,6 +1189,12 @@ input:focus,textarea:focus,select:focus,.composer textarea:focus{border-color:#4
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #58d4ff!important;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="snow-pinned-messages">
+.pinned-message-strip{display:flex;align-items:center;gap:11px;margin:0 18px 12px;padding:12px 14px;border:1px solid #55aef080;border-radius:15px;background:linear-gradient(110deg,#e7f6ff,#cbe9ff);color:#10466f;box-shadow:0 8px 24px #087fe81b}
+.pinned-message-strip[hidden]{display:none!important}.pin-symbol{font-size:20px}.pin-copy{min-width:0;flex:1;display:flex;flex-direction:column}.pin-copy b{font-size:11px}.pin-copy span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-jump{border:1px solid #1688df;border-radius:10px;padding:8px 10px;background:#1688df;color:white;font-size:11px;font-weight:850;white-space:nowrap}.message-pinned-mark{margin:0 0 7px;color:#8bcfff;font-size:10px;font-weight:850}.pinned-message-flash .bubble{outline:2px solid #54baff;box-shadow:0 0 0 6px #54baff22,0 0 28px #54baff66!important}
+html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110deg,#e7f6ff,#cbe9ff)}
+@media(max-width:560px){.pinned-message-strip{margin:0 10px 9px;padding:10px;gap:7px}.pin-jump{padding:7px;font-size:10px}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -1209,7 +1215,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="feature-row"><label for="accentSelect">Цвет кнопок</label><select id="accentSelect"><option value="blue">Голубой</option><option value="ice">Ледяной</option><option value="violet">Фиолетовый</option><option value="pink">Розовый</option><option value="mint">Мятный</option></select><span class="feature-muted">Цвет интерфейса сохраняется на этом устройстве.</span></div><div class="feature-row"><label for="uiModeSelect">Оформление</label><select id="uiModeSelect"><option value="light">☀️ Светлая тема</option><option value="dark">🌙 Тёмная тема</option></select><span class="feature-muted">Только для твоего аккаунта на этом устройстве. Другие участники выбирают свою тему.</span></div><div class="feature-row"><label for="themeSelect">Атмосфера</label><select id="themeSelect"><option value="snow">Зимняя</option><option value="matrix">Матрица</option><option value="retro">Ретро-терминал</option><option value="pixel">Пиксель-арт</option></select><label class="feature-btn" for="wallpaperFile">Свои обои</label><input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="feature-btn" id="clearWallpaperBtn" type="button">Сбросить фон</button></div>
 <div class="feature-row"><label for="expirySelect">Удаление сообщения</label><select id="expirySelect"><option value="0">Не удалять</option><option value="30">Через 30 секунд</option><option value="300">Через 5 минут</option><option value="3600">Через 1 час</option><option value="86400">Через сутки</option></select><span class="feature-muted">Настройка действует на следующее сообщение.</span></div>
 <div class="typing-indicator" id="typingIndicator" aria-live="polite"></div>
-</div><button class="feature-btn" id="closeSettingsBottom" type="button">Готово</button></div></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><button type="button" id="jumpLatestButton" class="jump-latest" hidden aria-label="Перейти к последним сообщениям">↓ Новые сообщения</button><div class="emoji-picker" id="emojiPicker" hidden><button type="button">😀</button><button type="button">😂</button><button type="button">🥰</button><button type="button">❤️</button><button type="button">🔥</button><button type="button">👍</button><button type="button">😭</button><button type="button">😎</button><button type="button">❄️</button><button type="button">🎮</button><button type="button">🎵</button><button type="button">✨</button></div><form class="composer" id="messageForm"><button class="attach-btn" id="emojiToggle" type="button" title="Эмодзи">😊</button><button class="attach-btn" id="mediaPickBtn" type="button" title="Фото или видео">＋</button><button class="attach-btn voice-record-btn" id="voiceRecordBtn" type="button" title="Записать голосовое" aria-label="Записать голосовое">🎙</button><input id="chatMediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…"></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="message-length-counter" id="messageLengthCounter" aria-live="polite"><span id="messageLengthValue">0</span>/1500</div><div class="hint" id="chatMediaHint"></div><div class="voice-preview" id="voicePreview" hidden><span>🎙 Голосовое готово</span><audio id="voicePreviewAudio" controls preload="metadata"></audio><button type="button" id="voiceCancelBtn" class="feature-btn">Отмена</button></div><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
+</div><button class="feature-btn" id="closeSettingsBottom" type="button">Готово</button></div></div><div class="pinned-message-strip" id="pinnedMessageStrip" hidden></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><button type="button" id="jumpLatestButton" class="jump-latest" hidden aria-label="Перейти к последним сообщениям">↓ Новые сообщения</button><div class="emoji-picker" id="emojiPicker" hidden><button type="button">😀</button><button type="button">😂</button><button type="button">🥰</button><button type="button">❤️</button><button type="button">🔥</button><button type="button">👍</button><button type="button">😭</button><button type="button">😎</button><button type="button">❄️</button><button type="button">🎮</button><button type="button">🎵</button><button type="button">✨</button></div><form class="composer" id="messageForm"><button class="attach-btn" id="emojiToggle" type="button" title="Эмодзи">😊</button><button class="attach-btn" id="mediaPickBtn" type="button" title="Фото или видео">＋</button><button class="attach-btn voice-record-btn" id="voiceRecordBtn" type="button" title="Записать голосовое" aria-label="Записать голосовое">🎙</button><input id="chatMediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…"></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="message-length-counter" id="messageLengthCounter" aria-live="polite"><span id="messageLengthValue">0</span>/1500</div><div class="hint" id="chatMediaHint"></div><div class="voice-preview" id="voicePreview" hidden><span>🎙 Голосовое готово</span><audio id="voicePreviewAudio" controls preload="metadata"></audio><button type="button" id="voiceCancelBtn" class="feature-btn">Отмена</button></div><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
 <section class="view member-profile-page" id="memberProfileView">
  <div class="viewhead"><button type="button" class="dm-back" id="memberProfileBack">← Назад</button><span class="hint">Профиль участника</span></div>
  <div class="member-page-card">
@@ -1534,20 +1540,22 @@ function renderMessages(rows){
   const deleteAction=canDeleteMessage(m)
    ? '<button type="button" class="message-menu-item danger" data-delete-message="'+esc(m.id)+'">Удалить сообщение</button>'
    : '';
+  const pinAction=canModerateContent()?'<button type="button" class="message-menu-item" data-pin-message="'+esc(m.id)+'">'+(m.is_pinned?'Открепить':'Закрепить')+'</button>':'';
+  const pinnedMark=m.is_pinned?'<div class="message-pinned-mark">📌 Закреплено</div>':'';
   return '<article class="msg '+(m.user_id===user.id?'mine':'')+'" data-message-id="'+esc(m.id)+'">'
    +'<button class="member-profile-trigger" type="button" data-profile-user="'+esc(m.user_id)+'" aria-label="Открыть профиль"><span class="avatar" style="'+profileAvatarStyle(m.user_id)+'">'+avatar+'</span></button>'
    +'<div class="bubble"><div class="message-topline"><div class="message-identity">'
    +'<button type="button" class="member-name" style="'+profileNameStyle(m.user_id)+'" data-profile-user="'+esc(m.user_id)+'">'+author+'</button>'
    +roleBadge(m.author_role)
    +'</div></div>'
-   +renderMessageBody(m.body)+attachment
+   +pinnedMark+renderMessageBody(m.body)+attachment
    +'<div class="message-footer"><time class="time">'+esc(formatTime(m.created_at))+'</time></div>'
    +'<div class="message-tools"><button class="message-more" type="button" data-message-menu-toggle aria-label="Действия с сообщением" aria-haspopup="menu" aria-expanded="false" title="Ещё">⋮</button>'
    +'<div class="message-action-menu" role="menu" hidden>'
    +'<button type="button" class="message-menu-item" data-copy-message="'+esc(m.id)+'">Копировать</button>'
    +'<button type="button" class="message-menu-item" data-reply-message="'+esc(m.id)+'">Ответить</button>'
    +'<button type="button" class="message-menu-item" data-forward-message="'+esc(m.id)+'">Переслать другу</button>'
-   +deleteAction+'</div></div></div></article>';
+   +pinAction+deleteAction+'</div></div></div></article>';
  }).join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.dataset.hasRendered='1';
@@ -1555,6 +1563,14 @@ function renderMessages(rows){
  if(!wasRendered||wasNearBottom)box.scrollTop=box.scrollHeight;
  else box.scrollTop=previousScrollTop;
  updateJumpLatestButton();
+ updatePinnedMessageStrip(visible);
+}
+function updatePinnedMessageStrip(rows){
+ const strip=$('pinnedMessageStrip');if(!strip)return;
+ const pinned=(rows||[]).filter(m=>m.is_pinned).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(!pinned.length){strip.hidden=true;strip.innerHTML='';return;}
+ const m=pinned[0],body=String(m.body||'').replace(/^\\[\\[snow-reply:[^\\]]+\\]\\]\\n?/,'').trim();
+ strip.hidden=false;strip.innerHTML='<span class="pin-symbol">📌</span><span class="pin-copy"><b>Закреплённое сообщение · '+esc(m.author_name||'Участник')+'</b><span>'+esc(body||'Вложение')+'</span></span><button type="button" class="pin-jump" data-jump-pinned="'+esc(m.id)+'">К сообщению ↓</button>';
 }
 function updateJumpLatestButton(){const box=$('messages'),button=$('jumpLatestBtn');if(!box||!button)return;const away=box.scrollHeight-box.scrollTop-box.clientHeight>180;button.hidden=!away;}
 function applyGeneralMessageSearch(){
@@ -2036,7 +2052,7 @@ let pendingChatRefresh=false;
  async function loadMessages(){
   if(!user)return;if(messagesLoading){messagesReloadQueued=true;return;}messagesLoading=true;
   try{
-   let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type').order('created_at',{ascending:true}).limit(120);
+   let result=await sb.from('community_messages').select('id,user_id,author_name,author_role,body,created_at,expires_at,attachment_url,attachment_type,is_pinned').order('created_at',{ascending:true}).limit(120);
    if(result.error){console.warn('Extended message fields unavailable; loading standard messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,author_name,body,created_at').order('created_at',{ascending:true}).limit(200);}
    if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(120);}
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
@@ -2046,7 +2062,7 @@ let pendingChatRefresh=false;
      const ids=flagged.map(m=>m.id).filter(id=>/^\\d+$/.test(String(id)));
      if(ids.length){const removed=await sb.from('community_messages').delete().in('id',ids);if(removed.error)console.warn('Auto moderation delete failed:',removed.error);else rows=rows.filter(m=>!ids.some(id=>String(id)===String(m.id)));}
     }
-   const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role]));
+   const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role,m.is_pinned]));
    const composer=$('messageInput');
    const userIsTyping=!!composer&&document.activeElement===composer&&composer.value.trim().length>0;
    if(signature!==lastMessageFetchSignature){
@@ -2976,6 +2992,17 @@ startLocalPresence();
    toggle.setAttribute('aria-expanded',willOpen?'true':'false');
    return;
   }
+  const pin=event.target.closest('[data-pin-message]');
+  if(pin){
+   if(!canModerateContent()){toast('Закреплять сообщения могут только модераторы.');return;}
+   const id=pin.dataset.pinMessage,row=lastMessageRows.find(item=>String(item.id)===String(id));if(!row)return;
+   pin.disabled=true;
+   try{const result=await sb.from('community_messages').update({is_pinned:!row.is_pinned}).eq('id',id);if(result.error)throw result.error;row.is_pinned=!row.is_pinned;lastMessageFetchSignature='';closeMessageMenus();renderMessages(lastMessageRows);toast(row.is_pinned?'Сообщение закреплено.':'Сообщение откреплено.');}
+   catch(error){console.warn('Pin message failed:',error);toast('Не удалось изменить закрепление. Проверь SQL для закреплённых сообщений.');pin.disabled=false;}
+   return;
+  }
+  const jump=event.target.closest('[data-jump-pinned]');
+  if(jump){const article=document.querySelector('#messages [data-message-id="'+CSS.escape(jump.dataset.jumpPinned)+'"]');article?.scrollIntoView({behavior:'smooth',block:'center'});article?.classList.add('pinned-message-flash');setTimeout(()=>article?.classList.remove('pinned-message-flash'),1400);return;}
   const forward=event.target.closest('[data-forward-message]');
   if(forward){
    const article=forward.closest('.msg[data-message-id]');
