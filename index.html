@@ -1874,5 +1874,27 @@ body>.wrap:first-of-type>header{position:sticky!important;top:0!important;margin
 #authModal .auth-box{position:relative;z-index:1;max-height:calc(100vh - 36px);overflow:auto;width:min(430px,100%)}
 </style>
 
+
+<style id="snow-remove-blue-top-gap">
+/* Remove the empty blue area above the homepage navigation. */
+html,body{margin:0!important;padding:0!important}
+body{display:block!important;align-items:initial!important;justify-content:initial!important}
+body>.wrap{
+ position:relative!important;
+ inset:auto!important;
+ top:0!important;
+ transform:none!important;
+ margin-block-start:0!important;
+ padding-block-start:0!important;
+}
+body>.wrap>header{
+ position:sticky!important;
+ top:0!important;
+ margin-block-start:0!important;
+}
+body>.wrap>main{margin-block-start:0!important;padding-block-start:0!important}
+body>.wrap>.hero{margin-block-start:0!important}
+</style>
+
 </body>
 </html>
