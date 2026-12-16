@@ -1423,5 +1423,124 @@ body{background:radial-gradient(ellipse at 15% 0%,#1b5879 0,transparent 36%),rad
 (()=>{const nav=document.getElementById('snowBottomNav');if(!nav)return;const links=[...nav.querySelectorAll('a[href^="#"]')];const update=()=>{const hash=location.hash||'#';nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===hash));};links.forEach(a=>a.addEventListener('click',()=>{nav.querySelectorAll('a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));window.addEventListener('hashchange',update);update();})();
 </script>
 
+
+<style id="snow-premium-redesign-v2">
+/* SNOWATMOSFER — unified premium interface refresh */
+:root{
+ --bg:#061323;--panel:rgba(13,31,53,.76);--line:rgba(169,220,255,.16);
+ --text:#f2f8ff;--muted:#a9bfd4;--blue:#a8e3ff;--accent:#73caff;
+ --shadow:0 22px 65px rgba(0,0,0,.28)
+}
+html{scroll-padding-top:90px}
+body{
+ background:
+  radial-gradient(ellipse at 12% 5%,rgba(36,117,158,.22),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(66,86,164,.18),transparent 32%),
+  linear-gradient(160deg,#050e1b 0%,#091c31 52%,#061323 100%)!important;
+}
+body.light{
+ background:radial-gradient(ellipse at 12% 5%,#d1efff,transparent 38%),
+ radial-gradient(ellipse at 88% 18%,#dce4ff,transparent 34%),
+ linear-gradient(160deg,#f5fbff,#e6f4ff 55%,#f7fbff)!important;
+}
+.wrap{width:min(1200px,calc(100% - 48px))}
+header{
+ position:sticky;top:0;height:76px;padding:0 18px;margin:0 -18px;
+ background:rgba(5,17,31,.76);border-bottom:1px solid rgba(174,222,255,.11);
+ -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+body.light header{background:rgba(241,249,255,.82)}
+.brand{letter-spacing:2px;font-size:15px}
+.brandmark{border-radius:11px;box-shadow:0 0 28px rgba(104,199,255,.32)}
+nav{gap:7px;font-size:12px}
+nav a{padding:10px 12px;border-radius:11px;transition:background .2s,color .2s}
+nav a:hover{background:rgba(135,207,255,.1);color:var(--blue)}
+.header-actions{gap:8px}
+.auth-btn,.iconbtn,.menu-btn{border-radius:12px}
+.hero{min-height:650px;padding:70px 0 78px;gap:46px}
+.hero-copy{position:relative;z-index:2}
+.eyebrow{border-color:rgba(150,218,255,.22);background:rgba(100,174,220,.09);letter-spacing:1.6px}
+h1{font-size:clamp(50px,6.6vw,82px);line-height:1.02;letter-spacing:-4px;margin:27px 0 20px}
+.lead{font-size:16px;max-width:560px;line-height:1.8}
+.hero-buttons{gap:10px}
+.btn{padding:14px 19px;border-radius:13px;font-size:12px}
+.primary{box-shadow:0 8px 26px rgba(92,185,242,.2)}
+.secondary{background:rgba(158,211,247,.07);border-color:rgba(174,222,255,.18)}
+.hero-note{gap:26px;margin-top:38px}
+.hero-note>div{padding-left:13px;border-left:1px solid rgba(155,215,255,.25)}
+.hero-note b{font-size:16px;letter-spacing:.3px}
+.art{height:490px;border:1px solid rgba(178,224,255,.2);border-radius:30px;overflow:hidden;background:#0b2945;box-shadow:0 28px 80px rgba(0,0,0,.28)}
+.art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,20,37,.02),rgba(6,20,37,.28))}
+.art .hero-landscape{z-index:0}
+.floating-card{border:1px solid rgba(223,244,255,.28);background:rgba(9,30,51,.7);border-radius:15px}
+.section{padding:82px 0}
+.section-head{margin-bottom:30px}
+.kicker{letter-spacing:2.2px}
+.section h2{font-size:clamp(30px,4vw,42px);letter-spacing:-1.6px}
+.sub{font-size:13px;line-height:1.8}
+.games{gap:20px}
+.game{border-radius:22px;border-color:rgba(170,220,255,.15);background:linear-gradient(155deg,rgba(19,43,68,.9),rgba(7,23,41,.92));overflow:hidden}
+.game-art{height:190px}
+.game-info{padding:21px}
+.game-title{font-size:18px;letter-spacing:-.3px}
+.game-desc{line-height:1.7;min-height:42px}
+.game-details{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 17px}
+.game-details span{padding:6px 9px;border-radius:20px;background:rgba(151,210,247,.08);border:1px solid rgba(151,210,247,.12);color:#c3dff3;font-size:9px}
+.play{border-radius:10px;padding:10px 14px}
+.feature-grid{gap:20px}
+.feature{border-radius:22px;border-color:rgba(170,220,255,.15);background:linear-gradient(145deg,rgba(19,43,68,.86),rgba(7,23,41,.88));padding:32px}
+.feature h3{font-size:22px;letter-spacing:-.5px}
+.feature p{line-height:1.8}
+.download-panel{border-radius:25px;padding:36px;border-color:rgba(150,218,255,.25);background:linear-gradient(125deg,rgba(15,49,78,.96),rgba(14,37,67,.94) 65%,rgba(28,48,88,.94))}
+.download-panel h2{line-height:1.2}
+.cta{border-radius:25px;padding:42px;background:linear-gradient(115deg,#103958,#15527b 58%,#183d68);border-color:rgba(171,225,255,.22)}
+.cta h2{letter-spacing:-1px}
+footer{padding:34px 0 45px;line-height:1.8}
+a:focus-visible,button:focus-visible{outline:2px solid #9cdeff;outline-offset:3px}
+#snowBottomNav{box-shadow:0 12px 40px rgba(0,0,0,.4)}
+@media(max-width:1000px){
+ header{padding:0 10px;margin:0 -10px}
+ nav{gap:2px}nav a{padding:9px 7px;font-size:11px}
+ .header-actions .messenger-entry{display:none}
+ .hero{gap:24px}
+}
+@media(max-width:800px){
+ .wrap{width:min(100% - 32px,1200px)}
+ header{height:68px;margin:0 -4px;padding:0 4px}
+ .hero{padding:48px 0 38px;gap:4px}
+ .art{height:390px;margin-top:15px}
+ .section{padding:58px 0}
+ .hero-note{gap:14px}
+}
+@media(max-width:540px){
+ .wrap{width:calc(100% - 28px)}
+ header{height:64px}
+ .brand{font-size:12px;letter-spacing:1.3px;gap:7px}
+ .brandmark{width:29px;height:29px}
+ .header-actions{gap:5px}
+ .auth-btn{border-radius:10px}
+ h1{font-size:clamp(43px,12vw,57px);letter-spacing:-2.7px;line-height:1.04}
+ .lead{font-size:14px;line-height:1.7}
+ .hero-buttons{display:grid;grid-template-columns:1fr 1fr}
+ .hero-buttons .btn{justify-content:center;text-align:center;padding:13px 10px;font-size:11px}
+ .hero-note{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;font-size:9px}
+ .hero-note>div{padding-left:8px}
+ .hero-note b{font-size:13px}
+ .art{height:300px;border-radius:22px}
+ .floating-card{font-size:11px}
+ .section{padding:48px 0}
+ .section h2{font-size:30px}
+ .game-art{height:175px}
+ .game-info{padding:18px}
+ .feature{padding:24px}
+ .download-panel{padding:24px}
+ .cta{padding:26px}
+ footer{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ header,nav a,.game,.feature,.btn{transition:none!important}
+}
+</style>
+
 </body>
 </html>
