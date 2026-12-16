@@ -1036,6 +1036,69 @@ body:before{opacity:.025!important}
 @media(prefers-reduced-motion:reduce){#inboxView .inbox-row{transition:none!important}}
 </style>
 
+
+<style id="snow-dm-dark-fix-final">
+/* Final override: earlier light-blue theme rules had higher specificity and repainted the chat white. */
+html body .layout:has(#dmView.active)>div.panel,
+html body .layout:has(#dmView.active) #dmView,
+html body #dmView.view.active{
+ background:#101f2d!important;
+ background-image:
+  radial-gradient(ellipse at 50% 0%,rgba(54,132,180,.13),transparent 55%),
+  linear-gradient(160deg,#14283a 0%,#0d1b29 100%)!important;
+ color:#e8f2fa!important;
+ border-color:#314b60!important;
+}
+html body .layout:has(#dmView.active) #dmMessages,
+html body #dmView #dmMessages.dmstream{
+ background:transparent!important;
+ background-image:radial-gradient(circle at 50% 30%,rgba(70,139,184,.08),transparent 58%)!important;
+ color:#e8f2fa!important;
+}
+html body #dmView .dmhead{
+ background:#182d40!important;border:1px solid #35516a!important;
+ box-shadow:0 6px 20px #0003!important;
+}
+html body #dmView #dmTitle{font-size:20px!important;line-height:1.25!important;font-weight:800!important;color:#edf6ff!important}
+html body #dmView #dmSub{font-size:12px!important;color:#a8bfd1!important}
+html body #dmView .dmstream>.empty,
+html body #dmView #dmMessages>.empty{
+ width:min(390px,90%)!important;padding:23px 20px!important;
+ background:linear-gradient(145deg,#1a3348,#14283a)!important;
+ border:1px solid #38566e!important;border-radius:17px!important;
+ box-shadow:0 12px 30px #0003!important;color:#b9cddd!important;
+ font-size:14px!important;line-height:1.55!important
+}
+html body #dmView .dmstream>.empty:before,
+html body #dmView #dmMessages>.empty:before{
+ width:44px!important;height:44px!important;margin-bottom:10px!important;
+ border-radius:14px!important;font-size:22px!important
+}
+html body #dmView .msg{max-width:min(78%,680px)!important}
+html body #dmView .bubble{padding:10px 13px!important;font-size:14px!important;line-height:1.5!important}
+html body #dmView .msgtext{font-size:14px!important;line-height:1.55!important}
+html body #dmView .meta,html body #dmView .time{font-size:11px!important}
+html body #dmView .meta .member-name{font-size:12px!important}
+html body #dmView .composer,
+html body #dmView #dmForm{
+ background:#172b3d!important;border:1px solid #35536b!important;
+ border-radius:15px!important;box-shadow:0 8px 22px #0003!important;
+}
+html body #dmView #dmInput,
+html body #dmView .composer textarea{
+ background:#0d1c2a!important;color:#eaf4fc!important;
+ border:1px solid #3a5870!important;font-size:14px!important
+}
+html body #dmView #dmInput::placeholder{color:#8fa9bd!important}
+html body #dmView .send{font-size:13px!important}
+html body #dmView #dmStatus{color:#91a9bc!important;font-size:11px!important}
+@media(max-width:700px){
+ html body #dmView #dmTitle{font-size:18px!important}
+ html body #dmView .bubble,html body #dmView .msgtext{font-size:14px!important}
+ html body #dmView .dmstream>.empty{font-size:13px!important;padding:20px 16px!important}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
