@@ -544,6 +544,8 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 
 /* Friends 2.0 — quick local search and clearer friend count */
 .friends-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 10px}.friends-toolbar .friends-heading{margin:0}.friends-total{display:inline-grid;place-items:center;min-width:25px;height:25px;margin-left:5px;padding:0 7px;border:1px solid #9bdcff35;border-radius:20px;background:#9bdcff12;color:#bdeaff;font-size:11px}.friends-search{width:min(100%,290px);min-height:40px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);outline:none}.friends-search:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}.frienditem[hidden]{display:none!important}@media(max-width:700px){.friends-toolbar{align-items:stretch;flex-direction:column}.friends-search{width:100%}}
+
+.member-profile-hero.theme-ice{background:radial-gradient(ellipse at 20% 20%,#b8f1ff99,transparent 42%),linear-gradient(125deg,#0d4264,#168bb2 52%,#102b53)!important}.member-profile-hero.theme-aurora{background:radial-gradient(ellipse at 25% 30%,#bb8cff99,transparent 45%),linear-gradient(125deg,#192b68,#593a91 55%,#102b53)!important}.member-profile-hero.theme-sunset{background:radial-gradient(ellipse at 70% 20%,#ffcf8b99,transparent 40%),linear-gradient(125deg,#5a315f,#b65d78 55%,#24365f)!important}.member-profile-hero.theme-forest{background:radial-gradient(ellipse at 25% 25%,#8fffd188,transparent 42%),linear-gradient(125deg,#124d50,#287c72 55%,#102b53)!important}
 </style>
 <style id="snow-mobile-performance">
 /* Mobile performance pass: keep messenger responsive on mid-range phones */
@@ -1459,7 +1461,7 @@ async function openMemberProfile(id){
  $('memberPageFriendAction').hidden=id===user.id;$('memberPageAccept').hidden=true;$('memberPageReject').hidden=true;$('memberPageMessage').hidden=true;
  try{
   const [{data:p,error},{data:st},{data:req,error:reqError}]=await Promise.all([
-   sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,avatar_frame,bio,profile_status,cover_url,name_color').eq('user_id',id).maybeSingle(),
+   sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,avatar_frame,bio,profile_status,cover_url,cover_theme,name_color').eq('user_id',id).maybeSingle(),
    sb.from('community_user_statuses').select('status_text,updated_at').eq('user_id',id).maybeSingle(),
    id===user.id?Promise.resolve({data:null,error:null}):sb.from('community_friend_requests').select('id,requester_id,addressee_id,status,created_at').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').limit(1).maybeSingle()
   ]);
@@ -1470,6 +1472,7 @@ async function openMemberProfile(id){
   $('memberPageName').style.color=/^#[0-9a-f]{6}$/i.test(p.name_color||'')?p.name_color:'';
   $('memberPagePhoto').style.borderColor=({ice:'#dff7ff',blue:'#258bd7',violet:'#b49aff',gold:'#ffd36d',none:'transparent'})[p.avatar_frame]||'#dff7ff';
   $('memberPagePhoto').style.boxShadow=p.avatar_frame==='none'?'none':'0 0 0 3px '+$('memberPagePhoto').style.borderColor+'55';
+  $('memberPagePhoto').parentElement.classList.add('theme-'+(p.cover_theme||'ice'));
   $('memberPagePhoto').parentElement.style.backgroundImage=p.cover_url?'linear-gradient(#07182a66,#07182a66),url("'+String(p.cover_url).replace(/["\\\\]/g,'')+'")':'';
   $('memberPageStatus').textContent=st?.status_text||'❄ Участник пока не добавил статус.';
   $('memberPageRole').textContent=id===user.id?(roleNames[profileRole]||'Участник'):(friendRows.find(x=>x.user_id===id)?.role||'Участник');
