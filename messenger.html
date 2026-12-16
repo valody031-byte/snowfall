@@ -1190,6 +1190,7 @@ function renderMessages(rows){
  });
  if(!visible.length){box.innerHTML='<div class="empty"><span class="big">❄</span>Пока тихо. Напиши первое сообщение!</div>';$('messageCount').textContent='Будь первым';return;}
 
+
  box.innerHTML=visible.map(m=>{
   const author=esc(m.author_name||profileCache[m.user_id]?.display_name||'Участник');
   const avatar=profileCache[m.user_id]?.avatar_url
@@ -1202,9 +1203,6 @@ function renderMessages(rows){
          ? '<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>'
          : '<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'))
    : '';
-  const hideAction=m.user_id!==user.id
-   ? '<button type="button" class="message-menu-item" data-block-user="'+esc(m.user_id)+'">Скрыть сообщения автора</button>'
-   : '';
   const deleteAction=canDeleteMessage(m)
    ? '<button type="button" class="message-menu-item danger" data-delete-message="'+esc(m.id)+'">Удалить сообщение</button>'
    : '';
@@ -1213,14 +1211,15 @@ function renderMessages(rows){
    +'<div class="bubble"><div class="message-topline"><div class="message-identity">'
    +'<button type="button" class="member-name" style="'+profileNameStyle(m.user_id)+'" data-profile-user="'+esc(m.user_id)+'">'+author+'</button>'
    +roleBadge(m.author_role)
-   +'</div><time class="time">'+esc(formatTime(m.created_at))+'</time></div>'
+   +'</div></div>'
    +renderMessageBody(m.body)+attachment
+   +'<div class="message-footer"><time class="time">'+esc(formatTime(m.created_at))+'</time></div>'
    +'<div class="message-tools"><button class="message-more" type="button" data-message-menu-toggle aria-label="Действия с сообщением" aria-haspopup="menu" aria-expanded="false" title="Ещё">⋮</button>'
    +'<div class="message-action-menu" role="menu" hidden>'
    +'<button type="button" class="message-menu-item" data-copy-message="'+esc(m.id)+'">Копировать</button>'
    +'<button type="button" class="message-menu-item" data-reply-message="'+esc(m.id)+'">Ответить</button>'
    +'<button type="button" class="message-menu-item" data-forward-message="'+esc(m.id)+'">Переслать другу</button>'
-   +hideAction+deleteAction+'</div></div></div></article>';
+   +deleteAction+'</div></div></div></article>';
  }).join('');
  $('messageCount').textContent=visible.length+' сообщений';
  box.dataset.hasRendered='1';
@@ -2627,6 +2626,72 @@ startLocalPresence();
  if(window.MutationObserver){new MutationObserver(()=>requestAnimationFrame(update)).observe(box,{childList:true,subtree:true});}
  window.addEventListener('resize',update,{passive:true});
  setTimeout(update,500);
+
+ // Group-message overflow menu and forwarding; variables stay in the app's scope.
+ const closeMessageMenus=(except)=>{
+  document.querySelectorAll('#messages .message-action-menu:not([hidden])').forEach(menu=>{
+   if(menu===except)return;
+   menu.hidden=true;
+   menu.parentElement?.querySelector('[data-message-menu-toggle]')?.setAttribute('aria-expanded','false');
+  });
+ };
+ document.addEventListener('click',async event=>{
+  const toggle=event.target.closest('[data-message-menu-toggle]');
+  if(toggle){
+   const menu=toggle.parentElement?.querySelector('.message-action-menu');
+   if(!menu)return;
+   const willOpen=menu.hidden;
+   closeMessageMenus(menu);
+   menu.hidden=!willOpen;
+   toggle.setAttribute('aria-expanded',willOpen?'true':'false');
+   return;
+  }
+  const forward=event.target.closest('[data-forward-message]');
+  if(forward){
+   const article=forward.closest('.msg[data-message-id]');
+   const menu=forward.closest('.message-action-menu');
+   if(!article||!menu)return;
+   if(!Array.isArray(friendRows)||!friendRows.length){toast('Сначала добавь друга, которому можно переслать сообщение.');menu.hidden=true;return;}
+   const buttons=friendRows.map(friend=>{
+    const name=getFriendAliases()[friend.user_id]||friend.display_name||'Друг';
+    const avatar=friend.avatar_url?'<img src="'+esc(friend.avatar_url)+'" alt="">':esc(initials(name));
+    return '<button type="button" class="message-forward-person" data-forward-to="'+esc(friend.user_id)+'"><span class="message-forward-avatar">'+avatar+'</span><span>'+esc(name)+'</span></button>';
+   }).join('');
+   menu.innerHTML='<div class="message-forward-title">Переслать в личный чат</div>'+buttons+'<button type="button" class="message-menu-item" data-forward-cancel>Отмена</button>';
+   return;
+  }
+  if(event.target.closest('[data-forward-cancel]')){closeMessageMenus();return;}
+  const recipient=event.target.closest('[data-forward-to]');
+  if(recipient){
+   const article=recipient.closest('.msg[data-message-id]');
+   const menu=recipient.closest('.message-action-menu');
+   const row=article&&lastMessageRows.find(item=>String(item.id)===String(article.dataset.messageId));
+   const friend=friendRows.find(item=>item.user_id===recipient.dataset.forwardTo);
+   if(!row||!friend||!user){toast('Не удалось определить сообщение или друга.');closeMessageMenus();return;}
+   const rawBody=String(row.body||'');
+   const markerEnd=rawBody.startsWith('[[snow-reply:')?rawBody.indexOf(']]'):-1;
+   const original=(markerEnd>=0?rawBody.slice(markerEnd+2):rawBody).trim();
+   const pieces=['Пересланное сообщение от '+String(row.author_name||'Участник')+':',original||'Вложение'];
+   if(row.attachment_url)pieces.push(row.attachment_url);
+   const body=pieces.join(String.fromCharCode(10)).slice(0,1500);
+   recipient.disabled=true;
+   try{
+    const result=await insertChatRowWithSessionRetry('community_private_messages',{sender_id:user.id,receiver_id:friend.user_id,body});
+    if(result?.error)throw result.error;
+    closeMessageMenus();
+    toast('Сообщение переслано: '+(getFriendAliases()[friend.user_id]||friend.display_name||'друг'));
+    if(activeFriend===friend.user_id)await loadDirectMessages();else await loadInbox();
+   }catch(error){
+    console.error('Forward message failed:',error);
+    toast('Не удалось переслать: '+String(error?.message||'проверь личные сообщения').slice(0,120));
+    if(menu)menu.hidden=true;
+   }
+   return;
+  }
+  if(!event.target.closest('.message-tools'))closeMessageMenus();
+  else if(event.target.closest('[data-copy-message],[data-reply-message],[data-delete-message]'))closeMessageMenus();
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMessageMenus();});
 })();
 </script>
 <script>
@@ -3030,74 +3095,18 @@ html[data-ui-mode="light"] .toast{background:#fff!important;color:#26343f!import
 </style>
 
 
-<script id="snow-message-menu-runtime">
-(()=>{
- if(window.__snowMessageMenuReady)return;
- window.__snowMessageMenuReady=true;
- const closeMenus=except=>{
-  document.querySelectorAll('#messages .message-action-menu:not([hidden])').forEach(menu=>{
-   if(menu===except)return;
-   menu.hidden=true;
-   menu.parentElement?.querySelector('[data-message-menu-toggle]')?.setAttribute('aria-expanded','false');
-  });
- };
- document.addEventListener('click',async event=>{
-  const toggle=event.target.closest('[data-message-menu-toggle]');
-  if(toggle){
-   const menu=toggle.parentElement?.querySelector('.message-action-menu');
-   if(!menu)return;
-   const willOpen=menu.hidden;
-   closeMenus(menu);
-   menu.hidden=!willOpen;
-   toggle.setAttribute('aria-expanded',willOpen?'true':'false');
-   return;
-  }
-  const forward=event.target.closest('[data-forward-message]');
-  if(forward){
-   const article=forward.closest('.msg[data-message-id]');
-   const menu=forward.closest('.message-action-menu');
-   if(!article||!menu)return;
-   if(!Array.isArray(friendRows)||!friendRows.length){toast('Сначала добавь друга, которому можно переслать сообщение.');menu.hidden=true;return;}
-   const buttons=friendRows.map(friend=>{
-    const name=getFriendAliases()[friend.user_id]||friend.display_name||'Друг';
-    const avatar=friend.avatar_url?'<img src="'+esc(friend.avatar_url)+'" alt="">':esc(initials(name));
-    return '<button type="button" class="message-forward-person" data-forward-to="'+esc(friend.user_id)+'"><span class="message-forward-avatar">'+avatar+'</span><span>'+esc(name)+'</span></button>';
-   }).join('');
-   menu.innerHTML='<div class="message-forward-title">Переслать в личный чат</div>'+buttons+'<button type="button" class="message-menu-item" data-forward-cancel>Отмена</button>';
-   return;
-  }
-  if(event.target.closest('[data-forward-cancel]')){closeMenus();return;}
-  const recipient=event.target.closest('[data-forward-to]');
-  if(recipient){
-   const article=recipient.closest('.msg[data-message-id]');
-   const menu=recipient.closest('.message-action-menu');
-   const row=article&&lastMessageRows.find(item=>String(item.id)===String(article.dataset.messageId));
-   const friend=friendRows.find(item=>item.user_id===recipient.dataset.forwardTo);
-   if(!row||!friend||!user){toast('Не удалось определить сообщение или друга.');closeMenus();return;}
-   const original=String(row.body||'').replace(/^\[\[snow-reply:[^\]]+\]\]\n?/,'').trim();
-   const pieces=['Пересланное сообщение от '+String(row.author_name||'Участник')+':',original||'Вложение'];
-   if(row.attachment_url)pieces.push(row.attachment_url);
-   const body=pieces.join('\n').slice(0,1500);
-   recipient.disabled=true;
-   try{
-    const result=await insertChatRowWithSessionRetry('community_private_messages',{sender_id:user.id,receiver_id:friend.user_id,body});
-    if(result?.error)throw result.error;
-    closeMenus();
-    toast('Сообщение переслано: '+(getFriendAliases()[friend.user_id]||friend.display_name||'друг'));
-    if(activeFriend===friend.user_id)await loadDirectMessages();else await loadInbox();
-   }catch(error){
-    console.error('Forward message failed:',error);
-    toast('Не удалось переслать: '+String(error?.message||'проверь личные сообщения').slice(0,120));
-    if(menu)menu.hidden=true;
-   }
-   return;
-  }
-  if(!event.target.closest('.message-tools'))closeMenus();
-  else if(event.target.closest('[data-copy-message],[data-reply-message],[data-delete-message],[data-block-user]'))closeMenus();
- });
- document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenus();});
-})();
-</script>
+
+
+<style id="snow-message-menu-polish">
+#messages .message-topline{justify-content:flex-start!important}
+#messages .message-footer{display:flex;justify-content:flex-end;margin-top:4px;min-height:12px}
+#messages .message-footer .time{font-size:9px;color:var(--sn-muted)}
+#messages .message-identity{display:flex;align-items:center;gap:7px}
+#messages .message-tools{z-index:25}
+#messages .message-action-menu{min-width:174px}
+#messages .message-menu-item{min-height:36px}
+@media(max-width:700px){#messages .message-tools{opacity:.82;pointer-events:auto}#messages .message-more{width:26px;height:29px}}
+</style>
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
