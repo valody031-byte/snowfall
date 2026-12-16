@@ -1090,7 +1090,12 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
   <div class="game-touch-controls" aria-label="Сенсорное управление"><button type="button" id="gameLeft" aria-label="Влево">◀</button><button type="button" id="gameRight" aria-label="Вправо">▶</button></div>
  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
+<script id="supabase-library-loader">
+window.snowatmosferSupabaseReady=new Promise(resolve=>{
+ const load=(url,onFail)=>{const script=document.createElement('script');script.src=url;script.onload=()=>resolve(true);script.onerror=()=>{script.remove();onFail();};document.head.appendChild(script);};
+ load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',()=>load('https://unpkg.com/@supabase/supabase-js@2',()=>resolve(false)));
+});
+</script>
 <script>
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
@@ -1159,8 +1164,9 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
 
 
 /* Облачная авторизация SNOWATMOSFER через Supabase Auth */
-(()=>{
+(async()=>{
  const modal=document.getElementById('authModal');if(!modal)return;
+ const libraryLoaded=await window.snowatmosferSupabaseReady;
  const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
  const authStatus=document.getElementById('authStatus');
@@ -1276,7 +1282,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  if(sb){
   sb.auth.getSession().then(({data,error})=>{if(error)console.error(error);window.snowatmosferSession=data&&data.session||null;updateAccountUI();const helperButton=document.getElementById('assistantOpen');if(helperButton)helperButton.style.display=(window.snowatmosferSession?.user?.app_metadata?.role==='owner')?'block':'none';});
   sb.auth.onAuthStateChange((event,session)=>{window.snowatmosferSession=session;updateAccountUI();const helperButton=document.getElementById('assistantOpen');if(helperButton)helperButton.style.display=(session?.user?.app_metadata?.role==='owner')?'block':'none';if(event==='PASSWORD_RECOVERY'){setRecoveryMode(true);authStatus.textContent='Ссылка подтверждена. Задай новый пароль и повтори его ниже.';}});
- }else{authStatus.textContent='Не удалось загрузить авторизацию Supabase. Проверь интернет.';}
+ }else{authStatus.textContent=libraryLoaded?'Модуль Supabase не запустился. Обнови страницу.':'Не удалось загрузить модуль авторизации с двух серверов. Проверь интернет или попробуй отключить блокировщик.';}
  updateAccountUI();
 })();// SNOW Helper: local guidance + optional secure GitHub PR backend.
 const SNOW_HELPER_API_URL = "https://YOUR-WORKER.workers.dev";
