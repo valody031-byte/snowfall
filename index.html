@@ -849,6 +849,42 @@ body{width:100%;max-width:100%;overflow-x:clip}
 }
 </style>
 
+<style id="snow-device-responsive">
+/* SNOWATMOSFER device chooser */
+#snowDeviceGate{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:20px;background:rgba(2,9,20,.88);backdrop-filter:blur(16px)}
+#snowDeviceGate.open{display:grid}
+#snowDeviceGate .sd-card{width:min(440px,100%);padding:26px;border:1px solid #9bdcff55;border-radius:24px;background:linear-gradient(145deg,#102b49,#07182c);color:#eff9ff;text-align:center;box-shadow:0 28px 90px #0009}
+#snowDeviceGate .sd-logo{font-size:38px;margin-bottom:8px}
+#snowDeviceGate h2{font-size:24px;margin:6px 0 8px}
+#snowDeviceGate p{font-size:13px;line-height:1.55;color:#b9d1e5;margin:0 0 20px}
+#snowDeviceGate .sd-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#snowDeviceGate button{border:1px solid #a9e3ff55;border-radius:15px;padding:17px 10px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-weight:850;font-size:14px}
+#snowDeviceGate button span{display:block;font-size:28px;margin-bottom:8px}
+#snowDeviceGate .sd-cancel{background:#ffffff0b;color:#eaf8ff;margin-top:12px;width:100%;padding:11px}
+#snowDeviceChange{border:1px solid #9bdcff55;border-radius:999px;background:#102b49;color:#e8f7ff;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+body[data-device="phone"]{overflow-x:hidden}
+@media(max-width:700px){
+ body[data-device="phone"] .wrap{width:min(100% - 24px,560px)}
+ body[data-device="phone"] header{height:auto;min-height:60px;gap:10px}
+ body[data-device="phone"] nav{display:none}
+ body[data-device="phone"] h1{font-size:clamp(38px,12vw,58px);letter-spacing:-2.5px}
+ body[data-device="phone"] .hero{min-height:0;padding:34px 0 38px;grid-template-columns:1fr;gap:4px}
+ body[data-device="phone"] .art{height:280px;max-width:100%;overflow:hidden}
+ body[data-device="phone"] .orb{width:min(70vw,260px);height:min(70vw,260px)}
+ body[data-device="phone"] .moon{width:62px;height:62px;right:5%;top:12px}
+ body[data-device="phone"] .fc1{left:0;top:50px}
+ body[data-device="phone"] .fc2{right:0;bottom:28px}
+ body[data-device="phone"] .games{grid-template-columns:1fr}
+ body[data-device="phone"] .feature-grid{grid-template-columns:1fr}
+ body[data-device="phone"] .section{padding:38px 0}
+ body[data-device="phone"] .section-head{align-items:flex-start;flex-direction:column}
+ body[data-device="phone"] .download-panel,body[data-device="phone"] .cta{padding:20px;border-radius:19px;align-items:stretch;flex-direction:column}
+ body[data-device="phone"] .download-actions,body[data-device="phone"] .download-actions .btn,body[data-device="phone"] .cta .btn{width:100%;justify-content:center}
+ body[data-device="phone"] footer{flex-direction:column}
+ body[data-device="phone"] .hero-buttons .btn{flex:1;justify-content:center}
+ body[data-device="phone"] .wrap,body[data-device="phone"] .section,body[data-device="phone"] .game,body[data-device="phone"] .feature{min-width:0;max-width:100%}
+}
+</style>
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
@@ -1674,6 +1710,23 @@ body>.wrap>header{margin:0!important;top:0!important}
 #snowIntro,html.sa-booting::before,html.sa-booting::after{display:none!important;content:none!important}
 body.intro-lock{overflow-y:auto!important}
 </style>
+
+
+<script id="snow-device-choice">
+(()=>{'use strict';const KEY='snow-device-choice';const phone=()=>matchMedia('(max-width:700px), (pointer:coarse)').matches;
+const apply=v=>{document.body.dataset.device=v;document.documentElement.dataset.device=v;};
+const saved=localStorage.getItem(KEY);if(saved==='phone'||saved==='desktop')apply(saved);
+const gate=document.createElement('div');gate.id='snowDeviceGate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','snowDeviceTitle');
+gate.innerHTML='<div class="sd-card"><div class="sd-logo">❄️</div><h2 id="snowDeviceTitle">Где ты открываешь SNOWATMOSFER?</h2><p>Подберём удобное расположение элементов. На компьютере дизайн останется прежним, а на телефоне включится компактная версия.</p><div class="sd-choices"><button type="button" data-choice="phone"><span>📱</span>Телефон</button><button type="button" data-choice="desktop"><span>💻</span>Компьютер</button></div><button type="button" class="sd-cancel" id="snowDeviceLater" hidden>Закрыть</button></div>';
+document.body.appendChild(gate);
+const open=()=>{gate.classList.add('open');gate.querySelector('[data-choice="'+(phone()?'phone':'desktop')+'"]').focus();};
+const close=()=>gate.classList.remove('open');
+gate.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;localStorage.setItem(KEY,b.dataset.choice);apply(b.dataset.choice);close();});
+const change=document.createElement('button');change.type='button';change.id='snowDeviceChange';change.textContent='Устройство ⚙';change.addEventListener('click',open);
+const host=document.querySelector('.top-actions,.header-actions');if(host)host.appendChild(change);else{change.style.cssText='position:fixed;top:10px;right:10px;z-index:9999';document.body.appendChild(change);}
+if(saved!=='phone'&&saved!=='desktop')open();
+})();
+</script>
 
 </body>
 </html>
