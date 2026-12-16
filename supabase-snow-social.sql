@@ -129,6 +129,21 @@ $snow$;
 drop trigger if exists snow_chat_mention_notification on public.community_messages;
 create trigger snow_chat_mention_notification after insert on public.community_messages for each row execute function public.snow_notify_chat_mentions();
 
+-- Private messages are shown in the notification center as replies/updates.
+create or replace function public.snow_notify_private_message()
+returns trigger language plpgsql security definer set search_path=public as $snow$
+declare v_name text;
+begin
+ select display_name into v_name from public.community_profiles where user_id=new.sender_id;
+ insert into public.snow_notifications(user_id,actor_id,kind,title,body)
+ values(new.receiver_id,new.sender_id,'reply','Новое сообщение',coalesce(v_name,'Участник')||' отправил(а) тебе сообщение.');
+ return new;
+end;
+$snow$;
+drop trigger if exists snow_private_message_notification on public.community_private_messages;
+create trigger snow_private_message_notification after insert on public.community_private_messages for each row execute function public.snow_notify_private_message();
+
+
 
 alter table public.snow_notifications enable row level security;
 alter table public.snow_market_items enable row level security;
@@ -141,6 +156,8 @@ drop policy if exists "snow notifications own read" on public.snow_notifications
 create policy "snow notifications own read" on public.snow_notifications for select to authenticated using(user_id=auth.uid());
 drop policy if exists "snow notifications own update" on public.snow_notifications;
 create policy "snow notifications own update" on public.snow_notifications for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+drop policy if exists "snow notifications actor insert" on public.snow_notifications;
+create policy "snow notifications actor insert" on public.snow_notifications for insert to authenticated with check(actor_id=auth.uid());
 drop policy if exists "snow market public read" on public.snow_market_items;
 create policy "snow market public read" on public.snow_market_items for select to authenticated using(active=true);
 drop policy if exists "snow wallet own read" on public.snow_wallets;
