@@ -16,39 +16,49 @@ const view=document.createElement('section');view.className='view';view.id='snow
 </div>`;
 
 document.querySelector('.layout>.panel')?.appendChild(view);
-/* Phone-only profile entry: keep profile editing out of the mini-games feed. */
-if(document.body.dataset.device==='phone'){
+/* Profile editor belongs to the messenger header, never inside the games view. */
+{
  const profileCard=[...view.querySelectorAll('.sw-card')].find(card=>card.querySelector('#swBio'));
  const topActions=document.querySelector('.top-actions');
- if(profileCard&&topActions){
-  const profileLayer=document.createElement('div');profileLayer.id='swPhoneProfileModal';profileLayer.className='sw-phone-profile-modal';profileLayer.innerHTML='<div class="sw-phone-profile-dialog" role="dialog" aria-modal="true" aria-label="Мой профиль"><div class="sw-phone-profile-head"><b>👤 Мой профиль</b><button type="button" id="swPhoneProfileClose" aria-label="Закрыть">×</button></div></div>';
-  profileLayer.querySelector('.sw-phone-profile-dialog').appendChild(profileCard);
-  document.body.appendChild(profileLayer);
-  const profileButton=document.createElement('button');profileButton.type='button';profileButton.id='swPhoneProfileOpen';profileButton.className='sw-phone-profile-open';profileButton.setAttribute('aria-label','Открыть профиль');profileButton.innerHTML='<span class="sw-phone-avatar">👤</span><span>Профиль</span>';
-  topActions.prepend(profileButton);
-  const avatar=profileButton.querySelector('.sw-phone-avatar');
-  const paintAvatar=()=>{const meta=user?.user_metadata||{};const url=meta.avatar_url||meta.picture||meta.photo_url;const name=meta.display_name||meta.full_name||user?.email?.split('@')[0]||'Участник';avatar.innerHTML=url?'<img alt="" src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">':String(name).trim().slice(0,1).toUpperCase()||'👤';};
-  const openProfile=()=>{paintAvatar();profileLayer.classList.add('open');document.body.classList.add('sw-profile-open');};
-  const closeProfile=()=>{profileLayer.classList.remove('open');document.body.classList.remove('sw-profile-open');};
-  profileButton.addEventListener('click',openProfile);
-  profileLayer.querySelector('#swPhoneProfileClose').addEventListener('click',closeProfile);
-  profileLayer.addEventListener('click',e=>{if(e.target===profileLayer)closeProfile();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProfile();});
-  const style=document.createElement('style');style.id='sw-phone-profile-style';style.textContent=`
-   body[data-device="phone"] .top{align-items:center;gap:8px}
-   body[data-device="phone"] .top-actions{align-items:center;flex-wrap:nowrap!important;gap:6px!important}
-   body[data-device="phone"] #swPhoneProfileOpen{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border:1px solid #9bdcff55;border-radius:999px;background:linear-gradient(135deg,#dff7ff,#82ceff);color:#08213a;font-size:11px;font-weight:850;white-space:nowrap}
-   body[data-device="phone"] .sw-phone-avatar{width:30px;height:30px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#0d3453;color:#eaf9ff;font-size:14px}
-   body[data-device="phone"] .sw-phone-avatar img{width:100%;height:100%;object-fit:cover}
-   body[data-device="phone"] #swPhoneProfileModal{position:fixed;inset:0;z-index:10020;display:none;align-items:flex-end;justify-content:center;padding:12px;background:#020b18c9;backdrop-filter:blur(10px)}
-   body[data-device="phone"] #swPhoneProfileModal.open{display:flex}
-   body[data-device="phone"] .sw-phone-profile-dialog{width:min(100%,520px);max-height:88dvh;overflow:auto;padding:14px;border:1px solid #9bdcff55;border-radius:22px;background:linear-gradient(145deg,#102b49,#07182c);box-shadow:0 25px 80px #0009}
-   body[data-device="phone"] .sw-phone-profile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#eff9ff;font-size:17px}
-   body[data-device="phone"] #swPhoneProfileClose{width:34px;height:34px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff12;color:white;font-size:23px}
-   body[data-device="phone"] #swPhoneProfileModal .sw-card{margin:0;padding:12px;border:0;background:transparent;box-shadow:none}
-   body[data-device="phone"] #swPhoneProfileModal .sw-card h3{display:none}
-   body[data-device="phone"] #swPhoneProfileModal .sw-grid{grid-template-columns:1fr 1fr}
-   body[data-device="phone"].sw-profile-open{overflow:hidden}
+ if(profileCard&&topActions&&!document.getElementById('swMessengerProfileModal')){
+  const layer=document.createElement('div');
+  layer.id='swMessengerProfileModal';
+  layer.innerHTML='<div class="sw-messenger-profile-dialog" role="dialog" aria-modal="true" aria-label="Мой профиль"><div class="sw-messenger-profile-head"><b>👤 Мой профиль</b><button type="button" id="swMessengerProfileClose" aria-label="Закрыть">×</button></div></div>';
+  layer.querySelector('.sw-messenger-profile-dialog').appendChild(profileCard);
+  document.body.appendChild(layer);
+  const button=document.createElement('button');
+  button.type='button';button.id='swMessengerProfileOpen';button.className='sw-messenger-profile-open';
+  button.setAttribute('aria-label','Открыть профиль');
+  button.innerHTML='<span class="sw-messenger-profile-avatar" aria-hidden="true">♙</span><span>Профиль</span>';
+  topActions.prepend(button);
+  const avatar=button.querySelector('.sw-messenger-profile-avatar');
+  const paintAvatar=()=>{
+   const meta=user?.user_metadata||{};
+   const url=meta.avatar_url||meta.picture||meta.photo_url;
+   const name=meta.display_name||meta.full_name||user?.email?.split('@')[0]||'Участник';
+   avatar.innerHTML=url?'<img alt="" src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">':'♙';
+   button.setAttribute('aria-label','Профиль: '+name);
+  };
+  const open=()=>{paintAvatar();layer.classList.add('open');document.body.classList.add('sw-messenger-profile-open');layer.querySelector('.sw-messenger-profile-dialog').scrollTop=0;};
+  const close=()=>{layer.classList.remove('open');document.body.classList.remove('sw-messenger-profile-open');};
+  button.addEventListener('click',open);
+  layer.querySelector('#swMessengerProfileClose').addEventListener('click',close);
+  layer.addEventListener('click',e=>{if(e.target===layer)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  const style=document.createElement('style');style.id='sw-messenger-profile-css';style.textContent=`
+   #swMessengerProfileOpen{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:5px 11px 5px 5px;border:1px solid #9bdcff66;border-radius:999px;background:linear-gradient(135deg,#e1f7ff,#8bd4ff);color:#08213a;font-size:12px;font-weight:850;white-space:nowrap;cursor:pointer}
+   .sw-messenger-profile-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0d3453;color:#eaf9ff;font-size:19px;overflow:hidden}
+   .sw-messenger-profile-avatar img{width:100%;height:100%;object-fit:cover}
+   #swMessengerProfileModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:14px;background:#020b18d9;backdrop-filter:blur(12px)}
+   #swMessengerProfileModal.open{display:flex}
+   .sw-messenger-profile-dialog{width:min(520px,100%);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;padding:16px;border:1px solid #9bdcff66;border-radius:22px;background:linear-gradient(145deg,#102b49,#07182c);box-shadow:0 25px 80px #000b;scrollbar-width:thin}
+   .sw-messenger-profile-head{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:-16px -16px 14px;padding:14px 16px;background:#102b49;border-bottom:1px solid #ffffff20;border-radius:22px 22px 0 0;color:#eff9ff;font-size:17px}
+   #swMessengerProfileClose{width:36px;height:36px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff12;color:white;font-size:24px;line-height:1;cursor:pointer}
+   #swMessengerProfileModal .sw-card{margin:0;padding:4px 0;border:0;background:transparent;box-shadow:none}
+   #swMessengerProfileModal .sw-card h3{display:none}
+   #swMessengerProfileModal .sw-grid{grid-template-columns:1fr 1fr}
+   body.sw-messenger-profile-open{overflow:hidden}
+   @media(max-width:700px){#swMessengerProfileOpen{padding:4px 8px 4px 4px;font-size:11px}.sw-messenger-profile-avatar{width:28px;height:28px}#swMessengerProfileModal{align-items:flex-start;padding:10px}.sw-messenger-profile-dialog{width:100%;max-height:calc(100dvh - 20px);padding:13px}.sw-messenger-profile-head{top:-13px;margin:-13px -13px 12px;padding:12px 13px}}
   `;document.head.appendChild(style);
  }
 }
