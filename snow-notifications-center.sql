@@ -38,5 +38,19 @@ for update to authenticated
 using (user_id = auth.uid())
 with check (user_id = auth.uid());
 
+-- The current feed engagement is handled by the signed-in client.
+-- Allow it to create a notification only as the authenticated actor,
+-- only for another user, and only for supported engagement event types.
+drop policy if exists "SNOW users create engagement notifications" on public.snow_notifications;
+create policy "SNOW users create engagement notifications"
+on public.snow_notifications
+for insert to authenticated
+with check (
+  actor_id = auth.uid()
+  and user_id <> auth.uid()
+  and kind in ('like', 'comment', 'comment_like')
+);
+
 grant select on public.snow_notifications to authenticated;
+grant insert on public.snow_notifications to authenticated;
 grant update (read_at) on public.snow_notifications to authenticated;
