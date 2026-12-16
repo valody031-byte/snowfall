@@ -926,6 +926,116 @@ body:before{opacity:.025!important}
 }
 </style>
 
+
+<style id="snow-world-inbox-dark-rebuild">
+/* Rebuild the private-chat workspace: remove the washed-out white panel and improve readability. */
+#inboxView,#dmView{
+ color:#edf7ff!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(37,111,164,.18),transparent 42%),
+  linear-gradient(155deg,#172b3d 0%,#101f2e 55%,#0b1927 100%)!important;
+ border-color:#35536b!important;
+}
+#inboxView .inbox-head,#dmView .dmhead{
+ background:linear-gradient(105deg,#1d3448,#14283a)!important;
+ border-color:#36536a!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.18)!important;
+}
+#inboxView .inbox-title,#dmView #dmTitle{color:#f3f9ff!important;font-size:clamp(22px,1.8vw,28px)!important;font-weight:900!important;letter-spacing:-.5px}
+#inboxView .inbox-settings{background:transparent!important}
+#inboxView .inbox-settings label{color:#b5cadd!important;font-size:13px!important}
+#inboxView .inbox-settings select{
+ min-height:40px!important;padding:8px 13px!important;border-radius:12px!important;
+ background:#102337!important;color:#eaf6ff!important;border:1px solid #42627c!important;font-size:14px!important
+}
+#inboxView .inbox-search{
+ min-height:48px!important;border-radius:15px!important;
+ background:#0d1d2b!important;border:1px solid #3b5c76!important;
+ box-shadow:inset 0 1px 5px #0003!important
+}
+#inboxView .inbox-search input{font-size:15px!important;color:#f1f8ff!important}
+#inboxView .inbox-search input::placeholder{color:#91a9bc!important}
+#inboxView .inbox-row{
+ min-height:82px!important;margin:4px 5px!important;padding:13px 14px!important;
+ border:1px solid transparent!important;border-radius:15px!important;
+ background:linear-gradient(110deg,#1b3042,#172a3b)!important;color:#f0f7ff!important
+}
+#inboxView .inbox-row:hover,#inboxView .inbox-row:focus-visible{
+ background:linear-gradient(110deg,#25445d,#1b354b)!important;border-color:#4b7899!important;
+ box-shadow:0 8px 22px #0003!important;transform:translateY(-1px)!important
+}
+#inboxView .inbox-avatar,#dmView #dmAvatar{
+ width:54px!important;height:54px!important;flex:0 0 54px!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+ border-radius:50%!important;background:linear-gradient(145deg,#bceaff,#4b9bd0)!important;
+ border:2px solid #c9efff!important;color:#08243a!important;font-size:20px!important;
+ box-shadow:0 0 0 4px #72caff18,0 6px 18px #0004!important
+}
+#inboxView .inbox-avatar img,#dmView #dmAvatar img,
+#dmView .dm-msg-avatar img,#dmView .member-profile-trigger img{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;border-radius:50%!important
+}
+#inboxView .inbox-name{font-size:16px!important;font-weight:850!important;color:#f4f9ff!important}
+#inboxView .inbox-preview{font-size:13px!important;color:#b1c6d8!important}
+#inboxView .inbox-time{font-size:12px!important;color:#93acc1!important}
+#dmView{min-width:0!important}
+#dmView .dmhead{min-height:82px!important;height:auto!important;flex-basis:82px!important;padding:12px 24px!important}
+#dmView .dm-person{gap:14px!important}
+#dmView #dmSub{font-size:13px!important;color:#a9c1d5!important}
+#dmView .dm-back{width:42px!important;height:42px!important;border-radius:13px!important;background:#29445b!important;color:#eaf7ff!important;border:1px solid #52738c!important;font-size:20px!important}
+#dmView .dmstream{
+ min-height:0!important;background:
+  radial-gradient(circle at 50% 35%,rgba(64,132,178,.09),transparent 45%),
+  linear-gradient(160deg,#102131,#0d1b29)!important;color:#edf7ff!important
+}
+#dmView .dmstream:has(>.empty){display:grid!important;place-items:center!important}
+#dmView .dmstream>.empty{
+ width:min(440px,90%)!important;padding:34px 26px!important;text-align:center!important;
+ border:1px solid #3b5d77!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#1a3348,#14283a)!important;
+ box-shadow:0 18px 48px #0004!important;color:#c3d6e6!important;
+ font-size:16px!important;line-height:1.7!important
+}
+#dmView .dmstream>.empty:before{
+ content:"❄";display:grid;place-items:center;width:58px;height:58px;margin:0 auto 15px;
+ border-radius:19px;background:linear-gradient(145deg,#c8efff,#67b8e9);
+ color:#103451;font-size:29px;box-shadow:0 8px 22px #0003
+}
+#dmView .msg{max-width:min(82%,780px)!important}
+#dmView .bubble{font-size:16px!important;line-height:1.7!important;padding:14px 17px!important}
+#dmView .msgtext{font-size:16px!important;line-height:1.7!important;color:inherit!important}
+#dmView .meta,#dmView .time{font-size:12px!important;color:#a9bfd1!important}
+#dmView .meta .member-name{font-size:13px!important}
+#dmView .composer{
+ background:#14283a!important;border:1px solid #3c5d77!important;
+ border-radius:18px!important;padding:12px!important;margin:0 18px 8px!important;
+ box-shadow:0 10px 28px #0003!important
+}
+#dmView .composer textarea,#dmView #dmInput{
+ min-height:54px!important;background:#0b1c2a!important;color:#f2f8ff!important;
+ border:1px solid #42647e!important;border-radius:14px!important;font-size:16px!important;padding:14px 16px!important
+}
+#dmView .composer textarea::placeholder{color:#91a9bd!important}
+#dmView .send{min-height:54px!important;border-radius:14px!important;font-size:14px!important}
+#dmView #dmStatus{padding:4px 22px 10px!important;color:#9eb5c8!important;font-size:12px!important}
+#dmView .dm-call-btn:not([hidden]){background:linear-gradient(135deg,#d9f3ff,#8acfff)!important;color:#0b3554!important;border:1px solid #8ccfff!important}
+@media(min-width:701px){
+ #inboxView .inbox-list{padding:8px 12px 22px!important}
+ #dmView .dmstream{padding:22px 28px!important}
+}
+@media(max-width:700px){
+ #inboxView .inbox-title,#dmView #dmTitle{font-size:21px!important}
+ #inboxView .inbox-row{min-height:76px!important}
+ #inboxView .inbox-avatar,#dmView #dmAvatar{width:49px!important;height:49px!important;flex-basis:49px!important}
+ #dmView .dmhead{min-height:70px!important;height:70px!important;flex-basis:70px!important}
+ #dmView .dmstream>.empty{font-size:15px!important;padding:27px 18px!important}
+ #dmView .bubble,#dmView .msgtext{font-size:15px!important}
+ #dmView .composer{margin:0 9px 7px!important;padding:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#inboxView .inbox-row{transition:none!important}}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
