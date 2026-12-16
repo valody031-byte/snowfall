@@ -781,7 +781,7 @@ footer{border-color:rgba(170,220,255,.16)}
   <span class="eyebrow"><i class="pulse"></i> ЗИМНИЙ ИГРОВОЙ МИР</span>
   <h1>Сделай свой<br><span class="gradient">компьютер атмосферней.</span></h1>
   <p class="lead">SNOWATMOSFER — твой цифровой зимний мир. Запускай мини-игры, создавай аккаунт, делись фотографиями и возвращайся за новым настроением.</p>
-  <div class="hero-buttons"><a class="btn primary" href="#games">Играть бесплатно <span>↗</span></a><a class="btn secondary" href="messenger.html">Открыть сообщество <span>❄</span></a><a class="btn secondary" href="winter-world.html">Зимний мир <span>↗</span></a></div>
+  <div class="hero-buttons"><a class="btn primary" href="#games">Играть бесплатно <span>↗</span></a><button class="btn secondary" id="heroAuthOpen" type="button">👤 Войти / регистрация</button><a class="btn secondary" href="messenger.html">Открыть сообщество <span>❄</span></a><a class="btn secondary" href="winter-world.html">Зимний мир <span>↗</span></a></div>
   <div class="hero-note"><div><b>03</b> игры в браузере</div><div><b>LIVE</b> общий чат и фотолента</div><div><b>ТВОЙ МИР</b> профиль и достижения</div></div>
  </div>
  <div class="art" aria-label="Зимний пейзаж">
@@ -1007,6 +1007,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  function setTab(next){setRecoveryMode(false);tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
  function open(next){setTab(next);modal.classList.add('open');}
  document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
+ document.getElementById('heroAuthOpen').addEventListener('click',()=>open('login'));
  document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
  loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
  document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
