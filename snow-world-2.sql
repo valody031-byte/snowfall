@@ -147,3 +147,19 @@ grant execute on function public.snow_claim_daily() to authenticated;
 grant execute on function public.snow_reward_message() to authenticated;
 grant execute on function public.snow_finish_game(text,boolean,integer) to authenticated;
 grant execute on function public.snow_send_admin_request(text) to authenticated;
+
+-- Public-safe leaderboard: exposes only public nickname/ID and aggregate game/coin totals.
+create or replace function public.snow_get_leaderboard()
+returns table(display_name text,public_id text,wins bigint,balance integer)
+language sql stable security definer set search_path=public as $$
+ select coalesce(p.display_name,'Участник')::text,p.public_id::text,
+        coalesce(sum(g.wins),0)::bigint,coalesce(w.balance,0)::integer
+ from public.community_profiles p
+ left join public.snow_wallets w on w.user_id=p.user_id
+ left join public.snow_game_stats g on g.user_id=p.user_id
+ group by p.user_id,p.display_name,p.public_id,w.balance
+ order by coalesce(sum(g.wins),0) desc,coalesce(w.balance,0) desc
+ limit 10
+$$;
+revoke all on function public.snow_get_leaderboard() from public,anon;
+grant execute on function public.snow_get_leaderboard() to authenticated;
