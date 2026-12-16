@@ -1235,7 +1235,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
     window.snowatmosferSession=null;updateAccountUI();setRecoveryMode(false);setTab('login');open('login');
     password.value='';confirmPassword.value='';authStatus.textContent='Пароль обновлён. Теперь войди с новым паролем.';
    }else if(tab==='register'){
-    result=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim()},emailRedirectTo:location.origin+location.pathname}});
+    result=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim(),username:name.value.trim()},emailRedirectTo:location.origin+location.pathname}});
     if(result.error)throw result.error;
     if(result.data.session){
      window.snowatmosferSession=result.data.session;modal.classList.remove('open');notify('🎉 Аккаунт создан! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
@@ -1251,8 +1251,11 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
    console.error('Supabase auth error:',err);
    const msg=String(err&&err.message||'');
    let friendly='Не удалось выполнить запрос. Проверь подключение к интернету и попробуй ещё раз.';
-   if(/invalid login credentials/i.test(msg))friendly='Не удалось войти: проверь почту и пароль. Если пароль забыт, нажми «Забыли пароль?».';
-   else if(/already registered|user already exists/i.test(msg))friendly='Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».';
+   if(/invalid login credentials/i.test(msg))friendly='Не удалось войти: неверная почта или пароль. Проверь раскладку клавиатуры и попробуй восстановить пароль через «Забыли пароль?».'';
+   else if(/email not confirmed/i.test(msg))friendly='Почта ещё не подтверждена. Открой письмо Supabase и нажми ссылку подтверждения; проверь папку «Спам».'';
+   else if(/too many requests|rate limit/i.test(msg))friendly='Слишком много попыток. Подожди немного и попробуй снова.'';
+   else if(/failed to fetch|networkerror|load failed/i.test(msg))friendly='Нет соединения с Supabase. Проверь интернет и доступность сайта, затем обнови страницу.'';
+   else if(/already registered|user already exists/i.test(msg))friendly='Аккаунт с такой почтой уже существует. Переключись на вкладку «Вход».'';
    else if(/SNOWATMOSFER_NICK_TAKEN|duplicate key value.*display_name/i.test(msg))friendly='Этот ник уже занят. Придумай другой.';
    else if(/SNOWATMOSFER_NICK_REQUIRED/i.test(msg))friendly='Введи ник для аккаунта.';
    else if(/email not confirmed/i.test(msg))friendly='Сначала подтверди почту по ссылке из письма.';
