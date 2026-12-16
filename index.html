@@ -782,6 +782,35 @@ body{width:100%;max-width:100%;overflow-x:clip}
 }
 </style>
 
+
+<style id="snow-full-mobile-width-fix">
+/* Fix narrow content column and the empty strip on the right on phones. */
+@media (max-width: 700px) {
+  html, body { width:100% !important; min-width:0 !important; max-width:100% !important; }
+  body { overflow-x:hidden !important; }
+  main, main.wrap, .wrap {
+    width:calc(100% - 28px) !important;
+    max-width:none !important;
+    min-width:0 !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+  }
+  main { display:block !important; }
+  main > section, main > .section, .hero, .section, footer {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+  .hero { grid-template-columns:minmax(0,1fr) !important; }
+  .hero-copy, .art, .section-head, .games, .feature-grid,
+  .download-panel, .cta, .community-preview {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 
