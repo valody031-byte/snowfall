@@ -677,6 +677,48 @@ html[data-ui-mode="dark"] #dmView .dm-call-btn,
 html[data-ui-mode="dark"] #dmView .dm-back{background:#1d405c!important;color:#c5eaff!important;border-color:#397eae!important}
 </style>
 
+
+<style id="snow-cloud-atmosphere-v2">
+/* Lightweight winter sky: CSS-only cloud layers + soft snowfall. */
+.snow-decor{isolation:isolate}
+.snow-decor:before,.snow-decor:after{
+ content:"";position:absolute;inset:0;pointer-events:none;will-change:transform;
+}
+.snow-decor:before{
+ inset:-12% -18% auto;height:62vh;min-height:300px;opacity:.82;
+ background:
+  radial-gradient(ellipse 25% 19% at 12% 43%,rgba(190,224,246,.19),transparent 72%),
+  radial-gradient(ellipse 31% 23% at 34% 35%,rgba(143,194,228,.17),transparent 72%),
+  radial-gradient(ellipse 28% 20% at 61% 46%,rgba(201,231,249,.15),transparent 72%),
+  radial-gradient(ellipse 32% 23% at 86% 34%,rgba(133,181,218,.17),transparent 72%),
+  radial-gradient(ellipse 42% 28% at 50% 75%,rgba(110,165,207,.09),transparent 76%);
+ filter:blur(24px);
+ animation:snowMessengerCloudDrift 58s ease-in-out infinite alternate;
+}
+.snow-decor:after{
+ inset:-100% 0 0;opacity:.42;
+ background-image:
+  radial-gradient(circle,rgba(244,251,255,.92) 0 1px,transparent 1.8px),
+  radial-gradient(circle,rgba(193,228,249,.8) 0 1.3px,transparent 2px),
+  radial-gradient(circle,rgba(255,255,255,.72) 0 .7px,transparent 1.6px);
+ background-size:83px 97px,137px 151px,53px 67px;
+ background-position:0 0,38px 21px,16px 45px;
+ animation:snowMessengerFall 30s linear infinite;
+}
+@keyframes snowMessengerCloudDrift{from{transform:translate3d(-2%,0,0)}to{transform:translate3d(4%,5%,0)}}
+@keyframes snowMessengerFall{to{transform:translate3d(-18px,100vh,0)}}
+.snow-decor .snowflake{z-index:1;opacity:.72;text-shadow:0 0 8px #c9edff,0 0 17px #7bbce8}
+html[data-inbox-theme="clean"] .snow-decor:before,
+html[data-inbox-theme="clean"] .snow-decor:after{display:none}
+@media(max-width:700px){
+ .snow-decor:before{height:46vh;min-height:230px;opacity:.56;filter:blur(30px)}
+ .snow-decor:after{opacity:.3;background-size:105px 123px,165px 180px,72px 86px}
+}
+@media(prefers-reduced-motion:reduce){
+ .snow-decor:before,.snow-decor:after{animation:none!important;will-change:auto}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
