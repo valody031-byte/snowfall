@@ -1727,6 +1727,9 @@ async function sendMessage(event){
     // container, so store it under the allowed container MIME while preserving audio/* in the DB.
     const storageAudioType=baseType==='audio/webm'?'video/webm':baseType==='audio/mp4'?'video/mp4':null;
     if(isAudio&&!storageAudioType)throw new Error('Этот браузер записал неподдерживаемый формат ('+baseType+'). Разрешены голосовые WebM или MP4. Обнови браузер и попробуй снова.');
+    // Force the actual File MIME type to the bucket-allowed container type too;
+    // Supabase may validate File.type before considering the upload contentType option.
+    if(isAudio&&uploadFile.type!==storageAudioType){uploadFile=new File([uploadFile],'voice-'+Date.now()+'.'+audioExt,{type:storageAudioType,lastModified:Date.now()});}
     const ext=isAudio?audioExt:(uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''));
     const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     const bucket=sb.storage.from('community-chat-media');
