@@ -1569,7 +1569,7 @@ function updatePinnedMessageStrip(rows){
  const strip=$('pinnedMessageStrip');if(!strip)return;
  const pinned=(rows||[]).filter(m=>m.is_pinned).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  if(!pinned.length){strip.hidden=true;strip.innerHTML='';return;}
- const m=pinned[0],body=String(m.body||'').replace(/^\\[\\[snow-reply:[^\\]]+\\]\\]\\n?/,'').trim();
+ const m=pinned[0],body=String(m.body||'').replace(/^\[\[snow-reply:[^\]]+\]\]\n?/,'').trim();
  strip.hidden=false;strip.innerHTML='<span class="pin-symbol">📌</span><span class="pin-copy"><b>Закреплённое сообщение · '+esc(m.author_name||'Участник')+'</b><span>'+esc(body||'Вложение')+'</span></span><button type="button" class="pin-jump" data-jump-pinned="'+esc(m.id)+'">К сообщению ↓</button>';
 }
 function updateJumpLatestButton(){const box=$('messages'),button=$('jumpLatestBtn');if(!box||!button)return;const away=box.scrollHeight-box.scrollTop-box.clientHeight>180;button.hidden=!away;}
