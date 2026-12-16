@@ -1836,14 +1836,7 @@ if(!sessionStorage.getItem('sa-visited')){sessionStorage.setItem('sa-visited','1
 (()=>{const $=id=>document.getElementById(id);const sb=window.snowatmosferSupabase;if(!sb)return;const KEY='snow-arcade-v1';let syncTimer;const local=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}};async function sync(){const {data:{user}}=await sb.auth.getUser();if(!user){$('saCloudProfile').textContent='Войди в аккаунт — прогресс будет связан с профилем.';$('saLeaderboard').innerHTML='<li>Войди в аккаунт, чтобы увидеть рейтинг.</li>';return;}const p=local();const today=new Date().toISOString().slice(0,10);const {data:old}=await sb.from('community_game_stats').select('*').eq('user_id',user.id).maybeSingle();let streak=Number(old?.streak)||0;if(old?.last_active!==today){const y=new Date(Date.now()-86400000).toISOString().slice(0,10);streak=old?.last_active===y?streak+1:1;}const payload={user_id:user.id,display_name:user.user_metadata?.username||user.user_metadata?.display_name||user.email?.split('@')[0]||'Игрок',snowflakes:Math.max(Number(old?.snowflakes)||0,Number(p.snow)||0),wins:Math.max(Number(old?.wins)||0,Number(p.wins)||0),games_played:Math.max(Number(old?.games_played)||0,Number(p.played)||0),streak,last_active:today,achievements:[...new Set([...(old?.achievements||[]),...(p.ach||[]),...(streak>=3?['Зашёл три дня подряд']:[])])],updated_at:new Date().toISOString()};const {error}=await sb.from('community_game_stats').upsert(payload,{onConflict:'user_id'});if(error){$('saCloudProfile').textContent='Не удалось синхронизировать: запусти snow-arcade.sql в Supabase SQL Editor.';console.warn('Game stats sync:',error.message);return;}$('saCloudProfile').textContent=payload.display_name+' · ❄ '+payload.snowflakes+' · побед: '+payload.wins+' · игр: '+payload.games_played+' · серия входов: '+payload.streak+' дн. · достижений: '+payload.achievements.length;const {data:top,error:le}=await sb.from('community_game_stats').select('display_name,snowflakes,wins,games_played').order('wins',{ascending:false}).order('snowflakes',{ascending:false}).limit(10);if(le){$('saLeaderboard').innerHTML='<li>Не удалось загрузить рейтинг.</li>';return;}$('saLeaderboard').innerHTML=(top||[]).map((x,i)=>'<li><b>'+String(x.display_name||'Игрок').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b> — '+x.wins+' побед · '+x.snowflakes+' ❄</li>').join('')||'<li>Пока нет результатов.</li>';}window.addEventListener('sa-progress-updated',()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,900)});sb.auth.onAuthStateChange(()=>setTimeout(sync,250));sync();})();
 </script>
 
-<style id="snow-home-top-gap-final-fix">
-/* Remove the large empty strip above the homepage navigation. */
-html,body{margin:0!important;padding-top:0!important;min-height:100%!important}
-body{display:block!important;align-items:initial!important;justify-content:initial!important}
-body>.wrap{display:block!important;position:relative!important;top:0!important;transform:none!important;margin:0 auto!important;padding-top:0!important;min-height:0!important;height:auto!important}
-body>.wrap>header{position:sticky!important;top:0!important;transform:none!important;margin-top:0!important}
-#snowIntro{display:none!important;visibility:hidden!important;pointer-events:none!important}
-</style>
+
 
 
 <!-- Надёжное открытие нужной вкладки входа или регистрации -->
@@ -1852,95 +1845,7 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
 
 
 
-<script id="snow-auth-reliable-fix">
-(()=>{
- const modal=document.getElementById('authModal');
- const form=document.getElementById('authForm');
- if(!modal||!form)return;
- const $=id=>document.getElementById(id);
- const status=$('authStatus'),title=$('authTitle'),nameWrap=$('authNameWrap'),name=$('authName'),
- email=$('authEmail'),password=$('authPassword'),confirmWrap=$('confirmPasswordWrap'),
- confirmPassword=$('authPasswordConfirm'),submit=$('authSubmit'),loginTab=$('authLoginTab'),
- registerTab=$('authRegisterTab'),forgot=$('forgotPassword'),emailLabel=document.querySelector('label[for="authEmail"]');
- let mode='login',client=null,busy=false;
- const setStatus=t=>{if(status)status.textContent=t||''};
- function setMode(next){
-  mode=next;
-  const registering=next==='register';
-  if(title)title.textContent=registering?'Создать аккаунт':'С возвращением!';
-  if(nameWrap)nameWrap.hidden=!registering;
-  if(name)name.required=registering;
-  if(confirmWrap)confirmWrap.hidden=!registering;
-  if(confirmPassword){confirmPassword.required=registering;confirmPassword.value='';}
-  if(email){email.hidden=false;email.required=true;}
-  if(emailLabel)emailLabel.hidden=false;
-  if(forgot)forgot.hidden=false;
-  if(password){password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';}
-  if(submit){submit.disabled=false;submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';}
-  loginTab?.classList.toggle('active',!registering);
-  registerTab?.classList.toggle('active',registering);
-  const error=$('passwordError');if(error)error.style.display='none';
-  setStatus('');
- }
- function open(next){setMode(next);modal.classList.add('open');modal.style.display='grid';modal.style.visibility='visible';modal.style.pointerEvents='auto';}
- document.addEventListener('click',e=>{
-  const target=e.target.closest('#loginOpen,#heroAuthOpen,#registerOpen,#authLoginTab,#authRegisterTab,#authClose');
-  if(!target)return;
-  if(target.id==='loginOpen'||target.id==='heroAuthOpen'){e.preventDefault();e.stopImmediatePropagation();open('login');}
-  else if(target.id==='registerOpen'){e.preventDefault();e.stopImmediatePropagation();open('register');}
-  else if(target.id==='authLoginTab'||target.id==='authRegisterTab'){e.preventDefault();e.stopImmediatePropagation();setMode(target.id==='authRegisterTab'?'register':'login');}
-  else if(target.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();modal.classList.remove('open');modal.style.display='none';}
- },true);
- modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
- async function getClient(){
-  if(client)return client;
-  if(window.snowatmosferSupabaseReady)await window.snowatmosferSupabaseReady;
-  if(!window.supabase?.createClient)throw new Error('Не удалось загрузить модуль авторизации. Проверь интернет и обнови страницу.');
-  client=window.supabase.createClient('https://veymprtsfnrhbfkcuhcs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  window.snowatmosferSupabase=client;
-  return client;
- }
- form.addEventListener('submit',async e=>{
-  e.preventDefault();e.stopImmediatePropagation();
-  if(busy)return;
-  const mail=(email?.value||'').trim().toLowerCase(),pass=password?.value||'',nick=(name?.value||'').trim();
-  if(!mail||!pass){setStatus('Заполни почту и пароль.');return;}
-  if(pass.length<6){setStatus('Пароль должен содержать минимум 6 символов.');return;}
-  if(mode==='register'){
-   if(!nick){setStatus('Введи имя пользователя.');name?.focus();return;}
-   if(pass!==confirmPassword?.value){setStatus('Пароли не совпадают.');confirmPassword?.focus();return;}
-  }
-  busy=true;if(submit){submit.disabled=true;submit.textContent=mode==='register'?'Создаём аккаунт…':'Входим…';}
-  setStatus('Подключаемся к сервису…');
-  try{
-   const sb=await getClient();let result;
-   if(mode==='register')result=await sb.auth.signUp({email:mail,password:pass,options:{data:{display_name:nick,username:nick},emailRedirectTo:location.origin+location.pathname}});
-   else result=await sb.auth.signInWithPassword({email:mail,password:pass});
-   if(result.error)throw result.error;
-   if(result.data?.session){
-    window.snowatmosferSession=result.data.session;
-    modal.classList.remove('open');
-    if(window.snowatmosferUpdateAccountUI)window.snowatmosferUpdateAccountUI();
-    if(typeof notify==='function')notify(mode==='register'?'Аккаунт создан! Добро пожаловать!':'Вход выполнен!');
-    setStatus('');
-   }else if(mode==='register'){
-    setStatus('Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');
-   }else throw new Error('Сервис не вернул активную сессию. Попробуй ещё раз.');
-  }catch(err){
-   console.error('SNOW auth:',err);
-   const msg=String(err?.message||'Не удалось выполнить запрос.');
-   setStatus(/invalid login credentials/i.test(msg)?'Неверная почта или пароль.':/email not confirmed/i.test(msg)?'Сначала подтверди почту по ссылке из письма.':/already registered|user already exists/i.test(msg)?'Аккаунт с такой почтой уже существует. Переключись на «Вход».':/failed to fetch|network/i.test(msg)?'Нет соединения с сервисом авторизации. Проверь интернет.':msg);
-  }finally{busy=false;if(submit){submit.disabled=false;submit.textContent=mode==='register'?'Зарегистрироваться':'Войти в аккаунт';}}
- },true);
- if(forgot)forgot.addEventListener('click',async e=>{
-  e.preventDefault();e.stopImmediatePropagation();
-  const mail=(email?.value||'').trim().toLowerCase();if(!mail){setStatus('Сначала введи свою почту.');email?.focus();return;}
-  try{const sb=await getClient();const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)throw error;setStatus('Если аккаунт существует, письмо для сброса пароля отправлено.');}
-  catch(err){setStatus(err?.message||'Не удалось отправить письмо.');}
- },true);
- setMode('login');
-})();
-</script>
+
 
 
 <style id="desktop-top-and-flugernew-visibility-fix">
@@ -1954,56 +1859,20 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
 </style>
 
 
-<script id="snow-auth-window-capture-fix">
-(()=>{
- const modal=document.getElementById('authModal');
- if(!modal)return;
- const $=id=>document.getElementById(id);
- function showAuth(mode){
-  const registering=mode==='register';
-  const title=$('authTitle'),nameWrap=$('authNameWrap'),name=$('authName'),
-   confirmWrap=$('confirmPasswordWrap'),confirm=$('authPasswordConfirm'),
-   login=$('authLoginTab'),reg=$('authRegisterTab'),submit=$('authSubmit'),
-   status=$('authStatus'),pass=$('authPassword');
-  if(title)title.textContent=registering?'Создать аккаунт':'С возвращением!';
-  if(nameWrap)nameWrap.hidden=!registering;
-  if(name)name.required=registering;
-  if(confirmWrap)confirmWrap.hidden=!registering;
-  if(confirm)confirm.required=registering;
-  if(login)login.classList.toggle('active',!registering);
-  if(reg)reg.classList.toggle('active',registering);
-  if(submit)submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';
-  if(pass)pass.autocomplete=registering?'new-password':'current-password';
-  if(status)status.textContent='';
-  modal.classList.add('open');
-  modal.hidden=false;
-  modal.style.setProperty('display','grid','important');
-  modal.style.setProperty('visibility','visible','important');
-  modal.style.setProperty('opacity','1','important');
-  modal.style.setProperty('pointer-events','auto','important');
-  document.body.style.overflow='hidden';
- }
- window.snowOpenAuth=showAuth;
- window.addEventListener('click',e=>{
-  const el=e.target instanceof Element?e.target.closest('#loginOpen,#heroAuthOpen,#registerOpen,#authLoginTab,#authRegisterTab,#authClose'):null;
-  if(!el)return;
-  if(el.id==='loginOpen'||el.id==='heroAuthOpen'||el.id==='registerOpen'){
-   e.preventDefault();
-   showAuth(el.id==='registerOpen'?'register':'login');
-  }else if(el.id==='authLoginTab'||el.id==='authRegisterTab'){
-   e.preventDefault();
-   showAuth(el.id==='authRegisterTab'?'register':'login');
-  }else if(el.id==='authClose'){
-   e.preventDefault();modal.classList.remove('open');
-   modal.style.setProperty('display','none','important');
-   document.body.style.overflow='';
-  }
- },true);
- modal.addEventListener('click',e=>{
-  if(e.target===modal){modal.classList.remove('open');modal.style.setProperty('display','none','important');document.body.style.overflow='';}
- });
-})();
-</script>
+
+
+
+<style id="snow-auth-and-layout-final-repair">
+/* Keep the home page at the top; remove accidental intro/overlay layout gaps. */
+html,body{margin:0!important;padding-top:0!important}
+body{display:block!important;min-height:100vh!important;overflow-x:hidden!important}
+body>.wrap:first-of-type{position:relative!important;top:0!important;transform:none!important;margin:0 auto!important;padding-top:0!important}
+body>.wrap:first-of-type>header{position:sticky!important;top:0!important;margin-top:0!important}
+#authModal{position:fixed!important;inset:0!important;z-index:99999!important;display:none;place-items:center;visibility:visible;opacity:1;pointer-events:none;padding:18px;background:rgba(2,10,22,.78);backdrop-filter:blur(12px)}
+#authModal.open{display:grid!important;pointer-events:auto!important}
+#authModal[hidden]{display:none!important}
+#authModal .auth-box{position:relative;z-index:1;max-height:calc(100vh - 36px);overflow:auto;width:min(430px,100%)}
+</style>
 
 </body>
 </html>
