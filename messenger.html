@@ -697,7 +697,7 @@ html[data-ui-mode="dark"] #dmView .dm-back{background:#1d405c!important;color:#c
 <div class="feature-row"><label for="accentSelect">Цвет кнопок</label><select id="accentSelect"><option value="blue">Голубой</option><option value="ice">Ледяной</option><option value="violet">Фиолетовый</option><option value="pink">Розовый</option><option value="mint">Мятный</option></select><span class="feature-muted">Цвет интерфейса сохраняется на этом устройстве.</span></div><div class="feature-row"><label for="uiModeSelect">Оформление</label><select id="uiModeSelect"><option value="light">☀️ Светлая тема</option><option value="dark">🌙 Тёмная тема</option></select><span class="feature-muted">Только для твоего аккаунта на этом устройстве. Другие участники выбирают свою тему.</span></div><div class="feature-row"><label for="themeSelect">Атмосфера</label><select id="themeSelect"><option value="snow">Зимняя</option><option value="matrix">Матрица</option><option value="retro">Ретро-терминал</option><option value="pixel">Пиксель-арт</option></select><label class="feature-btn" for="wallpaperFile">Свои обои</label><input id="wallpaperFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="feature-btn" id="clearWallpaperBtn" type="button">Сбросить фон</button></div>
 <div class="feature-row"><label for="expirySelect">Удаление сообщения</label><select id="expirySelect"><option value="0">Не удалять</option><option value="30">Через 30 секунд</option><option value="300">Через 5 минут</option><option value="3600">Через 1 час</option><option value="86400">Через сутки</option></select><span class="feature-muted">Настройка действует на следующее сообщение.</span></div>
 <div class="typing-indicator" id="typingIndicator" aria-live="polite"></div>
-</div><button class="feature-btn" id="closeSettingsBottom" type="button">Готово</button></div></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><div class="emoji-picker" id="emojiPicker" hidden><button type="button">😀</button><button type="button">😂</button><button type="button">🥰</button><button type="button">❤️</button><button type="button">🔥</button><button type="button">👍</button><button type="button">😭</button><button type="button">😎</button><button type="button">❄️</button><button type="button">🎮</button><button type="button">🎵</button><button type="button">✨</button></div><form class="composer" id="messageForm"><button class="attach-btn" id="emojiToggle" type="button" title="Эмодзи">😊</button><button class="attach-btn" id="mediaPickBtn" type="button" title="Фото или видео">＋</button><button class="attach-btn voice-record-btn" id="voiceRecordBtn" type="button" title="Записать голосовое" aria-label="Записать голосовое">🎙</button><input id="chatMediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…"></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="message-length-counter" id="messageLengthCounter" aria-live="polite"><span id="messageLengthValue">0</span>/1500</div><div class="hint" id="chatMediaHint"></div><div class="voice-preview" id="voicePreview" hidden><span>🎙 Голосовое готово</span><audio id="voicePreviewAudio" controls preload="metadata"></audio><button type="button" id="voiceCancelBtn" class="feature-btn">Отмена</button></div><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
+</div><button class="feature-btn" id="closeSettingsBottom" type="button">Готово</button></div></div><div class="chatlist" id="messages" aria-live="polite"><div class="empty"><span class="big">❄</span>Загружаем сообщения…</div></div><button type="button" id="jumpLatestButton" class="jump-latest" hidden aria-label="Перейти к последним сообщениям">↓ Новые сообщения</button><div class="emoji-picker" id="emojiPicker" hidden><button type="button">😀</button><button type="button">😂</button><button type="button">🥰</button><button type="button">❤️</button><button type="button">🔥</button><button type="button">👍</button><button type="button">😭</button><button type="button">😎</button><button type="button">❄️</button><button type="button">🎮</button><button type="button">🎵</button><button type="button">✨</button></div><form class="composer" id="messageForm"><button class="attach-btn" id="emojiToggle" type="button" title="Эмодзи">😊</button><button class="attach-btn" id="mediaPickBtn" type="button" title="Фото или видео">＋</button><button class="attach-btn voice-record-btn" id="voiceRecordBtn" type="button" title="Записать голосовое" aria-label="Записать голосовое">🎙</button><input id="chatMediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><textarea id="messageInput" maxlength="1500" rows="1" placeholder="Напиши сообщение сообществу…"></textarea><button class="send" id="sendButton" type="submit">Отправить ↗</button></form><div class="message-length-counter" id="messageLengthCounter" aria-live="polite"><span id="messageLengthValue">0</span>/1500</div><div class="hint" id="chatMediaHint"></div><div class="voice-preview" id="voicePreview" hidden><span>🎙 Голосовое готово</span><audio id="voicePreviewAudio" controls preload="metadata"></audio><button type="button" id="voiceCancelBtn" class="feature-btn">Отмена</button></div><div class="status" id="chatStatus" role="status"><span id="chatStatusText">Сообщения синхронизируются между всеми участниками.</span> <button class="chat-retry" id="retryChatButton" type="button" hidden>Повторить</button></div></section>
 <section class="view member-profile-page" id="memberProfileView">
  <div class="viewhead"><button type="button" class="dm-back" id="memberProfileBack">← Назад</button><span class="hint">Профиль участника</span></div>
  <div class="member-page-card">
@@ -2560,7 +2560,21 @@ body:before{opacity:.055;background-size:46px 46px}
 <script src="performance-lite.js" defer></script>
 
 <script src="snow-atmosphere.js" defer></script>
-<script src="snow-social-plus.js?v=3.1.0" defer></script>
+<script src="snow-social-plus.js?v=3.1.0" defer>
+/* SNOWATMOSFER chat UX: jump-to-latest without touching message sending. */
+(()=>{
+ const box=document.getElementById('messages');
+ const jump=document.getElementById('jumpLatestButton');
+ if(!box||!jump)return;
+ const nearBottom=()=>box.scrollHeight-box.scrollTop-box.clientHeight<140;
+ const update=()=>{jump.hidden=nearBottom()||!box.children.length;};
+ box.addEventListener('scroll',update,{passive:true});
+ jump.addEventListener('click',()=>{box.scrollTo({top:box.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});update();});
+ if(window.MutationObserver){new MutationObserver(()=>requestAnimationFrame(update)).observe(box,{childList:true,subtree:true});}
+ window.addEventListener('resize',update,{passive:true});
+ setTimeout(update,500);
+})();
+</script>
 
 <style id="snow-feed-social-video">
 .feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#153754aa,#0b2036aa)}
@@ -2947,4 +2961,47 @@ html[data-ui-mode="dark"] #dmView .dm-back{
  html[data-ui-mode="dark"] #inboxView *{transition:none!important}
 }
 .message-length-counter{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:3px 8px 0;color:var(--muted,#8da8bd);font-size:11px;line-height:1.3;pointer-events:none}.message-length-counter.near-limit{color:#e4a34a}.message-length-counter.at-limit{color:#e46d78;font-weight:700}
+</style>
+
+<style id="snow-messenger-premium-refresh">
+/* Cohesive premium ice-glass refresh */
+:root{--snow-accent:#83d2ff;--snow-accent-2:#b8eaff}
+.top{position:relative;padding:10px 12px;border:1px solid #a9ddff20;border-radius:18px;background:linear-gradient(110deg,#dff6ff0b,#8bcfff05);backdrop-filter:blur(16px)}
+.brand{gap:12px}
+.mark{box-shadow:0 0 0 5px #8bd5ff12,0 8px 26px #56b9ff40}
+.online{box-shadow:inset 0 0 18px #76e4b40a}
+.panel{border-color:#a9dfff24;background:linear-gradient(145deg,#102944d9,#091a30e8);box-shadow:0 22px 70px #0005, inset 0 1px #ffffff08}
+.tabs{gap:8px;padding:10px;background:#d9f3ff06}
+.tab{transition:background .18s,border-color .18s,color .18s,transform .18s}
+.tab:hover{background:#9bdcff12;color:#eaf8ff}
+.tab.active{background:linear-gradient(135deg,#9bdcff25,#6ebeff12);box-shadow:inset 0 1px #dff7ff20}
+.viewhead{padding-bottom:10px;border-bottom:1px solid #b9e5ff16}
+.chatlist{scroll-behavior:smooth;overscroll-behavior:contain}
+.msg{max-width:min(90%,760px)}
+.avatar{box-shadow:0 4px 14px #0003;border:1px solid #ffffff35}
+.bubble{box-shadow:0 5px 18px #0002;transition:border-color .18s,background .18s}
+.msg.mine .bubble{box-shadow:0 7px 22px #147fc329}
+.composer{position:relative;gap:8px}
+.composer textarea{min-height:50px;background:linear-gradient(145deg,#06172de8,#0b2038e8);border-color:#9bdcff28;transition:border-color .18s,box-shadow .18s}
+.composer textarea:focus{border-color:#8bd5ff99;box-shadow:0 0 0 4px #83cfff16}
+.send{transition:transform .18s,filter .18s,box-shadow .18s}
+.send:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 28px #70caff40}
+.attach-btn,.feature-btn,.dm-call-btn,.dm-back{transition:transform .16s,background .16s,border-color .16s}
+.attach-btn:hover,.feature-btn:hover,.dm-call-btn:hover,.dm-back:hover{transform:translateY(-1px);border-color:#8bd5ff77}
+.sidebox,.post,.feedform{border-color:#a9dfff22;box-shadow:0 10px 30px #0002}
+.sidebox{background:linear-gradient(145deg,#ffffff0a,#ffffff04)}
+.post{transition:transform .18s,border-color .18s,background .18s}
+.post:hover{transform:translateY(-2px);border-color:#8bd5ff55;background:#ffffff0b}
+input,textarea,select{accent-color:#79caff}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9bdcff;outline-offset:3px}
+.jump-latest{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:92px;z-index:25;padding:11px 15px;border:1px solid #9bdcff70;border-radius:999px;background:linear-gradient(135deg,#e4f8ff,#80ccff);color:#08243c;font-weight:900;font-size:12px;box-shadow:0 10px 30px #0005,0 0 0 5px #8bd5ff13;cursor:pointer}
+.jump-latest[hidden]{display:none}
+@media(max-width:600px){
+ .top{padding:9px 10px}
+ .panel{box-shadow:0 12px 38px #0004}
+ .chatlist{overscroll-behavior-y:contain}
+ .jump-latest{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));padding:10px 13px}
+ .msg{max-width:97%}
+}
+@media(prefers-reduced-motion:reduce){.chatlist{scroll-behavior:auto}.tab,.bubble,.send,.post{transition:none!important}}
 </style>
