@@ -1822,25 +1822,26 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
 </style>
 
 
-<!-- Надёжное открытие окна входа независимо от остальных скриптов страницы -->
+<!-- Надёжное открытие нужной вкладки входа или регистрации -->
 <style id="login-button-click-fix">
-#loginOpen{position:relative;z-index:12;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#loginOpen,#registerOpen{position:relative;z-index:12;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 </style>
 <script id="login-button-click-fix-runtime">
 (()=>{
- const openLogin=()=>{
+ const openAuth=(mode)=>{
   const modal=document.getElementById('authModal');
   if(!modal)return;
-  const tab=document.getElementById('authLoginTab');
+  const tab=document.getElementById(mode==='register'?'authRegisterTab':'authLoginTab');
   if(tab)tab.click();
   modal.classList.add('open');
   modal.setAttribute('aria-hidden','false');
  };
  document.addEventListener('click',event=>{
-  const button=event.target.closest('#loginOpen,#heroAuthOpen');
+  const button=event.target.closest('#loginOpen,#registerOpen,#heroAuthOpen');
   if(!button)return;
   event.preventDefault();
-  openLogin();
+  event.stopImmediatePropagation();
+  openAuth(button.id==='registerOpen'?'register':'login');
  },true);
 })();
 </script>
