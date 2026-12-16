@@ -807,7 +807,7 @@ html[data-ui-mode="dark"] body{
 <header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Мессенджер.</h1><p>Общий чат открывается сразу. Публикуй фотографии, находи друзей по постоянному ID и общайся в личных чатах.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Мессенджер доступен зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
-<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navAddFriend">＋ Добавить друга</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><h3>ДРУЗЬЯ</h3><div class="friendlist" id="friendList"><div class="hint">Загружаем друзей…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
+<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navAddFriend">＋ Добавить друга</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><div class="friendlist" id="friendList"><div class="hint">Загружаем…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
 <div class="panel">
 
 <section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="jump-latest-btn" id="jumpLatestBtn" type="button" hidden>↓ К новым</button><button class="inbox-icon" id="toggleGeneralSearch" type="button" aria-label="Поиск по сообщениям" title="Поиск по сообщениям" aria-expanded="false">⌕</button><input id="generalMessageSearch" class="general-message-search" type="search" placeholder="Найти в чате…" aria-label="Поиск по сообщениям" autocomplete="off" hidden><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
@@ -1143,14 +1143,14 @@ function applyGeneralMessageSearch(){
  if(query)$('messageCount').textContent=matched+' из '+total+' сообщений';
  else $('messageCount').textContent=total+' сообщений';
 }
-function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
+function listSocialSetupHint(){const list=$('friendList');if(list)list.replaceChildren();const status=$('friendStatus');if(status)status.textContent='';const sidebarStatus=$('friendStatusSidebar');if(sidebarStatus)sidebarStatus.textContent='';}
 async function loadSocial(){
  const [profile,blocks,requests]=await Promise.all([
   sb.from('community_profiles').select('public_id,display_name,avatar_url,cover_url,name_color,avatar_frame,bio,profile_status').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
   sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
  ]);
- if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='Сначала выполни supabase-social.sql в Supabase.';listSocialSetupHint();return;} if(profile.data){profileCache[user.id]={...profile.data,user_id:user.id};$('myPublicId').textContent='ID: '+profile.data.public_id;$('myPublicId').dataset.publicId=profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
+ if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='';listSocialSetupHint();return;} if(profile.data){profileCache[user.id]={...profile.data,user_id:user.id};$('myPublicId').textContent='ID: '+profile.data.public_id;$('myPublicId').dataset.publicId=profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
  blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
  const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
  const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
@@ -1177,6 +1177,7 @@ async function loadSocial(){
   root.querySelectorAll('[data-friend]').forEach(btn=>btn.addEventListener('click',()=>openDirectChat(btn.dataset.friend)));
   root.querySelectorAll('[data-rename-friend]').forEach(btn=>btn.addEventListener('click',()=>renameFriend(btn.dataset.renameFriend)));
  });
+ await loadInbox();
 }
 async function addFriend(){
  const input=$('friendIdInput'),status=$('friendStatus'),button=$('addFriendBtn');
@@ -1212,7 +1213,7 @@ async function addFriend(){
    showStatus('Игрок найден, но проверка заявок не удалась: '+(existingError.message||existingError.code),true);return;
   }
   const prior=(existing||[])[0];
-  if(prior?.status==='accepted'){showStatus('Вы уже друзья: '+(target.display_name||target.public_id));return;}
+  if(prior?.status==='accepted'){showStatus('Вы уже друзья: '+(target.display_name||target.public_id));await loadSocial();await loadInbox();return;}
   if(prior?.status==='pending'){
    showStatus(prior.addressee_id===user.id
     ?'Этот игрок уже отправил тебе заявку. Открой «Заявки в друзья» и нажми «Принять» или «Отклонить».'
