@@ -1865,5 +1865,96 @@ btn.onclick=async()=>{if(timer){clearInterval(timer);timer=null;await ac.close()
 window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);if(ac)ac.close()})})();
 </script>
 
+
+<script id="snow-auth-reliable-fix">
+(()=>{
+ const modal=document.getElementById('authModal');
+ const form=document.getElementById('authForm');
+ if(!modal||!form)return;
+ const $=id=>document.getElementById(id);
+ const status=$('authStatus'),title=$('authTitle'),nameWrap=$('authNameWrap'),name=$('authName'),
+ email=$('authEmail'),password=$('authPassword'),confirmWrap=$('confirmPasswordWrap'),
+ confirmPassword=$('authPasswordConfirm'),submit=$('authSubmit'),loginTab=$('authLoginTab'),
+ registerTab=$('authRegisterTab'),forgot=$('forgotPassword'),emailLabel=document.querySelector('label[for="authEmail"]');
+ let mode='login',client=null,busy=false;
+ const setStatus=t=>{if(status)status.textContent=t||''};
+ function setMode(next){
+  mode=next;
+  const registering=next==='register';
+  if(title)title.textContent=registering?'Создать аккаунт':'С возвращением!';
+  if(nameWrap)nameWrap.hidden=!registering;
+  if(name)name.required=registering;
+  if(confirmWrap)confirmWrap.hidden=!registering;
+  if(confirmPassword){confirmPassword.required=registering;confirmPassword.value='';}
+  if(email){email.hidden=false;email.required=true;}
+  if(emailLabel)emailLabel.hidden=false;
+  if(forgot)forgot.hidden=false;
+  if(password){password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';}
+  if(submit){submit.disabled=false;submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';}
+  loginTab?.classList.toggle('active',!registering);
+  registerTab?.classList.toggle('active',registering);
+  const error=$('passwordError');if(error)error.style.display='none';
+  setStatus('');
+ }
+ function open(next){setMode(next);modal.classList.add('open');}
+ document.addEventListener('click',e=>{
+  const target=e.target.closest('#loginOpen,#heroAuthOpen,#registerOpen,#authLoginTab,#authRegisterTab,#authClose');
+  if(!target)return;
+  if(target.id==='loginOpen'||target.id==='heroAuthOpen'){e.preventDefault();e.stopImmediatePropagation();open('login');}
+  else if(target.id==='registerOpen'){e.preventDefault();e.stopImmediatePropagation();open('register');}
+  else if(target.id==='authLoginTab'||target.id==='authRegisterTab'){e.preventDefault();e.stopImmediatePropagation();setMode(target.id==='authRegisterTab'?'register':'login');}
+  else if(target.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();modal.classList.remove('open');}
+ },true);
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+ async function getClient(){
+  if(client)return client;
+  if(window.snowatmosferSupabaseReady)await window.snowatmosferSupabaseReady;
+  if(!window.supabase?.createClient)throw new Error('Не удалось загрузить модуль авторизации. Проверь интернет и обнови страницу.');
+  client=window.supabase.createClient('https://veymprtsfnrhbfkcuhcs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6Im1lbWJlciIsImlhdCI6MTc5NzE2ODI1NCwiZXhwIjoyMTEyNzQ0MjU0fQ.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.snowatmosferSupabase=client;
+  return client;
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  if(busy)return;
+  const mail=(email?.value||'').trim().toLowerCase(),pass=password?.value||'',nick=(name?.value||'').trim();
+  if(!mail||!pass){setStatus('Заполни почту и пароль.');return;}
+  if(pass.length<6){setStatus('Пароль должен содержать минимум 6 символов.');return;}
+  if(mode==='register'){
+   if(!nick){setStatus('Введи имя пользователя.');name?.focus();return;}
+   if(pass!==confirmPassword?.value){setStatus('Пароли не совпадают.');confirmPassword?.focus();return;}
+  }
+  busy=true;if(submit){submit.disabled=true;submit.textContent=mode==='register'?'Создаём аккаунт…':'Входим…';}
+  setStatus('Подключаемся к сервису…');
+  try{
+   const sb=await getClient();let result;
+   if(mode==='register')result=await sb.auth.signUp({email:mail,password:pass,options:{data:{display_name:nick,username:nick},emailRedirectTo:location.origin+location.pathname}});
+   else result=await sb.auth.signInWithPassword({email:mail,password:pass});
+   if(result.error)throw result.error;
+   if(result.data?.session){
+    window.snowatmosferSession=result.data.session;
+    modal.classList.remove('open');
+    if(window.snowatmosferUpdateAccountUI)window.snowatmosferUpdateAccountUI();
+    if(typeof notify==='function')notify(mode==='register'?'Аккаунт создан! Добро пожаловать!':'Вход выполнен!');
+    setStatus('');
+   }else if(mode==='register'){
+    setStatus('Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');
+   }else throw new Error('Сервис не вернул активную сессию. Попробуй ещё раз.');
+  }catch(err){
+   console.error('SNOW auth:',err);
+   const msg=String(err?.message||'Не удалось выполнить запрос.');
+   setStatus(/invalid login credentials/i.test(msg)?'Неверная почта или пароль.':/email not confirmed/i.test(msg)?'Сначала подтверди почту по ссылке из письма.':/already registered|user already exists/i.test(msg)?'Аккаунт с такой почтой уже существует. Переключись на «Вход».':/failed to fetch|network/i.test(msg)?'Нет соединения с сервисом авторизации. Проверь интернет.':msg);
+  }finally{busy=false;if(submit){submit.disabled=false;submit.textContent=mode==='register'?'Зарегистрироваться':'Войти в аккаунт';}}
+ },true);
+ if(forgot)forgot.addEventListener('click',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  const mail=(email?.value||'').trim().toLowerCase();if(!mail){setStatus('Сначала введи свою почту.');email?.focus();return;}
+  try{const sb=await getClient();const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)throw error;setStatus('Если аккаунт существует, письмо для сброса пароля отправлено.');}
+  catch(err){setStatus(err?.message||'Не удалось отправить письмо.');}
+ },true);
+ setMode('login');
+})();
+</script>
+
 </body>
 </html>
