@@ -1302,6 +1302,11 @@ if(!window.supabase?.createClient){document.write('<script src="https://unpkg.co
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+
+/* Hide any legacy mini-games shortcut from the messenger navigation.
+   The media attachment "+" button is intentionally preserved. */
+(()=>{const clean=()=>document.querySelectorAll('#socialNav button,#messengerBottom button,a,button').forEach(el=>{if(el.closest('#messageForm'))return;const label=(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('title')||'')+' '+(el.textContent||'');if(/мини[\s-]*игр/i.test(label))el.remove();});clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});})();
+
 const storageGet=(key,fallback=null)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
 const storageSet=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{return false}};
 const storageRemove=key=>{try{localStorage.removeItem(key)}catch{}};
