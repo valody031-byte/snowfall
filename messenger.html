@@ -2155,8 +2155,8 @@ function initMessengerExtras(){
  if(copy){
   const row=lastMessageRows.find(m=>String(m.id)===String(copy.dataset.copyMessage));
   if(!row)return;
-  const body=String(row.body||'').replace(/^\\[\\[snow-reply:[^\\]]+\\]\\]\\n?/,'').trim();
-  const textToCopy=[body,row.attachment_url].filter(Boolean).join(body&&row.attachment_url?'\\n':'');
+  const body=String(row.body||'').replace(/^\[\[snow-reply:[^\]]+\]\]\n?/,'').trim();
+  const textToCopy=[body,row.attachment_url].filter(Boolean).join(body&&row.attachment_url?'\n':'');
   try{await navigator.clipboard.writeText(textToCopy);toast('Сообщение скопировано.');}
   catch{const area=document.createElement('textarea');area.value=textToCopy;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();toast(ok?'Сообщение скопировано.':'Не удалось скопировать сообщение.');}
   return;
