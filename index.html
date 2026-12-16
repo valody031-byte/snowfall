@@ -1268,8 +1268,8 @@ document.getElementById('platformLogin')?.addEventListener('click',()=>document.
 document.getElementById('platformTheme')?.addEventListener('click',()=>document.getElementById('theme').click());
 
 // Owner edit mode: client-side convenience only; secure owner permissions require real authentication.
-document.getElementById('ownerEdit').style.display='none';
-document.getElementById('ownerEdit').addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;if(!user||!user.app_metadata||user.app_metadata.role!=='owner'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
+document.getElementById('ownerEdit')?.style && (document.getElementById('ownerEdit').style.display='none');
+document.getElementById('ownerEdit')?.addEventListener('click',()=>{const user=window.snowatmosferSession&&window.snowatmosferSession.user;if(!user||!user.app_metadata||user.app_metadata.role!=='owner'){notify('Доступ не подтверждён');return;}const active=document.body.classList.toggle('owner-editing');document.querySelector('main').contentEditable=active?'true':'false';document.getElementById('ownerEdit').textContent=active?'✓ Завершить редактирование':'✎ Редактировать сайт';notify(active?'Режим редактирования включён':'Редактирование выключено');});
 
 /* Smooth premium interactions: reading progress, reveal and gentle hero parallax. */
 (()=> {
