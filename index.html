@@ -1238,7 +1238,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
  loginTab.addEventListener('click',()=>setTab('login'));registerTab.addEventListener('click',()=>setTab('register'));
  document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('open'));
- modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+ modal.addEventListener('click',e=>{if(e.target===modal){modal.classList.remove('open');modal.style.display='none';}});
  const profileModal=document.getElementById('profileModal');
  function currentUser(){return window.snowatmosferSession&&window.snowatmosferSession.user||null;}
  function updateAccountUI(){
@@ -1900,14 +1900,14 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
   const error=$('passwordError');if(error)error.style.display='none';
   setStatus('');
  }
- function open(next){setMode(next);modal.classList.add('open');}
+ function open(next){setMode(next);modal.classList.add('open');modal.style.display='grid';modal.style.visibility='visible';modal.style.pointerEvents='auto';}
  document.addEventListener('click',e=>{
   const target=e.target.closest('#loginOpen,#heroAuthOpen,#registerOpen,#authLoginTab,#authRegisterTab,#authClose');
   if(!target)return;
   if(target.id==='loginOpen'||target.id==='heroAuthOpen'){e.preventDefault();e.stopImmediatePropagation();open('login');}
   else if(target.id==='registerOpen'){e.preventDefault();e.stopImmediatePropagation();open('register');}
   else if(target.id==='authLoginTab'||target.id==='authRegisterTab'){e.preventDefault();e.stopImmediatePropagation();setMode(target.id==='authRegisterTab'?'register':'login');}
-  else if(target.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();modal.classList.remove('open');}
+  else if(target.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();modal.classList.remove('open');modal.style.display='none';}
  },true);
  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
  async function getClient(){
