@@ -1984,5 +1984,20 @@ body.intro-lock{overflow:auto!important}
 (()=>{if(document.getElementById('snowWinterSky'))return;const sky=document.createElement('div');sky.id='snowWinterSky';sky.setAttribute('aria-hidden','true');sky.innerHTML='<div class="aurora"></div><div class="cloud one"></div><div class="cloud two"></div><div class="cloud three"></div>';document.body.prepend(sky);})();
 </script>
 
+
+<style id="snow-auth-close-final-fix">
+#authModal .auth-head{position:relative}
+#authModal #authClose{display:grid!important;place-items:center!important;flex:0 0 38px;width:38px;height:38px;padding:0!important;border-radius:12px!important;font-size:19px!important;cursor:pointer!important;pointer-events:auto!important;position:relative;z-index:5}
+#authModal #authClose:hover{background:#ffffff24!important;transform:rotate(90deg);transition:transform .2s,background .2s}
+</style>
+<script id="snow-auth-close-final-fix-runtime">
+(()=>{const modal=document.getElementById('authModal');const close=document.getElementById('authClose');if(!modal||!close)return;
+const hide=()=>{modal.classList.remove('open');modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+close.type='button';close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();hide();},true);
+modal.addEventListener('click',e=>{if(e.target===modal)hide();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))hide();});
+})();
+</script>
+
 </body>
 </html>
