@@ -1638,5 +1638,45 @@ body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
 }
 </style>
 
+
+<script id="snow-clouds-runtime">
+(()=> {
+  const root=document.body;
+  if(!root || document.getElementById('snowCloudLayer')) return;
+  const clouds=document.createElement('div');
+  clouds.id='snowCloudLayer';
+  clouds.className='snow-cloud-layer';
+  clouds.setAttribute('aria-hidden','true');
+  root.insertBefore(clouds,root.firstChild);
+
+  let snow=document.querySelector('.snow');
+  if(!snow){
+    snow=document.createElement('div');
+    snow.className='snow';
+    snow.setAttribute('aria-hidden','true');
+    root.insertBefore(snow,clouds.nextSibling);
+  }
+  if(snow.dataset.cloudSnowReady==='1') return;
+  snow.dataset.cloudSnowReady='1';
+
+  const reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const count=reduce?0:(window.matchMedia && window.matchMedia('(max-width:700px)').matches?34:68);
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+    const flake=document.createElement('span');
+    flake.className='flake';
+    flake.textContent=i%5===0?'✦':'❄';
+    flake.style.left=(Math.random()*100)+'%';
+    flake.style.fontSize=(7+Math.random()*11)+'px';
+    flake.style.opacity=(.28+Math.random()*.62).toFixed(2);
+    flake.style.animationDuration=(12+Math.random()*22)+'s';
+    flake.style.animationDelay=(-Math.random()*30)+'s';
+    flake.style.filter='blur('+(Math.random()*.45)+'px)';
+    frag.appendChild(flake);
+  }
+  snow.appendChild(frag);
+})();
+</script>
+
 </body>
 </html>
