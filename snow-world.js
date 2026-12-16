@@ -18,7 +18,7 @@ const view=document.createElement('section');view.className='view';view.id='snow
 document.querySelector('.layout>.panel')?.appendChild(view);
 /* Profile editor belongs to the messenger header, never inside the games view. */
 {
- const profileCard=[...view.querySelectorAll('.sw-card')].find(card=>card.querySelector('#swBio'));
+ const profileCard=[...document.querySelectorAll('.sw-card')].find(card=>card.querySelector('#swBio'));
  const topActions=document.querySelector('.top-actions');
  if(profileCard&&topActions&&!document.getElementById('swMessengerProfileModal')){
   const layer=document.createElement('div');
@@ -26,11 +26,11 @@ document.querySelector('.layout>.panel')?.appendChild(view);
   layer.innerHTML='<div class="sw-messenger-profile-dialog" role="dialog" aria-modal="true" aria-label="Мой профиль"><div class="sw-messenger-profile-head"><b>👤 Мой профиль</b><button type="button" id="swMessengerProfileClose" aria-label="Закрыть">×</button></div></div>';
   layer.querySelector('.sw-messenger-profile-dialog').appendChild(profileCard);
   document.body.appendChild(layer);
-  const button=document.createElement('button');
-  button.type='button';button.id='swMessengerProfileOpen';button.className='sw-messenger-profile-open';
+  const button=document.getElementById('swMessengerProfileOpen')||document.createElement('button');
+  button.type='button';button.id='swMessengerProfileOpen';button.classList.add('sw-messenger-profile-open');
   button.setAttribute('aria-label','Открыть профиль');
   button.innerHTML='<span class="sw-messenger-profile-avatar" aria-hidden="true">♙</span><span>Профиль</span>';
-  topActions.prepend(button);
+  if(!button.isConnected)topActions.prepend(button);
   const avatar=button.querySelector('.sw-messenger-profile-avatar');
   const paintAvatar=()=>{
    const meta=user?.user_metadata||{};
