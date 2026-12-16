@@ -883,7 +883,7 @@ async function openMemberProfile(id){
  $('memberPageFriendAction').hidden=id===user.id;$('memberPageAccept').hidden=true;$('memberPageReject').hidden=true;$('memberPageMessage').hidden=true;
  try{
   const [{data:p,error},{data:st},{data:req,error:reqError}]=await Promise.all([
-   sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at').eq('user_id',id).maybeSingle(),
+   sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,cover_url,name_color,avatar_frame,bio,profile_status').eq('user_id',id).maybeSingle(),
    sb.from('community_user_statuses').select('status_text,updated_at').eq('user_id',id).maybeSingle(),
    id===user.id?Promise.resolve({data:null,error:null}):sb.from('community_friend_requests').select('id,requester_id,addressee_id,status,created_at').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').limit(1).maybeSingle()
   ]);
@@ -1023,7 +1023,7 @@ function applyGeneralMessageSearch(){
 function listSocialSetupHint(){const list=$('friendList');if(list)list.innerHTML='<div class="hint">Для ID и друзей запусти SQL-файл настройки в Supabase.</div>';}
 async function loadSocial(){
  const [profile,blocks,requests]=await Promise.all([
-  sb.from('community_profiles').select('public_id,display_name,avatar_url').eq('user_id',user.id).maybeSingle(),
+  sb.from('community_profiles').select('public_id,display_name,avatar_url,cover_url,name_color,avatar_frame,bio,profile_status').eq('user_id',user.id).maybeSingle(),
   sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
   sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
  ]);
@@ -1032,11 +1032,11 @@ async function loadSocial(){
  const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
  const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
  const incoming=(requests.data||[]).filter(x=>x.status==='pending'&&x.addressee_id===user.id);
- const profiles=friendIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at').in('user_id',friendIds):{data:[]};
+ const profiles=friendIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,created_at,cover_url,name_color,avatar_frame,bio,profile_status').in('user_id',friendIds):{data:[]};
  friendRows=profiles.data||[];
  const pending=(requests.data||[]).filter(x=>x.status==='pending');
  const pendingIds=[...new Set(pending.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
- const pendingProfiles=pendingIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url').in('user_id',pendingIds):{data:[]};
+ const pendingProfiles=pendingIds.length?await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,cover_url,name_color,avatar_frame,bio,profile_status').in('user_id',pendingIds):{data:[]};
  const pendingMap=new Map((pendingProfiles.data||[]).map(p=>[p.user_id,p]));
  if(historyRows.length)decorateMessages(historyRows).catch(e=>console.warn('Friend status refresh failed:',e));
  const aliases=getFriendAliases();
