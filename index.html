@@ -1680,16 +1680,13 @@ body.light .snow-cloud-layer:before,body.light .snow-cloud-layer:after{
 
 
 <style id="snow-home-zero-top-space">
-/* Главная: шапка и основной контейнер начинаются от самого верха */
-html,body{margin-top:0!important;padding-top:0!important}
-body>.wrap{margin-top:0!important;padding-top:0!important}
+/* Убираем зависший полноэкранный экран загрузки и возвращаем главную в начало */
+#snowIntro{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.intro-lock{overflow-y:auto!important}
+body>.wrap{position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;margin:0 auto!important;padding-top:0!important}
 body>.wrap>header{margin-top:0!important;top:0!important}
-body>.wrap>.hero{margin-top:0!important;padding-top:0!important}
-@media(max-width:800px){
- body>.wrap{margin-top:0!important;padding-top:0!important}
- body>.wrap>header{margin-top:0!important}
- body>.wrap>.hero{padding-top:0!important}
-}
+body>.wrap>main{margin-top:0!important;padding-top:0!important}
+body>.wrap>.hero{margin-top:0!important}
 </style>
 
 </body>
