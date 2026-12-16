@@ -2423,7 +2423,21 @@ function initMessengerExtras(){
   }
  };
  placeThemeBesidePerformance();
- const themeNavObserver=new MutationObserver(placeThemeBesidePerformance);
+ const placeProfileBesideTheme=()=>{
+  const profileButton=document.getElementById('swMessengerProfileOpen');
+  const themeButton=document.getElementById('quickThemeToggle');
+  if(!profileButton||!themeButton||!themeButton.parentElement)return;
+  if(profileButton.parentElement!==themeButton.parentElement||profileButton.previousElementSibling!==themeButton){
+   themeButton.insertAdjacentElement('afterend',profileButton);
+  }
+  profileButton.style.display='inline-flex';
+  profileButton.style.visibility='visible';
+  profileButton.style.opacity='1';
+ };
+ placeProfileBesideTheme();
+ const profileNavObserver=new MutationObserver(placeProfileBesideTheme);
+ profileNavObserver.observe(document.body,{childList:true,subtree:true});
+ const themeNavObserver=new MutationObserver(()=>{placeThemeBesidePerformance();placeProfileBesideTheme();});
  themeNavObserver.observe(document.body,{childList:true,subtree:true});
  const themeKey='snowatmosfer-messenger-theme-v1',wallKey='snowatmosfer-messenger-wallpaper-v1';
  const theme=$('themeSelect'),savedTheme=storageGet(themeKey)||'snow';
