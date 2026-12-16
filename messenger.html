@@ -793,6 +793,7 @@ const storageRemove=key=>{try{localStorage.removeItem(key)}catch{}};
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.snowatmosferSupabase=sb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleNames={owner:'Владелец',editor:'Редактор',ic:'IC',member:'Участник'};
 const roleClass=r=>r==='owner'?'owner':r==='editor'?'editor':r==='ic'?'ic':'member';
@@ -1673,7 +1674,7 @@ async function sendMessage(event){
    let {error}=await insertChatRowWithSessionRetry('community_messages',messageRow);if(error&&(/author_role|author_name|column .* does not exist|schema cache/i.test(error.message||''))){const minimal={user_id:user.id,body:storedBody};if(attachment){minimal.attachment_url=attachment.data.publicUrl;minimal.attachment_type=attachment.type;}const retry=await insertChatRowWithSessionRetry('community_messages',minimal);error=retry.error;}
    if(error&&attachment&&(String(error.message||'').includes('attachment_url')||String(error.message||'').includes('attachment_type'))){delete messageRow.attachment_url;delete messageRow.attachment_type;error=(await sb.from('community_messages').insert(messageRow)).error;if(!error)toast('Текст отправлен. Для вложений нужно обновить SQL.');}
    if(error){renderMessages(lastMessageRows||[]);input.value=body;console.error('Message insert failed:',error);const msg=String(error.message||'');if(msg.includes('CHAT_MUTED'))toast('У тебя мут на 1 час за ненормативную лексику.');else if(msg.includes('CHAT_COOLDOWN'))toast('Подожди 5 секунд перед следующим сообщением.');else if(error.code==='42501'||/row-level security|permission denied/i.test(msg))toast('Supabase запретил отправку. Запусти messenger-chat-fix.sql в Supabase → SQL Editor.');else toast('Не удалось отправить: '+msg.slice(0,180));setChatStatus('Сообщение не отправлено. Если ошибка 42501 или RLS — выполни messenger-chat-fix.sql в Supabase SQL Editor.',true);return;}
-   input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearVoicePreview();clearReplyDraft();setChatStatus('Сообщение отправлено.',false);loadMessages();input.focus();
+   input.value='';$('chatMediaInput').value='';$('chatMediaHint').textContent='';clearVoicePreview();clearReplyDraft();setChatStatus('Сообщение отправлено.',false);sb.rpc('snow_reward_message').then(({data,error})=>{if(error)console.warn('SNOW coins:',error);}).catch(()=>{});loadMessages();input.focus();
   }catch(error){console.error(error);input.value=body;setChatStatus('Не удалось отправить: '+(error?.message||'ошибка сети')+'. Текст сохранён в поле.',true);toast(error?.message||'Не удалось связаться с сервером. Текст остался в поле.');}
   finally{btn.disabled=false;btn.textContent='Отправить ↗';}
  }
@@ -2687,6 +2688,7 @@ html[data-ui-mode="light"] .snow-comment-form input{background:#fff;color:#173a5
  body:has(#chat.active) #chat.view{padding-bottom:6px!important}
 }
 </style>
+<script src="snow-world.js?v=1" defer></script>
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
