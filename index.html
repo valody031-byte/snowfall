@@ -1977,5 +1977,57 @@ body>.wrap>header{position:sticky!important;top:0!important;transform:none!impor
 @media(max-width:700px){#flugernew-zone{width:calc(100% - 28px)!important}}
 </style>
 
+
+<script id="snow-auth-window-capture-fix">
+(()=>{
+ const modal=document.getElementById('authModal');
+ if(!modal)return;
+ const $=id=>document.getElementById(id);
+ function showAuth(mode){
+  const registering=mode==='register';
+  const title=$('authTitle'),nameWrap=$('authNameWrap'),name=$('authName'),
+   confirmWrap=$('confirmPasswordWrap'),confirm=$('authPasswordConfirm'),
+   login=$('authLoginTab'),reg=$('authRegisterTab'),submit=$('authSubmit'),
+   status=$('authStatus'),pass=$('authPassword');
+  if(title)title.textContent=registering?'Создать аккаунт':'С возвращением!';
+  if(nameWrap)nameWrap.hidden=!registering;
+  if(name)name.required=registering;
+  if(confirmWrap)confirmWrap.hidden=!registering;
+  if(confirm)confirm.required=registering;
+  if(login)login.classList.toggle('active',!registering);
+  if(reg)reg.classList.toggle('active',registering);
+  if(submit)submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';
+  if(pass)pass.autocomplete=registering?'new-password':'current-password';
+  if(status)status.textContent='';
+  modal.classList.add('open');
+  modal.hidden=false;
+  modal.style.setProperty('display','grid','important');
+  modal.style.setProperty('visibility','visible','important');
+  modal.style.setProperty('opacity','1','important');
+  modal.style.setProperty('pointer-events','auto','important');
+  document.body.style.overflow='hidden';
+ }
+ window.snowOpenAuth=showAuth;
+ window.addEventListener('click',e=>{
+  const el=e.target instanceof Element?e.target.closest('#loginOpen,#heroAuthOpen,#registerOpen,#authLoginTab,#authRegisterTab,#authClose'):null;
+  if(!el)return;
+  if(el.id==='loginOpen'||el.id==='heroAuthOpen'||el.id==='registerOpen'){
+   e.preventDefault();
+   showAuth(el.id==='registerOpen'?'register':'login');
+  }else if(el.id==='authLoginTab'||el.id==='authRegisterTab'){
+   e.preventDefault();
+   showAuth(el.id==='authRegisterTab'?'register':'login');
+  }else if(el.id==='authClose'){
+   e.preventDefault();modal.classList.remove('open');
+   modal.style.setProperty('display','none','important');
+   document.body.style.overflow='';
+  }
+ },true);
+ modal.addEventListener('click',e=>{
+  if(e.target===modal){modal.classList.remove('open');modal.style.setProperty('display','none','important');document.body.style.overflow='';}
+ });
+})();
+</script>
+
 </body>
 </html>
