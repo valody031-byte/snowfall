@@ -546,6 +546,8 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 .friends-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 10px}.friends-toolbar .friends-heading{margin:0}.friends-total{display:inline-grid;place-items:center;min-width:25px;height:25px;margin-left:5px;padding:0 7px;border:1px solid #9bdcff35;border-radius:20px;background:#9bdcff12;color:#bdeaff;font-size:11px}.friends-search{width:min(100%,290px);min-height:40px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#06172dcc;color:var(--text);outline:none}.friends-search:focus{border-color:#8fd7ff;box-shadow:0 0 0 3px #8fd7ff18}.frienditem[hidden]{display:none!important}@media(max-width:700px){.friends-toolbar{align-items:stretch;flex-direction:column}.friends-search{width:100%}}
 
 .member-profile-hero.theme-ice{background:radial-gradient(ellipse at 20% 20%,#b8f1ff99,transparent 42%),linear-gradient(125deg,#0d4264,#168bb2 52%,#102b53)!important}.member-profile-hero.theme-aurora{background:radial-gradient(ellipse at 25% 30%,#bb8cff99,transparent 45%),linear-gradient(125deg,#192b68,#593a91 55%,#102b53)!important}.member-profile-hero.theme-sunset{background:radial-gradient(ellipse at 70% 20%,#ffcf8b99,transparent 40%),linear-gradient(125deg,#5a315f,#b65d78 55%,#24365f)!important}.member-profile-hero.theme-forest{background:radial-gradient(ellipse at 25% 25%,#8fffd188,transparent 42%),linear-gradient(125deg,#124d50,#287c72 55%,#102b53)!important}
+
+.member-achievements{margin:14px 0;padding:14px;border:1px solid #b2e8ff25;border-radius:16px;background:#071b2b55}.member-achievements h3{margin:0 0 10px;font-size:14px}.member-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-achievement{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #b2e8ff1b;border-radius:12px;background:#ffffff06;font-size:11px}.member-achievement.off{opacity:.45}.member-achievement span{font-size:17px}@media(max-width:480px){.member-achievement-grid{grid-template-columns:1fr}}
 </style>
 <style id="snow-mobile-performance">
 /* Mobile performance pass: keep messenger responsive on mid-range phones */
@@ -1274,7 +1276,7 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
  <div class="viewhead"><button type="button" class="dm-back" id="memberProfileBack">← Назад</button><span class="hint">Профиль участника</span></div>
  <div class="member-page-card">
   <div class="member-page-hero"><div id="memberPagePhoto" class="member-page-photo">❄</div><h2 id="memberPageName">Загружаем профиль…</h2><div id="memberPageId" class="member-profile-id"></div><div id="memberPageRole" class="member-page-role">Участник</div></div>
-  <div class="member-page-status" id="memberPageStatus">Загружаем статус…</div>
+  <div class="member-page-status" id="memberPageStatus">Загружаем статус…</div><section class="member-achievements"><h3>🏆 Этапы оформления</h3><div class="member-achievement-grid" id="memberPageAchievements"></div></section>
   <div class="member-page-details">
    <div><small>Дата регистрации</small><b id="memberPageSince">—</b></div>
    <div><small>Статус дружбы</small><b id="memberPageFriendState">Проверяем…</b></div>
@@ -1451,6 +1453,7 @@ async function sendAIMessage(event){
 initAIChat();
 
 let activeMemberProfileId=null,activeMemberRequest=null;
+function renderMemberAchievements(p){const ach=[['🪪','Имя профиля',!!p.display_name],['✍️','Описание',!!String(p.bio||'').trim()],['💬','Статус',!!String(p.profile_status||'').trim()],['❄️','Оформление',!!(p.cover_url||p.cover_theme&&p.cover_theme!=='ice'||p.avatar_frame&&p.avatar_frame!=='ice')]];$('memberPageAchievements').innerHTML=ach.map(x=>'<div class="member-achievement '+(x[2]?'':'off')+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')}
 async function openMemberProfile(id){
  if(!id)return;
  if(!user){toast('Войди в аккаунт, чтобы открыть профиль.');return;}
@@ -1467,7 +1470,7 @@ async function openMemberProfile(id){
   ]);
   if(error||!p){$('memberPageName').textContent='Профиль недоступен';$('memberPageStatus').textContent='Не удалось загрузить профиль. '+(error?.message||'');return;}
   profileCache[id]=p;
-  $('memberPageName').textContent=p.display_name||'Участник';$('memberPageId').textContent=p.public_id?'ID · '+p.public_id:'ID не назначен';
+  $('memberPageName').textContent=p.display_name||'Участник';renderMemberAchievements(p);$('memberPageId').textContent=p.public_id?'ID · '+p.public_id:'ID не назначен';
   $('memberPagePhoto').innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name));
   $('memberPageName').style.color=/^#[0-9a-f]{6}$/i.test(p.name_color||'')?p.name_color:'';
   $('memberPagePhoto').style.borderColor=({ice:'#dff7ff',blue:'#258bd7',violet:'#b49aff',gold:'#ffd36d',none:'transparent'})[p.avatar_frame]||'#dff7ff';
