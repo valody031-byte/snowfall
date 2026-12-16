@@ -240,3 +240,20 @@ begin
 exception when undefined_object then
  raise notice 'supabase_realtime publication is unavailable; enable it in Supabase Realtime settings.';
 end $$;
+
+-- Default public voice room. A NULL owner marks it as a system room,
+-- so it is not deleted when its first participant leaves.
+alter table public.snow_voice_rooms alter column owner_id drop not null;
+
+insert into public.snow_voice_rooms(name, owner_id, is_open)
+select 'winter', null, true
+where not exists (
+  select 1 from public.snow_voice_rooms
+  where lower(name) = 'winter' and is_open = true
+);
+
+grant select on public.snow_voice_rooms to authenticated;
+grant insert, update, delete on public.snow_voice_rooms to authenticated;
+
+-- Ask PostgREST to refresh its schema cache after creating the table.
+notify pgrst, 'reload schema';
