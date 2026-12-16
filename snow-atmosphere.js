@@ -19,7 +19,7 @@ try{
  function draw(t){raf=0;if(document.hidden)return;if(t-last<32){raf=requestAnimationFrame(draw);return;}last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v;f.x+=f.drift+Math.sin(t*.00035+f.phase)*.12;if(f.y>h+4){f.y=-5;f.x=rand(0,w);}if(f.x<-5)f.x=w+4;if(f.x>w+5)f.x=-4;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='rgba(226,246,255,'+f.alpha+')';ctx.fill();}raf=requestAnimationFrame(draw);}
  function start(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
- resize();if(reduce){paint();}else{start();}
+ resize();if(reduce||low){paint();}else{start();}
  window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start(),{passive:true});
  window.addEventListener('pagehide',stop,{once:true});
