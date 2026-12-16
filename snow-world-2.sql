@@ -55,6 +55,7 @@ create policy "snow admins read support" on public.snow_admin_requests for selec
 drop policy if exists "snow admins update support" on public.snow_admin_requests;
 create policy "snow admins update support" on public.snow_admin_requests for update to authenticated using(coalesce(auth.jwt()->'app_metadata'->>'role','') in ('owner','editor')) with check(coalesce(auth.jwt()->'app_metadata'->>'role','') in ('owner','editor'));
 grant select on public.snow_activity_state,public.snow_achievements,public.snow_game_stats,public.snow_admin_requests,public.snow_wallets to authenticated;
+grant update on public.snow_admin_requests to authenticated;
 
 create or replace function public.snow_ensure_wallet(p_uid uuid)
 returns void language plpgsql security definer set search_path=public as $$
