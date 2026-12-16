@@ -51,4 +51,15 @@ async function leaveRoom(){const closing=activeRoom?.owner_id===user?.id?activeR
 $('leaveRoom').onclick=leaveRoom;window.addEventListener('beforeunload',()=>{peers.forEach(pc=>pc.close());localStream?.getTracks().forEach(t=>t.stop())});
 boot().catch(e=>{$('login').classList.remove('hidden');$('loginStatus').textContent=fail(e)});
 })();
-</script></body></html>
+</script>
+<!-- SNOWATMOSFER: optional winter phonk background music -->
+<style>
+#snowMusicToggle{position:fixed;left:16px;bottom:16px;z-index:9999;border:1px solid #9bdcff88;border-radius:999px;padding:11px 15px;background:linear-gradient(135deg,#dff6ff,#79caff);color:#08243c;font:800 13px system-ui;box-shadow:0 8px 26px #0005;cursor:pointer;touch-action:manipulation}
+#snowMusicToggle:hover{filter:brightness(1.06)}#snowMusicFrame{position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;opacity:.01;pointer-events:none;border:0}
+</style>
+<button id="snowMusicToggle" type="button" aria-pressed="false">🎵 Включить новогодний фонк</button>
+<iframe id="snowMusicFrame" title="Новогодний фонк" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+(()=>{const b=document.getElementById('snowMusicToggle'),f=document.getElementById('snowMusicFrame');if(!b||!f)return;let playing=false;const video='X2fpSZtG390';b.addEventListener('click',()=>{playing=!playing;if(playing){f.src='https://www.youtube-nocookie.com/embed/'+video+'?autoplay=1&loop=1&playlist='+video+'&controls=0&playsinline=1&enablejsapi=1';b.textContent='⏸ Выключить музыку';b.setAttribute('aria-pressed','true')}else{f.src='';b.textContent='🎵 Включить новогодний фонк';b.setAttribute('aria-pressed','false')}})})();
+</script>
+</body></html>
