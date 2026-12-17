@@ -2227,5 +2227,97 @@ body.light{
 .hero-copy{width:100%;max-width:900px;margin-inline:auto;}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;}}
 </style>
+
+<style id="snow-homepage-polish-2026">
+/* Hero: полноценная широкая композиция после удаления иллюстрации */
+.hero{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:560px!important;
+  padding:82px 0 76px!important;
+  text-align:center!important;
+}
+.hero-copy{
+  width:min(100%,980px)!important;
+  max-width:980px!important;
+  margin:0 auto!important;
+}
+.hero-copy .eyebrow{margin-inline:auto}
+.hero-copy h1{
+  max-width:950px!important;
+  margin:26px auto 22px!important;
+  font-size:clamp(48px,7.2vw,88px)!important;
+  line-height:1.02!important;
+  letter-spacing:-.055em!important;
+}
+.hero-copy .lead{max-width:680px!important;margin:0 auto!important;font-size:clamp(15px,1.5vw,18px)!important}
+.hero-buttons{justify-content:center!important;gap:12px!important;margin-top:32px!important}
+.hero-buttons .btn{min-height:48px;justify-content:center}
+.hero-note{justify-content:center!important;gap:clamp(18px,4vw,48px)!important;margin-top:38px!important}
+.hero-note>div{
+  min-width:125px;padding:13px 18px;border:1px solid var(--line);
+  border-radius:16px;background:var(--panel);backdrop-filter:blur(14px);
+}
+.hero-note b{font-size:20px!important}
+.hero:after{inset:2% 0 0!important;background:
+ radial-gradient(ellipse at 50% 28%,rgba(69,174,238,.17),transparent 48%),
+ radial-gradient(ellipse at 78% 72%,rgba(115,119,255,.09),transparent 35%)!important}
+
+/* Навигация на телефоне — аккуратное выпадающее меню */
+@media(max-width:800px){
+ header{position:relative!important}
+ header nav{
+  display:none;
+  position:absolute!important;
+  top:calc(100% + 10px)!important;
+  left:0!important;right:0!important;
+  z-index:100!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:3px!important;
+  max-height:0;
+  padding:0 14px!important;
+  border:1px solid transparent;
+  border-radius:18px;
+  background:rgba(5,20,39,.96)!important;
+  box-shadow:0 20px 55px rgba(0,0,0,.38);
+  backdrop-filter:blur(22px);
+  transition:max-height .25s ease,padding .25s ease,border-color .25s ease;
+ }
+ header.nav-open nav{
+  display:flex!important;
+  max-height:min(72svh,520px)!important;
+  overflow-y:auto!important;
+  padding:12px 14px!important;
+  border-color:rgba(143,215,255,.25)!important;
+ }
+ header nav a{
+  display:flex!important;align-items:center;min-height:42px;
+  padding:10px 12px!important;border-radius:10px;
+  color:#e8f6ff!important;font-size:14px!important;
+ }
+ header nav a:hover,header nav a:focus-visible{background:rgba(130,205,255,.13)}
+ header.nav-open #menu{background:linear-gradient(135deg,#dff7ff,#82ceff)!important;color:#08213a!important}
+}
+@media(max-width:600px){
+ .hero{min-height:0!important;padding:58px 0 42px!important}
+ .hero-copy h1{font-size:clamp(39px,10.5vw,58px)!important;letter-spacing:-.045em!important}
+ .hero-buttons{display:grid!important;grid-template-columns:1fr!important;width:min(100%,390px);margin:26px auto 0!important}
+ .hero-buttons .btn{width:100%;min-height:48px}
+ .hero-note{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;margin-top:26px!important}
+ .hero-note>div{min-width:0!important;padding:11px 6px!important;font-size:9px!important;line-height:1.35}
+ .hero-note b{font-size:16px!important}
+}
+@media(max-width:370px){
+ .hero-note{grid-template-columns:1fr!important}
+ .hero-note>div{display:flex;align-items:center;justify-content:center;gap:8px}
+ .hero-note b{margin:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero:after,header nav{animation:none!important;transition:none!important}
+}
+</style>
+
 </body>
 </html>
