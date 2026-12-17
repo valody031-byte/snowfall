@@ -2522,7 +2522,7 @@ async function editCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));
  if(!row||String(row.user_id)!==String(user?.id)){toast('Можно изменить только своё сообщение.');return;}
  const raw=String(row.body||'');
- const match=raw.match(/^(\\[\\[snow-reply:[^\\]]+\\]\\]\n?)/);
+ const match=raw.match(/^(\[\[snow-reply:[^\]]+\]\]\n?)/);
  const prefix=match?match[1]:'';
  const current=raw.slice(prefix.length);
  const next=await openCommunityMessageEditor(current);
