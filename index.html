@@ -1214,7 +1214,8 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  window.snowatmosferSupabase=sb;
  window.snowatmosferSession=null;
  function setTab(next){setRecoveryMode(false);tab=next;authStatus.textContent='';const registering=tab==='register';title.textContent=registering?'Создать аккаунт':'С возвращением!';nameWrap.hidden=!registering;name.required=registering;confirmWrap.hidden=!registering;confirmPassword.required=registering;confirmPassword.value='';passwordError.style.display='none';password.autocomplete=registering?'new-password':'current-password';password.placeholder='Минимум 6 символов';submit.textContent=registering?'Зарегистрироваться':'Войти в аккаунт';loginTab.classList.toggle('active',!registering);registerTab.classList.toggle('active',registering);}
- function open(next){setTab(next);modal.classList.add('open');}
+ function closeAuthModal(){modal.classList.remove('open');modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+ function open(next){setTab(next);modal.removeAttribute('aria-hidden');modal.style.removeProperty('display');modal.classList.add('open');}
  document.getElementById('loginOpen').addEventListener('click',()=>open('login'));
  document.getElementById('heroAuthOpen').addEventListener('click',()=>open('login'));
  document.getElementById('registerOpen').addEventListener('click',()=>open('register'));
@@ -1226,6 +1227,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
  function updateAccountUI(){
   if(window.snowatmosferRenderProgress)window.snowatmosferRenderProgress();
   const user=currentUser(),loginButton=document.getElementById('loginOpen'),registerButton=document.getElementById('registerOpen'),profileButton=document.getElementById('profileOpen');
+  if(user)closeAuthModal();
   const appRole=user&&user.app_metadata&&user.app_metadata.role||'member';
   const isOwner=appRole==='owner',isEditor=appRole==='editor';
   loginButton.style.display=user?'none':'inline-flex';registerButton.style.display=user?'none':'inline-flex';profileButton.style.display=user?'inline-flex':'none';
@@ -1268,14 +1270,14 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
     result=await sb.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim(),username:name.value.trim()},emailRedirectTo:location.origin+location.pathname}});
     if(result.error)throw result.error;
     if(result.data.session){
-     window.snowatmosferSession=result.data.session;modal.classList.remove('open');notify('🎉 Аккаунт создан! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
+     window.snowatmosferSession=result.data.session;closeAuthModal();notify('🎉 Аккаунт создан! Добро пожаловать, '+(name.value.trim()||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
     }else{
      authStatus.textContent='Аккаунт создан! Проверь почту и перейди по ссылке подтверждения, затем войди на сайт.';
     }
    }else{
     result=await sb.auth.signInWithPassword({email,password:pass});
     if(result.error)throw result.error;
-    window.snowatmosferSession=result.data.session;modal.classList.remove('open');authStatus.textContent='';notify('С возвращением, '+((result.data.user.user_metadata&&result.data.user.user_metadata.display_name)||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
+    window.snowatmosferSession=result.data.session;closeAuthModal();authStatus.textContent='';notify('С возвращением, '+((result.data.user.user_metadata&&result.data.user.user_metadata.display_name)||'пользователь')+'!');updateAccountUI();resumePendingAppDownload();
    }
   }catch(err){
    console.error('Supabase auth error:',err);
@@ -1314,6 +1316,7 @@ document.querySelectorAll('header nav a').forEach(a=>a.addEventListener('click',
   if(helperButton)helperButton.style.display=(window.snowatmosferSession?.user?.app_metadata?.role==='owner')?'block':'none';
   sb.auth.onAuthStateChange((event,session)=>{
    window.snowatmosferSession=session;
+   if(session?.user)closeAuthModal();
    updateAccountUI();
    const button=document.getElementById('assistantOpen');
    if(button)button.style.display=(session?.user?.app_metadata?.role==='owner')?'block':'none';
