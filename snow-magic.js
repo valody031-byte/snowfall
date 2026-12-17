@@ -1,0 +1,80 @@
+/* SNOWFALL MAGIC — shared winter micro-events for the community chat. */
+(()=>{'use strict';
+const boot=()=>{
+ const sb=window.snowatmosferSupabase,chat=document.getElementById('chat');
+ if(!sb||!chat||document.getElementById('snowMagic'))return;
+ const $=id=>document.getElementById(id);
+ let user=null,channel=null,roomState={room_id:'community',state:{secret_unlocked:false}},presenceCount=1,lastActivity=Date.now();
+ const phrases=['Пусть сегодняшний день будет мягким, как первый снег.','Снежный дух передаёт тебе маленькое зимнее чудо.','Даже самая долгая метель однажды становится красивым снегопадом.','Кто-то сейчас отправил тебе невидимую снежинку.','Пусть в этом чате всегда найдётся место теплу.','Снежный дух желает всем хорошего вечера.'];
+ const riddles=[{q:'Зимой и летом одним цветом. Что это?',a:['ель','ёлка','елка'],hint:'Это растёт в лесу.'},{q:'Без рук, без ног, а рисовать умеет. Что это?',a:['мороз'],hint:'Он появляется зимой на окнах.'},{q:'С неба падают пушинки, серебристые… Что это?',a:['снежинки','снег'],hint:'Из них получаются сугробы.'},{q:'Его лепят из снега, вместо носа у него морковка. Кто это?',a:['снеговик'],hint:'У него часто есть ведро вместо шапки.'},{q:'Зимой стекло, весной вода. Что это?',a:['лёд','лед'],hint:'По нему можно кататься на коньках.'}];
+ const style=document.createElement('style');style.textContent=\`
+ #snowMagic{margin:0 0 13px;padding:13px;border:1px solid #a9ddff2b;border-radius:17px;background:linear-gradient(135deg,#132e48dc,#0b1c30e8);color:#eaf7ff;box-shadow:0 10px 30px #0002}
+ #snowMagic .sm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+ #snowMagic .sm-title{font-weight:900;font-size:13px}
+ #snowMagic .sm-state{font-size:10px;color:#a9cce5}
+ #snowMagic .sm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+ #snowMagic button{cursor:pointer}
+ #snowMagic .sm-tab,#snowMagic .sm-action{border:1px solid #9bdcff45;border-radius:10px;padding:8px 11px;background:linear-gradient(145deg,#254866,#17334d);color:#eaf7ff;font-size:11px;font-weight:800}
+ #snowMagic .sm-tab[aria-selected=true]{background:linear-gradient(145deg,#dff7ff,#85ceff);color:#08213a}
+ #snowMagic .sm-panel{display:none;border-radius:12px;padding:11px;background:#ffffff08}
+ #snowMagic .sm-panel.active{display:block}
+ #snowMagic .sm-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+ #snowMagic .sm-spirit{display:flex;align-items:center;gap:12px}
+ #snowMagic .sm-ghost{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:18px;background:radial-gradient(circle,#bceaff55,#7bcaff12);font-size:32px;animation:smFloat 3s ease-in-out infinite}
+ @keyframes smFloat{50%{transform:translateY(-5px)}}
+ #snowMagic .sm-phrase{font-size:12px;line-height:1.5;color:#d9edfb}
+ #snowMagic .sm-muted{font-size:10px;color:#9bb8cf;line-height:1.5}
+ #snowMagic .sm-input{min-width:0;flex:1;border:1px solid #8fc9ef44;border-radius:10px;padding:10px;background:#071a2b;color:#eff9ff}
+ #snowMagic .sm-result{margin-top:8px;font-size:11px;color:#bce7ff;min-height:17px}
+ #snowMagic .sm-picture{height:145px;position:relative;overflow:hidden;border:1px solid #8fcfff55;border-radius:12px;background:#071a2b}
+ #snowMagic .sm-picture img{width:100%;height:100%;object-fit:cover}
+ #snowMagic .sm-picture.top img{object-position:top}
+ #snowMagic .sm-picture.bottom img{object-position:bottom}
+ #snowMagic .sm-picture:after{content:attr(data-half);position:absolute;left:8px;top:8px;padding:5px 8px;border-radius:8px;background:#071a2bdc;color:#eaf7ff;font-size:10px;font-weight:800}
+ #snowMagic .sm-unlocked{padding:12px;border:1px solid #a9ddff55;border-radius:12px;background:linear-gradient(135deg,#153e5b,#10273c);text-align:center}
+ #snowMagic .sm-unlocked b{display:block;font-size:17px;margin-bottom:4px}
+ #snowMagic .sm-weather{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 20% 20%,#d8f5ff18,transparent 40%),radial-gradient(circle at 80% 35%,#9bdcff13,transparent 38%)}
+ body.sm-blizzard .sm-weather{opacity:.28}
+ body.sm-glow .sm-weather{opacity:.75;background:radial-gradient(circle at 15% 18%,#bdeaff2b,transparent 25%),radial-gradient(circle at 85% 28%,#fff0b51b,transparent 22%),radial-gradient(circle at 50% 80%,#8ddaff18,transparent 35%)}
+ #snowMagic .sm-spark{position:fixed;z-index:999;pointer-events:none;animation:smSpark 1.5s ease-out forwards}
+ @keyframes smSpark{to{transform:translateY(-55px) rotate(45deg) scale(.2);opacity:0}}
+ @media(max-width:560px){#snowMagic{padding:10px}#snowMagic .sm-tab{flex:1;padding:8px 5px;font-size:10px}#snowMagic .sm-picture{height:125px}}
+ @media(prefers-reduced-motion:reduce){#snowMagic *,#snowMagic .sm-ghost{animation:none!important;transition:none!important}}
+ \`;document.head.appendChild(style);
+ const weather=document.createElement('div');weather.className='sm-weather';weather.setAttribute('aria-hidden','true');document.body.appendChild(weather);
+ const root=document.createElement('section');root.id='snowMagic';root.innerHTML=\`
+ <div class="sm-head"><div class="sm-title">❄ Магия Snowfall</div><div class="sm-state" id="smAtmos">Метель тихо кружит</div></div>
+ <div class="sm-tabs" role="tablist"><button class="sm-tab" data-tab="spirit" aria-selected="true">☃ Дух</button><button class="sm-tab" data-tab="riddle" aria-selected="false">✦ Загадка</button><button class="sm-tab" data-tab="picture" aria-selected="false">🧩 Картинка</button><button class="sm-tab" data-tab="secret" aria-selected="false">🔐 Тайна</button></div>
+ <div class="sm-panel active" data-panel="spirit"><div class="sm-spirit"><div class="sm-ghost">☃️</div><div><div class="sm-title">Снежный дух</div><div class="sm-phrase" id="smPhrase">Нажми кнопку — дух принесёт зимнее настроение.</div></div></div><div class="sm-row" style="margin-top:10px"><button class="sm-action" id="smSpirit">Позвать снежного духа</button><span class="sm-muted">Случайная фраза или снежный подарок ✨</span></div><div class="sm-result" id="smSpiritResult" aria-live="polite"></div></div>
+ <div class="sm-panel" data-panel="riddle"><div class="sm-title">Общая загадка</div><div class="sm-phrase" id="smRiddleQuestion">Загадка появится здесь.</div><div class="sm-muted" id="smRiddleHint" style="margin-top:5px">Участники могут вместе искать ответ.</div><div class="sm-row" style="margin-top:9px"><button class="sm-action" id="smNewRiddle">Начать загадку</button><input class="sm-input" id="smRiddleAnswer" maxlength="60" placeholder="Твой ответ"><button class="sm-action" id="smCheckRiddle">Ответить</button></div><div class="sm-result" id="smRiddleResult" aria-live="polite"></div></div>
+ <div class="sm-panel" data-panel="picture"><div class="sm-title">Соберите картинку вместе</div><div class="sm-muted" id="smPictureHelp">Первый участник получает верхнюю часть, второй — нижнюю. Опишите друг другу, что видите.</div><div class="sm-picture top" id="smPicture"><img src="a_wide_cinematic_winter_night_landscape_a_serene.png" alt="Зимний пейзаж"></div><div class="sm-row" style="margin-top:9px"><button class="sm-action" id="smJoinPicture">Получить свою часть</button><button class="sm-action" id="smResetPicture">Новая картинка</button></div><div class="sm-result" id="smPictureResult" aria-live="polite"></div></div>
+ <div class="sm-panel" data-panel="secret"><div id="smSecretContent"><div class="sm-title">Секретная комната</div><div class="sm-muted">Разгадайте общую загадку, чтобы открыть тайное зимнее место.</div><div class="sm-result">Комната пока закрыта.</div></div></div>\`;
+ const chatHead=chat.querySelector('.viewhead');if(chatHead)chatHead.insertAdjacentElement('afterend',root);else chat.prepend(root);
+ const sparks=document.createElement('div');sparks.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:998';document.body.appendChild(sparks);
+ const notify=s=>{const t=document.getElementById('toast');if(t){t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}};
+ function spark(n=12){for(let i=0;i<n;i++){const x=document.createElement('span');x.className='sm-spark';x.textContent=['❄','✦','✨'][Math.floor(Math.random()*3)];x.style.left=(8+Math.random()*84)+'vw';x.style.top=(30+Math.random()*60)+'vh';x.style.fontSize=(12+Math.random()*13)+'px';sparks.append(x);setTimeout(()=>x.remove(),1550)}}
+ function setWeather(){const active=presenceCount>=2&&Date.now()-lastActivity<55000;document.body.classList.toggle('sm-glow',active);document.body.classList.toggle('sm-blizzard',!active);$('smAtmos').textContent=active?'✨ В чате тепло и светло':'❄ Усиливается тихая метель';}
+ function touch(){lastActivity=Date.now();channel?.send({type:'broadcast',event:'activity',payload:{at:lastActivity}});setWeather();}
+ function room(){return roomState?.state||{};}
+ async function loadRoom(){const {data,error}=await sb.from('snow_magic_rooms').select('room_id,state,updated_at').eq('room_id','community').maybeSingle();if(error)throw error;if(data)roomState=data;else{const {data:created,error:e}=await sb.from('snow_magic_rooms').insert({room_id:'community',state:{secret_unlocked:false},updated_by:user.id}).select().single();if(e&&e.code!=='23505')throw e;if(created)roomState=created;}}
+ async function saveRoom(next){const {data,error}=await sb.from('snow_magic_rooms').upsert({room_id:'community',state:next,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'room_id'}).select().single();if(error){console.warn('Snow magic save:',error);notify('Не удалось синхронизировать событие. Проверь SQL.');return false;}roomState=data;return true;}
+ function renderRoom(){const s=room(),r=s.riddle;if(r){$('smRiddleQuestion').textContent=r.solved?'✓ '+r.q:r.q;$('smRiddleHint').textContent=r.solved?'Загадка разгадана! Секретная комната открыта.':(r.hintShown?'Подсказка: '+r.hint:'Вместе задавайте вопросы и ищите ответ.');$('smRiddleResult').textContent=r.solved?'Победа! Все участники могут заглянуть в секретную комнату.':'';}else{$('smRiddleQuestion').textContent='Загадка появится здесь.';$('smRiddleHint').textContent='Начни новую загадку, чтобы пригласить остальных.';}
+  $('smSecretContent').innerHTML=s.secret_unlocked?'<div class="sm-unlocked"><b>🌌 Секретная снежная комната</b><span class="sm-muted">Вы нашли скрытое место Snowfall. Здесь начинается новая зимняя история.</span></div>':'<div class="sm-title">Секретная комната</div><div class="sm-muted">Разгадайте общую загадку, чтобы открыть тайное зимнее место.</div><div class="sm-result">Комната пока закрыта.</div>';
+  const p=s.picture;if(p){const me=p.players?.[user.id];$('smPicture').className='sm-picture '+(me?.half||'top');$('smPicture').dataset.half=me?.half==='bottom'?'ТВОЯ ЧАСТЬ: НИЖНЯЯ':'ТВОЯ ЧАСТЬ: ВЕРХНЯЯ';$('smPictureHelp').textContent='Обсудите в чате детали своей половины и попробуйте собрать целый пейзаж.';}else{$('smPicture').className='sm-picture top';$('smPicture').dataset.half='ОБЩАЯ КАРТИНКА';}}
+ async function startRiddle(){const item=riddles[Math.floor(Math.random()*riddles.length)];if(await saveRoom({...room(),riddle:{...item,solved:false,hintShown:false,started_by:user.id,started_at:new Date().toISOString()},secret_unlocked:false})){renderRoom();touch();notify('Новая загадка появилась у всех участников!');}}
+ async function checkRiddle(){const r=room().riddle;if(!r){notify('Сначала начни загадку.');return;}if(r.solved){notify('Эта загадка уже разгадана.');return;}const answer=$('smRiddleAnswer').value.trim().toLocaleLowerCase('ru');if(!answer)return;if(r.a.includes(answer)){if(await saveRoom({...room(),riddle:{...r,solved:true,solved_by:user.id},secret_unlocked:true})){renderRoom();spark(24);notify('Верно! Секретная комната открыта для всех.');channel?.send({type:'broadcast',event:'magic-win',payload:{name:user.user_metadata?.display_name||'Участник'}});}}else{await saveRoom({...room(),riddle:{...r,hintShown:true}});renderRoom();$('smRiddleResult').textContent='Пока не угадали. Подсказка добавлена!';touch();}}
+ async function joinPicture(){const s=room(),p=s.picture||{players:{},created_at:new Date().toISOString()};if(p.players?.[user.id]){notify('Ты уже получил свою часть.');return;}const used=Object.values(p.players||{}).map(x=>x.half);const half=used.includes('top')?'bottom':'top';p.players={...(p.players||{}),[user.id]:{half,name:user.user_metadata?.display_name||'Участник'}};if(await saveRoom({...s,picture:p})){renderRoom();$('smPictureResult').textContent=half==='top'?'Тебе досталась верхняя часть.':'Тебе досталась нижняя часть.';touch();}}
+ async function resetPicture(){if(!confirm('Начать сбор новой картинки для всех?'))return;const s=room();delete s.picture;if(await saveRoom(s)){renderRoom();$('smPictureResult').textContent='Новая картинка готова. Первый участник получит верхнюю часть.';touch();}}
+ async function spirit(){const phrase=phrases[Math.floor(Math.random()*phrases.length)],gift=Math.random()<.35?' Снежный дух дарит всем участникам одну волшебную снежинку!':'';$('smPhrase').textContent=phrase;$('smSpiritResult').textContent=gift||'Фраза отправлена в зимний мир.';spark(gift?22:10);channel?.send({type:'broadcast',event:'spirit',payload:{phrase,gift,by:user.user_metadata?.display_name||'Участник'}});touch();}
+ function renderSpirit(p){$('smPhrase').textContent=p.phrase||phrases[0];$('smSpiritResult').textContent=(p.by||'Участник')+' позвал снежного духа.'+(p.gift||'');spark(p.gift?18:7);}
+ root.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));root.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===b.dataset.tab));}));
+ $('smSpirit').addEventListener('click',spirit);$('smNewRiddle').addEventListener('click',startRiddle);$('smCheckRiddle').addEventListener('click',checkRiddle);$('smRiddleAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')checkRiddle()});$('smJoinPicture').addEventListener('click',joinPicture);$('smResetPicture').addEventListener('click',resetPicture);
+ async function connect(){const {data,error}=await sb.auth.getSession();if(error)throw error;user=data.session?.user;if(!user){$('smAtmos').textContent='Войди, чтобы участвовать в событиях';root.querySelectorAll('button').forEach(b=>b.disabled=true);return;}await loadRoom();renderRoom();
+  channel=sb.channel('snow-magic-community',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{presenceCount=Object.keys(channel.presenceState()).length||1;setWeather();}).on('broadcast',{event:'activity'},()=>{lastActivity=Date.now();setWeather();}).on('broadcast',{event:'spirit'},e=>{if(e.payload?.by!==(user.user_metadata?.display_name||''))renderSpirit(e.payload||{});}).on('broadcast',{event:'magic-win'},e=>notify((e.payload?.name||'Участник')+' разгадал загадку!')).on('postgres_changes',{event:'*',schema:'public',table:'snow_magic_rooms',filter:'room_id=eq.community'},e=>{if(e.new?.state){roomState=e.new;renderRoom();}}).subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({user_id:user.id,online_at:new Date().toISOString()});setWeather();}});
+  const messages=document.getElementById('messages');if(messages)new MutationObserver(()=>touch()).observe(messages,{childList:true,subtree:true});
+  document.getElementById('messageInput')?.addEventListener('input',touch);document.addEventListener('visibilitychange',()=>{if(!document.hidden)touch();});setInterval(setWeather,6000);
+ }
+ connect().catch(e=>{console.error('Snowfall Magic:',e);$('smAtmos').textContent='События пока не подключены';$('smSpiritResult').textContent='Запусти SQL-файл snow-magic.sql в Supabase → SQL Editor.';});
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0),{once:true});else setTimeout(boot,0);
+})();
