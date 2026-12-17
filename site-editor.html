@@ -24,7 +24,7 @@ async function upload(file,kind){if(!file)return null;if(!/^image\/(png|jpeg|web
 let saveQueue=Promise.resolve(),autoSaveTimer=null,uploadingImages=0;
 function queueSave(payload){
  const snapshot={...payload};
- saveQueue=saveQueue.then(async()=>{
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{
   const attempts=3;let lastError=null;
   for(let attempt=0;attempt<attempts;attempt++){
    const result=await sb.from('snow_site_settings').upsert({id:1,settings:snapshot,updated_by:user.id},{onConflict:'id'});
