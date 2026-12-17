@@ -22,7 +22,48 @@ $('loginBtn').onclick=()=>location.href='messenger.html';
 async function upload(file,kind){if(!file)return null;if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024)throw new Error('Изображение должно быть PNG, JPG или WebP до 8 МБ.');const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];const path=user.id+'/site-assets/'+kind+'-'+Date.now()+'.'+ext;const bucket=sb.storage.from('community-images');const up=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error;return bucket.getPublicUrl(path).data.publicUrl}
 $('homeBgFile').onchange=()=>{const f=$('homeBgFile').files[0];if(f)preview('homePreview',URL.createObjectURL(f))};
 $('messengerBgFile').onchange=()=>{const f=$('messengerBgFile').files[0];if(f)preview('messengerPreview',URL.createObjectURL(f))};
-$('saveBtn').onclick=async()=>{const b=$('saveBtn');b.disabled=true;msg('Сохраняем…');try{const home=await upload($('homeBgFile').files[0],'home'),chat=await upload($('messengerBgFile').files[0],'messenger');const next={...settings,homeTitle:$('homeTitle').value.trim(),homeSubtitle:$('homeSubtitle').value.trim(),messengerTitle:$('messengerTitle').value.trim(),messengerSubtitle:$('messengerSubtitle').value.trim(),accent:$('accent').value,homeBackground:home||settings.homeBackground||'',messengerBackground:chat||settings.messengerBackground||''};const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:next,updated_by:user.id},{onConflict:'id'});if(error)throw error;settings=next;$('homeBgFile').value='';$('messengerBgFile').value='';msg('Настройки опубликованы. Обнови главную страницу и мессенджер.')}catch(e){msg('Ошибка: '+(e.message||e))}finally{b.disabled=false}};
+async function saveSettings(payload){
+ const attempts=2;let lastError=null;
+ for(let attempt=0;attempt<attempts;attempt++){
+  const result=await sb.from('snow_site_settings').upsert({id:1,settings:payload,updated_by:user.id},{onConflict:'id'});
+  if(!result.error)return;
+  lastError=result.error;
+  if(attempt===0&&(/network|fetch|timeout|jwt|token|expired/i.test(result.error.message||''))){
+   await sb.auth.refreshSession().catch(()=>{});
+   await new Promise(resolve=>setTimeout(resolve,700));
+   continue;
+  }
+  break;
+ }
+ throw lastError||new Error('Не удалось сохранить настройки.');
+}
+function readableError(e){
+ const m=String(e?.message||e||'Неизвестная ошибка');
+ if(/row-level security|permission denied|violates row-level/i.test(m))return 'Supabase запретил сохранение. Проверь роль IC в app_metadata и SQL-политики.';
+ if(/bucket|storage|object/i.test(m))return 'Не удалось загрузить изображение в Storage: '+m;
+ if(/fetch|network|timeout|failed to fetch/i.test(m))return 'Проблема с интернет-соединением. Изменения не потерялись — нажми сохранить ещё раз.';
+ return m;
+}
+$('saveBtn').onclick=async()=>{
+ const b=$('saveBtn');if(b.disabled)return;b.disabled=true;
+ const homeFile=$('homeBgFile').files[0],chatFile=$('messengerBgFile').files[0];
+ msg('Сохраняем тексты и настройки…');
+ try{
+  let next={...settings,homeTitle:$('homeTitle').value.trim(),homeSubtitle:$('homeSubtitle').value.trim(),messengerTitle:$('messengerTitle').value.trim(),messengerSubtitle:$('messengerSubtitle').value.trim(),accent:$('accent').value};
+  await saveSettings(next);settings=next;
+  if(homeFile||chatFile){
+   msg('Тексты сохранены. Загружаем изображения…');
+   const [home,chat]=await Promise.all([upload(homeFile,'home'),upload(chatFile,'messenger')]);
+   next={...settings,homeBackground:home||settings.homeBackground||'',messengerBackground:chat||settings.messengerBackground||''};
+   await saveSettings(next);settings=next;
+   if(homeFile)$('homeBgFile').value='';
+   if(chatFile)$('messengerBgFile').value='';
+  }
+  msg('Успешно сохранено и опубликовано. Обнови главную страницу и мессенджер.');
+ }catch(e){
+  msg((settings===undefined?'':'')+'Ошибка: '+readableError(e));
+ }finally{b.disabled=false}
+};
 $('resetBtn').onclick=async()=>{if(!confirm('Сбросить все настройки оформления сайта?'))return;const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:{},updated_by:user.id},{onConflict:'id'});if(error){msg('Ошибка сброса: '+error.message);return}settings={};$('homeTitle').value='';$('homeSubtitle').value='';$('messengerTitle').value='';$('messengerSubtitle').value='';$('accent').value='#70c8ff';preview('homePreview','');preview('messengerPreview','');msg('Настройки сброшены. Обнови страницы.')};
 boot().catch(e=>{$('gateText').textContent='Ошибка: '+e.message});
 })();
