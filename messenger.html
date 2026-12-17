@@ -1558,7 +1558,7 @@ function renderMessages(rows){
          ? '<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>'
          : '<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'))
    : '';
-  const editAction=m.user_id===user.id?'<button type="button" class="message-menu-item" data-edit-message="'+esc(m.id)+'">Изменить текст</button>':'';
+  const editAction=m.user_id===user.id?'<button type="button" class="message-menu-item" data-edit-message="'+esc(m.id)+'">✎ Изменить сообщение</button>':'';
   const deleteAction=canDeleteMessage(m)
    ? '<button type="button" class="message-menu-item danger" data-delete-message="'+esc(m.id)+'">Удалить сообщение</button>'
    : '';
