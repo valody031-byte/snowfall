@@ -2181,7 +2181,9 @@ function attachCallPeer(peerId,callId){
     if(!callIsCaller){sendCallSignal(callPeerId,activeCallId,'restart',{}).catch(()=>{});return;}
     const recreate=callRecoveryAttempts>=1;callRecoveryAttempts++;
     renegotiateCall(recreate).catch(e=>{console.warn('Reconnect failed:',e);callStatus('Не удалось восстановить связь. Проверяем сеть и TURN…');});
-   },state==='failed'?1200:3200);
+   // Brief network interruptions are common on Wi-Fi/mobile data. Give ICE
+   // time to recover before renegotiating; never tear down media immediately.
+   },state==='failed'?4500:9000);
   }
  };
  if(callLocalStream)callLocalStream.getTracks().forEach(t=>callPc.addTrack(t,callLocalStream));
@@ -2904,12 +2906,12 @@ function updateAccountCard(u){
 async function refreshAccountRole(){
  if(!user)return;
  try{
-  const {data,error}=await sb.auth.refreshSession();
-  if(error)throw error;
-  if(data&&data.user)updateAccountCard(data.user);
-  else {const current=await sb.auth.getUser();if(!current.error&&current.data.user)updateAccountCard(current.data.user);}
+  // Supabase manages token refresh automatically. Do not force-rotate the refresh
+  // token every time focus and visibility events fire; this can invalidate parallel tabs.
+  const current=await sb.auth.getUser();
+  if(!current.error&&current.data.user)updateAccountCard(current.data.user);
   syncLayoutEditorAccess();
- }catch(error){console.warn('Не удалось обновить роль без повторного входа:',error);}
+ }catch(error){console.warn('Не удалось обновить профиль без повторного входа:',error);}
 }
 async function enter(u){
  if(!u||!u.id){showLogin();return;}
@@ -3075,7 +3077,7 @@ async function init(){
  })();
  try{await initInProgress;}finally{initInProgress=null;}
 }
-sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(callChannel){sb.removeChannel(callChannel);callChannel=null;}if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(inboxChannel)sb.removeChannel(inboxChannel);if(dmChannel)sb.removeChannel(dmChannel);if(callSignalChannel){sb.removeChannel(callSignalChannel);callSignalChannel=null;}for(const channel of callSignalSendChannels.values())sb.removeChannel(channel);callSignalSendChannels.clear();callSignalReady=false;resolveCallSignalWaiters(new Error('Сессия завершена.'));if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
 let roleRefreshBusy=false;
 async function refreshRoleOnReturn(){if(roleRefreshBusy||!user||document.visibilityState==='hidden')return;roleRefreshBusy=true;try{await refreshAccountRole();}finally{roleRefreshBusy=false;}}
@@ -3221,11 +3223,9 @@ $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('f
 $('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;const dm=$('dmView');dm.classList.remove('dm-floating-window');dm.removeAttribute('role');dm.removeAttribute('aria-modal');if(window.dmViewPlaceholder?.parentNode)window.dmViewPlaceholder.parentNode.insertBefore(dm,window.dmViewPlaceholder);showSection(dmReturnViewId||'inboxView');});
 $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
- // Realtime is primary; quiet polling is fallback. The signature check prevents redraws if nothing changed.
- let chatFallbackTimer=setInterval(()=>{if(document.visibilityState==="visible")loadMessages();},30000);
- // Mobile WebView fallback: refresh the open private conversation even if Realtime is blocked by the device network.
- let privateChatFallbackTimer=setInterval(()=>{if(document.visibilityState!=='visible'||!user)return;if(activeFriend)loadDirectMessages();else if($('inboxView')?.classList.contains('active'))loadInbox();},15000);
- window.addEventListener('online',()=>{loadMessages();if(chatFallbackTimer)clearInterval(chatFallbackTimer);chatFallbackTimer=setInterval(()=>{if(document.visibilityState==="visible")loadMessages();},30000);});
+ // Realtime handles normal updates. Avoid periodic full redraws: they interrupt scrolling,
+ // replace the visible message list and add unnecessary network load during calls.
+ window.addEventListener('online',()=>{if(user)loadMessages();if(user&&activeFriend)loadDirectMessages();});
 
 /* Extra chat features. Reactions/statuses require the companion SQL migration. */
 let historyRows=[],historyLimit=null,typingChannel=null,typingTimer=null,lastTypedAt=0,typedChars=0,extraReactionRows=[],extraStatusMap={};
