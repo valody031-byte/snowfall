@@ -61,8 +61,8 @@ header,.hero,.section,footer{position:relative;z-index:1}
 
 
 /* Premium winter forest background — lightweight SVG, no external requests */
-body{background:linear-gradient(180deg,rgba(3,10,20,.72),rgba(4,16,30,.78)),url("assets/winter-atmosphere.svg") center center/cover fixed!important;background-color:#071426}
-body.light{background:linear-gradient(180deg,rgba(215,239,252,.58),rgba(224,242,252,.76)),url("assets/winter-atmosphere.svg") center center/cover fixed!important;background-color:#dceefa}
+body{background:linear-gradient(180deg,rgba(3,10,20,.72),rgba(4,16,30,.78));background-color:#071426}
+body.light{background:linear-gradient(180deg,rgba(215,239,252,.58),rgba(224,242,252,.76));background-color:#dceefa}
 @media(max-width:800px){body{background-attachment:scroll!important}body.light{background-attachment:scroll!important}}
 @media(prefers-reduced-motion:reduce){.flake{animation:none!important;display:none}}
 
@@ -940,7 +940,6 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
   <div class="hero-note"><div><b>03</b> игры в браузере</div><div><b>LIVE</b> общий чат и фотолента</div><div><b>ТВОЙ МИР</b> профиль и достижения</div></div>
  </div>
  <div class="art" aria-label="Зимний пейзаж">
-  <img class="hero-landscape" src="assets/snow-hero.svg" alt="Заснеженные горы под северным сиянием" fetchpriority="high" decoding="async" width="1600" height="1000">
   <div class="moon"></div><div class="orb"></div><div class="mountain back"></div><div class="mountain"></div>
   <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
   <div class="floating-card fc1"><strong>❄ Зимняя магия</strong><small>Атмосфера включена</small></div>
@@ -948,29 +947,12 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
  </div>
 </section>
 
-<style id="flugernew-bottom-style">
-#flugernew-zone{position:fixed!important;right:18px!important;bottom:0!important;z-index:45!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important}
-#flugernew-zone:before{display:none!important}
-#flugernew-zone .fg-layout{display:block!important;min-height:0!important}
-#flugernew-zone .fg-stage{display:block!important;min-height:0!important;width:auto!important;height:auto!important;border:0!important;background:none!important;overflow:visible!important}
-#flugernew-zone .fg-stage:before,#flugernew-zone .fg-floor,#flugernew-zone .fg-speech,#flugernew-zone .fg-copy-wrap{display:none!important}
-#flugernew-zone .fg-sprite{display:block!important;width:116px!important;height:auto!important;max-height:180px!important;object-fit:contain!important;image-rendering:auto!important;filter:drop-shadow(0 5px 12px #0009)!important;animation:fg-sit-idle 3s ease-in-out infinite!important;pointer-events:none!important}
-@keyframes fg-sit-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media(max-width:700px){#flugernew-zone{right:8px!important}#flugernew-zone .fg-sprite{width:82px!important;max-height:135px!important}}
-@media(prefers-reduced-motion:reduce){#flugernew-zone .fg-sprite{animation:none!important}}
-</style>
-<div id="flugernew-zone" aria-label="FLUGERNEW — персонаж в углу экрана">
-<img class="fg-sprite" src="https://cdn4.cdn-telegram.org/file/kJksqFJV6kRW-9ORSb9R0-4y1MNR0tyEyzTkObCrLLKq-yFSShrUuDSZkCn85kaq_8m2mXnO5TQaT4Oir-C-MjC0lJTQI4rErB2Zv-lus7GhQh0AqOer3sev5EINt1GzIBzXQFYXbLWt9x2m2ADyCcUvvZD7XM_upx39a5Ay3JJW1ElzgvdEcm33FtH8tYSkuZPj4KJcrywwIatBmwzDcne0Doc97mH85o3mEMKDcxN34F5vS2xkKIffOHr9rVfWAUyTCmdHNEtUf5u8mvyidM9KvsRWcDsf3jej0KorHE2MUuV-1Hro-j_JScpUeq8CGo68xpDLkM-90UlqC_3mYw.jpg" alt="FLUGERNEW" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">
-</div>
-
-
-
 <section class="section" id="games">
  <div class="section-head"><div><div class="kicker">ВЫБИРАЙ ПРИКЛЮЧЕНИЕ</div><h2>Играй в своём ритме.</h2></div><p class="sub">Три направления для разного настроения — от спокойного отдыха до настоящего зимнего челленджа.</p></div>
  <div class="games">
-  <article class="game"><div class="game-art aurora"><img src="assets/aurora-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-details"><span>Исследование</span><span>2–5 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art ice"><img src="assets/ice-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
-  <article class="game"><div class="game-art night"><img src="assets/snow-card.svg" alt="" loading="lazy" decoding="async" width="900" height="560"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art aurora"><span class="tag">АТМОСФЕРА</span><span class="emoji">🌌</span></div><div class="game-info"><div class="game-title">Aurora Quest</div><p class="game-desc">Путешествуй под северным сиянием и находи скрытые секреты.</p><div class="game-details"><span>Исследование</span><span>2–5 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">✦ Исследование</span><button class="play" data-game="Aurora Quest">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art ice"><span class="tag">ЧЕЛЛЕНДЖ</span><span class="emoji">🏔️</span></div><div class="game-info"><div class="game-title">Ice Rush</div><p class="game-desc">Проверь реакцию, скорость и ловкость на ледяной трассе.</p><div class="game-details"><span>Аркада</span><span>2–5 минут</span><span>Средне</span></div><div class="game-bottom"><span class="players">⚡ Аркада</span><button class="play" data-game="Ice Rush">Играть ↗</button></div></div></article>
+  <article class="game"><div class="game-art night"><span class="tag">RELAX</span><span class="emoji">🌙</span></div><div class="game-info"><div class="game-title">Midnight Snow</div><p class="game-desc">Открой тихий ночной мир и наслаждайся зимним спокойствием.</p><div class="game-details"><span>Казуальная</span><span>3–6 минут</span><span>Легко</span></div><div class="game-bottom"><span class="players">☾ Казуальная</span><button class="play" data-game="Midnight Snow">Играть ↗</button></div></div></article>
  </div>
 </section>
 
@@ -1679,7 +1661,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #9cdeff;outline-offset:3p
 <style id="snow-winter-forest-background">
 html,body{min-height:100%;background-color:#071426!important}
 body{
- background-image:url("./winter-forest-bg.jpg")!important;
+ 
  background-position:center center!important;
  background-size:cover!important;
  background-repeat:no-repeat!important;
