@@ -4446,3 +4446,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 @media(prefers-reduced-motion:reduce){.chatlist{scroll-behavior:auto}.tab,.bubble,.send,.post{transition:none!important}}
 .member-page-photo{background-size:cover;background-position:center}.member-page-hero{background-size:cover;background-position:center}\n</style>
+
+<style id="snow-sidebar-theme-sync">
+/* Keep the community navigation in sync with the selected interface theme. */
+html[data-ui-mode="dark"] #community #socialNav{
+  background:linear-gradient(165deg,#1b2b3b 0%,#142333 100%)!important;
+  color:#eaf5ff!important;border:1px solid #38536a!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24)!important;
+}
+html[data-ui-mode="dark"] #socialNav h3,
+html[data-ui-mode="dark"] #socialNav .hint{color:#9fb8cc!important}
+html[data-ui-mode="dark"] #socialNav .navbtn{color:#c2d7e8!important}
+html[data-ui-mode="dark"] #socialNav .navbtn.active,
+html[data-ui-mode="dark"] #socialNav .navbtn:hover{
+  color:#f2f9ff!important;background:#2b4962!important;border-color:#527b9a!important
+}
+html[data-ui-mode="dark"] #socialNav .frienditem{
+  color:#e4f1fb!important;background:#20364a!important;border-color:#38536a!important
+}
+html[data-ui-mode="dark"] #socialNav .frienditem:hover,
+html[data-ui-mode="dark"] #socialNav .frienditem.active{background:#2b4962!important}
+html[data-ui-mode="light"] #community #socialNav{
+  background:linear-gradient(165deg,#f8fcff 0%,#e5f3fc 100%)!important;
+  color:#18364d!important;border:1px solid #b7d9ec!important;
+  box-shadow:0 12px 34px rgba(45,126,174,.12)!important
+}
+html[data-ui-mode="light"] #socialNav h3,
+html[data-ui-mode="light"] #socialNav .hint{color:#6d8da5!important}
+html[data-ui-mode="light"] #socialNav .navbtn{color:#35566e!important}
+html[data-ui-mode="light"] #socialNav .navbtn.active,
+html[data-ui-mode="light"] #socialNav .navbtn:hover{
+  color:#124b70!important;background:#d9effd!important;border-color:#9bcce8!important
+}
+html[data-ui-mode="light"] #socialNav .frienditem{
+  color:#23465f!important;background:#f5fbff!important;border-color:#c5e3f5!important
+}
+html[data-ui-mode="light"] #socialNav .frienditem:hover,
+html[data-ui-mode="light"] #socialNav .frienditem.active{background:#e0f2fd!important}
+</style>
