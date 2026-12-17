@@ -1485,7 +1485,9 @@ function renderMessageReactions(messageId){
   const users=entries.filter(x=>x.emoji===emoji);
   const mine=users.some(x=>String(x.user_id)===String(user.id));
   const count=users.length;
-  return '<button type="button" class="message-reaction'+(mine?' active':'')+'" data-message-reaction="'+esc(messageId)+'" data-reaction-emoji="'+emoji+'" aria-label="'+emoji+': '+count+'" aria-pressed="'+(mine?'true':'false')+'">'+emoji+' <span data-reaction-count="'+emoji+'">'+count+'</span></button>';
+  const names=users.map(x=>String(x.user_id)===String(user.id)?'Вы':(profileCache[x.user_id]?.display_name||'Участник'));
+  const people=names.length?'Поставили: '+names.join(', '):'Пока никто не поставил';
+  return '<button type="button" class="message-reaction'+(mine?' active':'')+'" data-message-reaction="'+esc(messageId)+'" data-reaction-emoji="'+emoji+'" aria-label="'+emoji+': '+count+'. '+esc(people)+'" title="'+esc(people)+'" aria-pressed="'+(mine?'true':'false')+'">'+emoji+' <span data-reaction-count="'+emoji+'">'+count+'</span></button>';
  }).join('')+'</div>';
 }
 async function loadMessageReactions(rows){
@@ -1504,6 +1506,8 @@ async function loadMessageReactions(rows){
    });
   }
   messageReactions=loaded;
+  const reactingUsers=[...new Set(Object.values(loaded).flat().map(item=>String(item.user_id)).filter(Boolean))].map(user_id=>({user_id}));
+  if(reactingUsers.length)await cacheProfiles(reactingUsers);
   return true;
  }catch(error){
   console.error('Message reactions could not be loaded:',error);
