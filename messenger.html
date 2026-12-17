@@ -1545,6 +1545,43 @@ img,video,canvas,iframe{max-width:100%!important}
 body>#dmView.dm-floating-window:not(.active){display:none!important;visibility:hidden!important;pointer-events:none!important}
 body>#dmView.dm-floating-window.active{display:flex!important;visibility:visible!important;pointer-events:auto!important}
 </style>
+
+<style id="snow-dm-stable-layer-and-call-priority">
+/* Keep the private chat in one fixed desktop position; it never takes space in page layout. */
+@media (min-width:701px){
+ body>#dmView.dm-floating-window{
+  position:fixed!important;
+  top:5vh!important;bottom:5vh!important;
+  left:clamp(520px,38vw,760px)!important;right:3vw!important;
+  width:auto!important;height:auto!important;
+  z-index:500!important;
+  display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;
+ }
+ body>#dmView.dm-floating-window .dmstream{
+  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+ }
+}
+/* Audio/video call window must sit ABOVE the private chat, not behind or below it. */
+#callOverlay{
+ position:fixed!important;inset:0!important;
+ z-index:1000000!important;
+ display:grid!important;place-items:center!important;
+}
+#callOverlay[hidden]{display:none!important}
+#callOverlay .call-window{
+ position:relative!important;z-index:1000001!important;
+ width:min(760px,calc(100vw - 32px))!important;
+ max-height:calc(100dvh - 32px)!important;
+ margin:auto!important;
+}
+#incomingCallBar{z-index:1000002!important}
+@media(max-width:700px){
+ body>#dmView.dm-floating-window{z-index:500!important}
+ #callOverlay{z-index:1000000!important}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
