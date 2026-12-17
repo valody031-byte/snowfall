@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const SUPABASE_URL='https://veymprtsfnrhbfkcuhcs.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ2ZXltcHJ0c2Zucmh iZm tjaHVjcyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3MTY4MjU0LCJleHAiOjIxMTI3NDQyNTQyfQ.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo'.replace(/\\s/g,'');
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo'.replace(/\\s/g,'');
 const cleanUrl=value=>String(value||'').replace(/["\\\\]/g,'');
 const applySettings=s=>{
  s=s||{};
