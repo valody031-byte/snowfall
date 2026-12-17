@@ -122,12 +122,6 @@ img,video,canvas,iframe{max-width:100%!important}
 <div class="top"><a class="brand" href="index.html"><b>❄</b>SNOWATMOSFER</a><nav class="toplinks"><a href="index.html">← Главная</a><a href="messenger.html">💬 Сообщество</a></nav></div>
 <header class="hero"><div class="eyebrow">✦ ТВОЁ МЕСТО ЗИМНЕГО СПОКОЙСТВИЯ ✦</div><h1>Зимний мир</h1><p>Загляни в маленький снежный городок, настрой погоду, собирай достижения и отдыхай. Всё работает прямо в браузере — без тяжёлых библиотек и фоновых эффектов.</p></header>
 <div class="grid">
-<section class="card town-card"><h2>🏘️ Снежный городок</h2><p class="muted">Выбери место, чтобы узнать, что там интересного.</p>
-<div class="town" id="town"><div class="aurora"></div><div class="stars">✦　·　✧　　·　✦</div><div class="moon"></div><div class="hill one"></div><div class="hill two"></div><div class="town-road"></div><div class="building b1"><i class="win"></i></div><div class="building b2"><i class="win"></i></div><div class="building b3"><i class="win"></i></div><span class="tree t1">♠</span><span class="tree t2">♠</span><span class="town-lamp">♨</span><div class="town-snowbank"></div><span class="town-label" id="townWeather">Ясная морозная ночь</span></div>
-<div class="building-buttons"><button data-place="Кафе «Снежинка»">☕ Кафе</button><button data-place="Домик смотрителя">🏡 Домик</button><button data-place="Ледовый каток">⛸️ Каток</button></div><div class="notice" id="placeInfo" aria-live="polite">Нажми на место в городке.</div></section>
-<section class="card"><h2>🌨️ Погода</h2><p class="muted">Переключай настроение городка вручную.</p><div class="weather-row"><div class="stat"><span class="weather-icon" id="weatherIcon">❄️</span><div><strong id="weatherName">Снег</strong><div class="muted" id="weatherDesc">Тихий снегопад</div></div></div><button id="weatherNext">Сменить</button></div><div class="notice" id="weatherHint">Погода меняется только по нажатию — никаких бесконечных анимаций.</div></section>
-<section class="card"><h2>👤 Мой профиль</h2><div class="profile-row"><div class="avatar" id="avatar">❄</div><div><strong id="profileName">Путешественник</strong><div class="muted">Локальный профиль этого браузера</div></div></div><div class="profile-edit"><input id="nickname" maxlength="20" placeholder="Твоё имя" aria-label="Имя профиля"><button id="saveName">Сохранить</button></div><div class="notice" id="profileNotice"></div></section>
-<section class="card"><h2>🏆 Достижения</h2><p class="muted">Собирай снежинки и открывай значки.</p><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText">0 из 3 достижений</div><div id="achievements"></div></section>
 <section class="card gamebox"><h2>❄️ Лови снежинки</h2><p class="muted">Нажми кнопку, чтобы поймать снежинку.</p><div class="snow-count" id="snowCount">0</div><div class="muted">собрано снежинок</div><button class="catch" id="catchSnow">Поймать снежинку ✨</button><div class="notice" id="gameNotice" aria-live="polite">Никаких таймеров и автозапуска — игра ждёт твоего нажатия.</div></section>
 <section class="card"><h2>🎵 Зимний саунд</h2><p class="muted">Небольшая спокойная мелодия создаётся браузером. Звук выключен при входе.</p><button class="sound-toggle" id="soundToggle" aria-pressed="false">▶ Включить мелодию</button><div class="notice" id="soundNotice">Музыка запускается только по твоему нажатию.</div></section>
 </div><footer class="footer">SNOWATMOSFER · Зимний мир · Экономный режим: без canvas, внешних библиотек и фонового снега.</footer>
@@ -135,35 +129,21 @@ img,video,canvas,iframe{max-width:100%!important}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const safeRead=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}};
-const safeWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
-let data=safeRead("snowWorldData",{name:"Путешественник",snow:0,weather:0});
-if(!data||typeof data!=="object")data={name:"Путешественник",snow:0,weather:0};
-data.name=typeof data.name==="string"?data.name.slice(0,20):"Путешественник";
+const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}};
+const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+let data=read("snowWorldData",{snow:0});
+if(!data||typeof data!=="object")data={snow:0};
 data.snow=Number.isFinite(data.snow)?Math.max(0,data.snow):0;
-data.weather=Number.isInteger(data.weather)?((data.weather%4)+4)%4:0;
-const weather=[["❄️","Снег","Тихий снегопад","Мягкий снег укрывает крыши"],["🌌","Сияние","Северное сияние","Небо переливается холодными цветами"],["🌫️","Туман","Морозная дымка","Городок окутан лёгким туманом"],["☀️","Ясно","Зимнее утро","Солнце отражается в снегу"]];
-const awards=[["❄️","Первая снежинка","Поймай 1 снежинку",n=>n>=1],["🌟","Снежный коллекционер","Поймай 10 снежинок",n=>n>=10],["💎","Хранитель зимы","Поймай 30 снежинок",n=>n>=30]];
-function render(){
-$("profileName").textContent=data.name;$("nickname").value=data.name;$("avatar").textContent=(data.name.trim()[0]||"❄").toUpperCase();
-const w=weather[data.weather];$("weatherIcon").textContent=w[0];$("weatherName").textContent=w[1];$("weatherDesc").textContent=w[2];$("townWeather").textContent=w[3];
-$("snowCount").textContent=data.snow;
-const done=awards.filter(a=>a[3](data.snow)).length;$("progressBar").style.width=(done/awards.length*100)+"%";$("progressText").textContent=done+" из "+awards.length+" достижений";
-$("achievements").innerHTML=awards.map(a=>{const target=Number(a[2].match(/\\d+/)?.[0]||1),current=Math.min(100,Math.round(data.snow/target*100)),done=a[3](data.snow);return '<div class="achievement '+(done?'':'locked')+'"><span class="badge">'+a[0]+'</span><div><strong>'+a[1]+'</strong><small>'+a[2]+'</small><div class="achievement-progress"><span style="width:'+current+'%"></span></div></div><span class="award-state">'+(done?'✓ Получено':data.snow+'/'+target)+'</span></div>';}).join("");
-}
-function persist(){safeWrite("snowWorldData",data);render()}
-$("weatherNext").addEventListener("click",()=>{data.weather=(data.weather+1)%weather.length;persist()});
-$("saveName").addEventListener("click",()=>{const name=$("nickname").value.trim().slice(0,20);if(!name){$("profileNotice").textContent="Введи имя.";return}data.name=name;persist();$("profileNotice").textContent="Имя сохранено на этом устройстве."});
-$("nickname").addEventListener("keydown",e=>{if(e.key==="Enter")$("saveName").click()});
-$("catchSnow").addEventListener("click",()=>{data.snow++;persist();$("gameNotice").textContent=data.snow%10===0?"Уже "+data.snow+" снежинок! Отличная коллекция.":"Снежинка поймана! Продолжай, если хочется."});
-document.querySelectorAll("[data-place]").forEach(b=>b.addEventListener("click",()=>{$("placeInfo").textContent=b.dataset.place+" — место открыто для исследования. Скоро здесь появятся новые активности!"}));
+function render(){const count=$("snowCount");if(count)count.textContent=data.snow;}
+function persist(){write("snowWorldData",data);render();}
+$("catchSnow")?.addEventListener("click",()=>{data.snow++;persist();const note=$("gameNotice");if(note)note.textContent=data.snow%10===0?"Уже "+data.snow+" снежинок! Отличная коллекция.":"Снежинка поймана! Продолжай, если хочется.";});
 let audio=null,oscillators=[],soundTimer=null,step=0;
 const notes=[261.63,329.63,392,329.63,293.66,349.23,440,392,349.23,293.66,261.63,0];
 function playNote(){if(!audio||audio.state!=="running")return;const now=audio.currentTime,freq=notes[step++%notes.length];if(!freq)return;const osc=audio.createOscillator(),gain=audio.createGain();osc.type="triangle";osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.035,now+.09);gain.gain.exponentialRampToValueAtTime(.0001,now+1.05);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+1.1);oscillators.push(osc);osc.onended=()=>{oscillators=oscillators.filter(v=>v!==osc)};}
-function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null}oscillators.forEach(o=>{try{o.stop()}catch{}});oscillators=[];if(audio){const old=audio;audio=null;old.close().catch(()=>{});}$("soundToggle").textContent="▶ Включить мелодию";$("soundToggle").setAttribute("aria-pressed","false");}
-async function startSound(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Браузер не поддерживает Web Audio.");audio=new AC({latencyHint:"playback"});if(audio.state!=="running")await audio.resume();if(audio.state!=="running")throw Error("Браузер заблокировал звук. Разреши звук для сайта и нажми ещё раз.");step=0;playNote();soundTimer=setInterval(()=>{if(audio?.state==="running")playNote()},1350);$("soundToggle").textContent="Ⅱ Выключить мелодию";$("soundToggle").setAttribute("aria-pressed","true");$("soundNotice").textContent="Мелодия играет. Проверь громкость мультимедиа, если звука не слышно.";}
-$("soundToggle").addEventListener("click",async()=>{if(audio){stopSound();$("soundNotice").textContent="Мелодия остановлена.";return;}$("soundNotice").textContent="Запускаем мелодию…";try{await startSound();}catch(e){stopSound();$("soundNotice").textContent=e.message||"Не удалось включить звук. Попробуй ещё раз.";}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&audio)stopSound()});
+function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}oscillators.forEach(o=>{try{o.stop()}catch{}});oscillators=[];if(audio){const old=audio;audio=null;old.close().catch(()=>{});}const button=$("soundToggle");if(button){button.textContent="▶ Включить мелодию";button.setAttribute("aria-pressed","false");}}
+async function startSound(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Браузер не поддерживает Web Audio.");audio=new AC({latencyHint:"playback"});if(audio.state!=="running")await audio.resume();if(audio.state!=="running")throw Error("Браузер заблокировал звук. Нажми ещё раз.");step=0;playNote();soundTimer=setInterval(()=>{if(audio?.state==="running")playNote()},1350);const button=$("soundToggle");if(button){button.textContent="Ⅱ Выключить мелодию";button.setAttribute("aria-pressed","true");}}
+$("soundToggle")?.addEventListener("click",async()=>{const note=$("soundNotice");if(audio){stopSound();if(note)note.textContent="Мелодия остановлена.";return;}if(note)note.textContent="Запускаем мелодию…";try{await startSound();if(note)note.textContent="Мелодия играет.";}catch(e){stopSound();if(note)note.textContent=e.message||"Не удалось включить звук."; }});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&audio)stopSound();});
 window.addEventListener("pagehide",stopSound);
 render();
 })();
