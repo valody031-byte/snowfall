@@ -1285,6 +1285,33 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
   .inbox-time{font-size:10px}
 }
 </style>
+<style id="snow-mobile-chat-refinement">
+/* Mobile chat ergonomics: keep actions readable and composer easy to reach. */
+@media(max-width:700px){
+ #chat .viewhead{align-items:flex-start}
+ #chat .viewhead>div{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ #chat .viewhead>div>#messageCount{flex:1 1 100%;font-size:11px;line-height:1.35}
+ #chat .viewhead>div>.inbox-icon{width:40px;height:40px;flex:0 0 40px;padding:0}
+ #chat .viewhead>div>.general-message-search{flex:1 1 100%;width:100%;min-width:0}
+ #dmView .dmhead{align-items:center}
+ #dmView .dmhead>div:first-child{flex:1 1 100%;gap:8px}
+ #dmView .dm-person{flex:1;overflow:hidden}
+ #dmView .dm-person>div:last-child{min-width:0}
+ #dmView #dmSub{display:block;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #dmView .dm-call-actions{width:100%;justify-content:flex-end}
+ #dmView .composer{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;padding:7px;border:1px solid #8bd5ff35;border-radius:16px;background:rgba(7,24,41,.96);box-shadow:0 8px 26px #0005}
+ #dmView .composer textarea{min-height:44px;max-height:120px}
+ #dmView .status{padding-bottom:8px}
+ .snow-stories{padding:11px}
+ .snow-stories-head{align-items:flex-start;flex-wrap:wrap}
+ .snow-story-create{min-height:40px}
+}
+@media(max-width:380px){
+ #chat .viewhead>div>.inbox-icon{width:38px;height:38px;flex-basis:38px}
+ #dmView .dm-call-actions button{min-width:38px;padding:8px}
+ #dmView .composer{gap:5px;padding:5px}
+}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
