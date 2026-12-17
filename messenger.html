@@ -1547,7 +1547,7 @@ img,video,canvas,iframe{max-width:100%!important}
 <header class="hero"><div><div class="eyebrow">✦ ОБЩЕЕ ПРОСТРАНСТВО УЧАСТНИКОВ</div><h1>Мессенджер.</h1><p>Общий чат открывается сразу. Публикуй фотографии, находи друзей по постоянному ID и общайся в личных чатах.</p></div><div class="online"><span class="dot"></span> Общее пространство</div></header>
 <section class="panel login" id="needLogin" hidden><div class="mark" style="margin:0 auto 15px">❄</div><h2>Войди, чтобы присоединиться</h2><p>Мессенджер доступен зарегистрированным участникам. Войди на главной странице, затем вернись сюда.</p><a href="index.html">Перейти ко входу →</a></section>
 <section class="layout" id="community" hidden>
-<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navNotifications">🔔 Уведомления <span id="notificationBadge" class="notification-badge" hidden>0</span></button><button class="navbtn" id="navAddFriend">＋ Добавить друга</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><div class="friendlist" id="friendList"><div class="hint">Загружаем…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
+<aside class="panel socialnav" id="socialNav"><h3>РАЗДЕЛЫ</h3><button class="navbtn active" id="navGeneral">💬 Общий чат</button><button class="navbtn" id="navChats">✉ Личные чаты</button><button class="navbtn" id="navNotifications">🔔 Уведомления <span id="notificationBadge" class="notification-badge" hidden>0</span></button><button class="navbtn" id="navAddFriend">👤 Профили и друзья</button><button class="navbtn" id="navFeed">✦ Лента</button><button class="navbtn" id="navAI">✧ AI-помощник</button><div class="friendlist" id="friendList"><div class="hint">Загружаем…</div></div><div class="hint" id="friendStatusSidebar"></div></aside>
 <div class="panel">
 
 <section class="view active" id="chat"><div class="viewhead"><h2>Общий чат</h2><div style="display:flex;align-items:center;gap:8px"><span class="hint" id="messageCount">Общая комната</span><button class="jump-latest-btn" id="jumpLatestBtn" type="button" hidden>↓ К новым</button><button class="inbox-icon" id="toggleGeneralSearch" type="button" aria-label="Поиск по сообщениям" title="Поиск по сообщениям" aria-expanded="false">⌕</button><input id="generalMessageSearch" class="general-message-search" type="search" placeholder="Найти в чате…" aria-label="Поиск по сообщениям" autocomplete="off" hidden><button class="inbox-icon" id="openAddFriend" type="button" aria-label="Добавить друга" title="Добавить друга">＋</button><button class="inbox-icon" id="openSettings" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div><div class="settings-overlay" id="settingsOverlay" hidden><div class="settings-dialog"><div class="settings-head"><h2>⚙ Настройки</h2><button class="inbox-icon" id="closeSettings" type="button" aria-label="Закрыть">✕</button></div><div class="feature-row"><label for="profileNameInput">Имя в мессенджере</label><input id="profileNameInput" maxlength="32" placeholder="Твоё имя"><button class="feature-btn" id="saveProfileName" type="button">Сохранить имя</button></div><div class="featurebar" id="messengerExtras">
@@ -1752,7 +1752,7 @@ $('memberProfileClose').addEventListener('click',()=>$('memberProfileModal').hid
 $('memberProfileModal').addEventListener('click',e=>{if(e.target===$('memberProfileModal'))$('memberProfileModal').hidden=true;});
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
-function showLogin(){ $('needLogin').hidden=true;$('community').hidden=false;document.body.classList.add('snow-guest-view');const list=$('messages');if(list&&!user){list.innerHTML='<div class="empty"><span class="big">❄</span>Войди в аккаунт на главной странице, чтобы читать и отправлять сообщения.</div>';}}
+function showLogin(){ $('needLogin').hidden=true;$('community').hidden=false;document.body.classList.add('snow-guest-view');const list=$('messages');if(list&&!user){list.innerHTML='<div class="empty"><span class="big">❄</span>Войди в аккаунт, чтобы отправлять сообщения. История чата появится после подключения.</div>';}}
 function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
 let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
@@ -3996,6 +3996,79 @@ html[data-ui-mode="dark"] #community #dmView #dmStatus{color:#9db6c9!important}
 
 <script src="site-settings.js?v=2"></script>
 <script src="snow-magic.js?v=1" defer></script>
+
+<style id="snowfall-layout-recovery-2026">
+/* Recovery: preserve the original messenger workspace and navigation. */
+[hidden]{display:none!important}
+#community[hidden],#needLogin[hidden]{display:none!important}
+#community.layout{
+ display:grid!important;
+ grid-template-columns:260px minmax(0,1fr)!important;
+ align-items:stretch!important;
+ gap:16px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#community>.socialnav{
+ display:flex!important;
+ grid-column:1!important;grid-row:1!important;
+ position:sticky!important;top:12px!important;
+ align-self:start!important;
+ height:calc(100dvh - 24px)!important;
+ min-height:560px!important;max-height:calc(100dvh - 24px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ width:100%!important;min-width:0!important;
+ padding:18px 14px!important;
+ border:1px solid var(--line)!important;border-radius:20px!important;
+ background:rgba(235,247,255,.96)!important;
+ box-shadow:0 12px 40px rgba(37,111,155,.12)!important;
+}
+#community>.panel:not(.socialnav){
+ grid-column:2!important;grid-row:1!important;
+ display:block!important;min-width:0!important;width:100%!important;
+ overflow:visible!important;
+}
+#community .view{min-width:0!important;overflow:visible}
+#community .view.active{display:block!important}
+#community #chat.view.active{display:flex!important;flex-direction:column!important}
+#community #messages.chatlist{
+ display:flex!important;flex:1 1 auto!important;
+ min-height:360px!important;height:min(68vh,780px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ visibility:visible!important;opacity:1!important;
+}
+#socialNav h3{color:#315d78!important;font-size:12px!important;letter-spacing:1.2px!important}
+#socialNav .navbtn{
+ display:block!important;width:100%!important;min-height:46px!important;
+ text-align:left!important;white-space:normal!important;
+ color:#365b73!important;border:1px solid transparent!important;
+ border-radius:12px!important;padding:11px 12px!important;font-size:13px!important;
+}
+#socialNav .navbtn.active{background:#d9efff!important;border-color:#8fc9ed!important;color:#075b91!important}
+#socialNav .friendlist{display:flex!important;flex-direction:column!important;max-height:34vh!important;overflow:auto!important}
+#socialNav .frienditem{color:#244b65!important}
+#community .panel{min-width:0}
+@media(min-width:701px){
+ .shell{width:min(1600px,calc(100% - 32px))!important}
+ #community.layout{grid-template-columns:260px minmax(0,1fr)!important}
+}
+@media(max-width:700px){
+ #community.layout{display:grid!important;grid-template-columns:minmax(118px,34%) minmax(0,1fr)!important;gap:8px!important;align-items:start!important}
+ #community>.socialnav{grid-column:1!important;grid-row:1!important;position:sticky!important;top:6px!important;height:calc(100dvh - 12px)!important;min-height:0!important;max-height:calc(100dvh - 12px)!important;padding:8px 6px!important;border-radius:13px!important}
+ #community>.panel:not(.socialnav){grid-column:2!important;grid-row:1!important;padding:8px!important;border-radius:13px!important}
+ #community .socialnav h3{display:block!important;font-size:9px!important;margin:4px 2px!important}
+ #socialNav .navbtn{font-size:10px!important;line-height:1.25!important;padding:9px 5px!important;min-height:40px!important}
+ #socialNav .friendlist{max-height:25vh!important}
+ #community #messages.chatlist{height:calc(100dvh - 220px)!important;min-height:260px!important}
+ #community .msg{max-width:98%!important}
+ #community .composer{gap:4px!important}
+ #community .composer textarea{min-width:0!important;font-size:14px!important}
+ #community .send{padding:0 8px!important;font-size:10px!important}
+ body:has(#chat.active) .socialnav{display:flex!important}
+ body:has(#chat.active) #community>.panel{position:relative!important;inset:auto!important;height:auto!important}
+ body:has(#chat.active) #community{display:grid!important}
+}
+</style>
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
