@@ -21,23 +21,54 @@ function preview(id,url){$(id).style.backgroundImage=url?'url("'+String(url).rep
 async function boot(){const {data,error}=await sb.auth.getSession();if(error||!data.session){$('gateText').textContent='Войди в аккаунт владельца сайта.';$('loginBtn').classList.remove('hidden');return}user=data.session.user;const editorRole=String(user.app_metadata?.role||'').trim().toLowerCase();if(!['owner','ic'].includes(editorRole)){$('gateText').textContent='Доступ закрыт. Редактор доступен владельцу сайта и пользователям со статусом IC.';return}const {data:row,error:e}=await sb.from('snow_site_settings').select('settings').eq('id',1).maybeSingle();if(e){$('gateText').textContent='Не удалось загрузить настройки. Сначала выполни SQL-настройку из инструкции.';return}settings=row?.settings||{};$('homeTitle').value=settings.homeTitle||'';$('homeSubtitle').value=settings.homeSubtitle||'';$('messengerTitle').value=settings.messengerTitle||'';$('messengerSubtitle').value=settings.messengerSubtitle||'';$('accent').value=settings.accent||'#70c8ff';preview('homePreview',settings.homeBackground);preview('messengerPreview',settings.messengerBackground);$('gate').classList.add('hidden');$('editor').classList.remove('hidden')}
 $('loginBtn').onclick=()=>location.href='messenger.html';
 async function upload(file,kind){if(!file)return null;if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024)throw new Error('Изображение должно быть PNG, JPG или WebP до 8 МБ.');const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];const path=user.id+'/site-assets/'+kind+'-'+Date.now()+'.'+ext;const bucket=sb.storage.from('community-images');const up=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error;return bucket.getPublicUrl(path).data.publicUrl}
-$('homeBgFile').onchange=()=>{const f=$('homeBgFile').files[0];if(f)preview('homePreview',URL.createObjectURL(f))};
-$('messengerBgFile').onchange=()=>{const f=$('messengerBgFile').files[0];if(f)preview('messengerPreview',URL.createObjectURL(f))};
-async function saveSettings(payload){
- const attempts=2;let lastError=null;
- for(let attempt=0;attempt<attempts;attempt++){
-  const result=await sb.from('snow_site_settings').upsert({id:1,settings:payload,updated_by:user.id},{onConflict:'id'});
-  if(!result.error)return;
-  lastError=result.error;
-  if(attempt===0&&(/network|fetch|timeout|jwt|token|expired/i.test(result.error.message||''))){
-   await sb.auth.refreshSession().catch(()=>{});
-   await new Promise(resolve=>setTimeout(resolve,700));
-   continue;
+let saveQueue=Promise.resolve(),autoSaveTimer=null,uploadingImages=0;
+function queueSave(payload){
+ const snapshot={...payload};
+ saveQueue=saveQueue.then(async()=>{
+  const attempts=3;let lastError=null;
+  for(let attempt=0;attempt<attempts;attempt++){
+   const result=await sb.from('snow_site_settings').upsert({id:1,settings:snapshot,updated_by:user.id},{onConflict:'id'});
+   if(!result.error){settings=snapshot;return;}
+   lastError=result.error;
+   if(attempt<attempts-1){
+    if(/jwt|token|expired/i.test(result.error.message||''))await sb.auth.refreshSession().catch(()=>{});
+    await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+   }
   }
-  break;
- }
- throw lastError||new Error('Не удалось сохранить настройки.');
+  throw lastError||new Error('Не удалось сохранить настройки.');
+ });
+ return saveQueue;
 }
+function currentTextSettings(){
+ return {...settings,homeTitle:$('homeTitle').value.trim(),homeSubtitle:$('homeSubtitle').value.trim(),messengerTitle:$('messengerTitle').value.trim(),messengerSubtitle:$('messengerSubtitle').value.trim(),accent:$('accent').value};
+}
+function scheduleAutoSave(){
+ clearTimeout(autoSaveTimer);msg('Есть несохранённые изменения…');
+ autoSaveTimer=setTimeout(async()=>{
+  try{await queueSave(currentTextSettings());msg('✓ Изменения автоматически сохранены и опубликованы.');}
+  catch(e){msg('Не удалось сохранить: '+readableError(e));}
+ },450);
+}
+async function uploadAndPublish(file,kind,previewId,inputId){
+ if(!file)return;
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){msg('Изображение должно быть PNG, JPG или WebP до 8 МБ.');$(inputId).value='';return;}
+ preview(previewId,URL.createObjectURL(file));uploadingImages++;
+ try{
+  msg('Загружаем обои и сразу публикуем…');
+  const url=await upload(file,kind);
+  const next={...currentTextSettings(),[kind==='home'?'homeBackground':'messengerBackground']:url};
+  await queueSave(next);
+  $(inputId).value='';
+  msg('✓ Обои опубликованы. Они появятся на сайте при следующем открытии страницы.');
+ }catch(e){msg('Не удалось опубликовать обои: '+readableError(e));}
+ finally{uploadingImages--;}
+}
+$('homeBgFile').onchange=()=>uploadAndPublish($('homeBgFile').files[0],'home','homePreview','homeBgFile');
+$('messengerBgFile').onchange=()=>uploadAndPublish($('messengerBgFile').files[0],'messenger','messengerPreview','messengerBgFile');
+['homeTitle','homeSubtitle','messengerTitle','messengerSubtitle','accent'].forEach(id=>{
+ $(id).addEventListener('input',scheduleAutoSave);
+ $(id).addEventListener('change',scheduleAutoSave);
+});
 function readableError(e){
  const m=String(e?.message||e||'Неизвестная ошибка');
  if(/row-level security|permission denied|violates row-level/i.test(m))return 'Supabase запретил сохранение. Проверь роль IC в app_metadata и SQL-политики.';
@@ -47,25 +78,15 @@ function readableError(e){
 }
 $('saveBtn').onclick=async()=>{
  const b=$('saveBtn');if(b.disabled)return;b.disabled=true;
- const homeFile=$('homeBgFile').files[0],chatFile=$('messengerBgFile').files[0];
- msg('Сохраняем тексты и настройки…');
  try{
-  let next={...settings,homeTitle:$('homeTitle').value.trim(),homeSubtitle:$('homeSubtitle').value.trim(),messengerTitle:$('messengerTitle').value.trim(),messengerSubtitle:$('messengerSubtitle').value.trim(),accent:$('accent').value};
-  await saveSettings(next);settings=next;
-  if(homeFile||chatFile){
-   msg('Тексты сохранены. Загружаем изображения…');
-   const [home,chat]=await Promise.all([upload(homeFile,'home'),upload(chatFile,'messenger')]);
-   next={...settings,homeBackground:home||settings.homeBackground||'',messengerBackground:chat||settings.messengerBackground||''};
-   await saveSettings(next);settings=next;
-   if(homeFile)$('homeBgFile').value='';
-   if(chatFile)$('messengerBgFile').value='';
-  }
-  msg('Успешно сохранено и опубликовано. Обнови главную страницу и мессенджер.');
- }catch(e){
-  msg((settings===undefined?'':'')+'Ошибка: '+readableError(e));
- }finally{b.disabled=false}
+  clearTimeout(autoSaveTimer);
+  msg('Публикуем все изменения…');
+  await queueSave(currentTextSettings());
+  msg('✓ Всё сохранено и опубликовано. Тексты и обои уже обновлены в настройках сайта.');
+ }catch(e){msg('Ошибка публикации: '+readableError(e));}
+ finally{b.disabled=false}
 };
-$('resetBtn').onclick=async()=>{if(!confirm('Сбросить все настройки оформления сайта?'))return;const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:{},updated_by:user.id},{onConflict:'id'});if(error){msg('Ошибка сброса: '+error.message);return}settings={};$('homeTitle').value='';$('homeSubtitle').value='';$('messengerTitle').value='';$('messengerSubtitle').value='';$('accent').value='#70c8ff';preview('homePreview','');preview('messengerPreview','');msg('Настройки сброшены. Обнови страницы.')};
+$('resetBtn').onclick=async()=>{if(!confirm('Сбросить все настройки оформления сайта?'))return;const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:{},updated_by:user.id},{onConflict:'id'});if(error){msg('Ошибка сброса: '+error.message);return}clearTimeout(autoSaveTimer);settings={};$('homeTitle').value='';$('homeSubtitle').value='';$('messengerTitle').value='';$('messengerSubtitle').value='';$('accent').value='#70c8ff';preview('homePreview','');preview('messengerPreview','');msg('Настройки сброшены. Обнови страницы.')};
 boot().catch(e=>{$('gateText').textContent='Ошибка: '+e.message});
 })();
 </script></body></html>
