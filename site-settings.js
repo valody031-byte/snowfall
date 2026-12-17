@@ -18,7 +18,7 @@ const applyNavigation=(items,selector,mode)=>{
   }else{el.textContent=item.label||'Раздел';}
   nav.appendChild(el);
  });
- old.forEach(el=>{if(!nav.contains(el))el.remove()});
+ old.forEach(el=>{if(!used.has(el))el.remove()});
 };
 if(s.navigation){
  if(Array.isArray(s.navigation.main))applyNavigation(s.navigation.main,'header nav[aria-label="Основная навигация"]','main');
