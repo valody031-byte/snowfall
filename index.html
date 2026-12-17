@@ -1057,6 +1057,20 @@ img,video,canvas,iframe{max-width:100%!important}
 </style>
 
 
+<style id="snow-hero-left-layout">
+/* Keep the entire homepage intro grouped on the left, with open space on the right. */
+.hero{grid-template-columns:minmax(0,1fr)!important;justify-items:start!important}
+.hero-copy{width:min(100%,720px)!important;max-width:720px!important;justify-self:start!important;text-align:left!important;margin-left:0!important}
+.hero-copy .lead{margin-left:0!important;margin-right:0!important}
+.hero-copy .snow-messenger-sign{margin-left:0!important;margin-right:0!important}
+.hero-copy .hero-buttons{justify-content:flex-start!important;align-items:flex-start!important}
+.hero-copy .hero-note{justify-content:flex-start!important;text-align:left!important}
+@media(max-width:800px){
+ .hero{grid-template-columns:minmax(0,1fr)!important}
+ .hero-copy{width:100%!important;max-width:720px!important;text-align:left!important}
+ .hero-copy .hero-buttons,.hero-copy .hero-note{justify-content:flex-start!important}
+}
+</style>
 <style id="snow-messenger-giant-sign">
 .snow-messenger-sign{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(100%,620px);min-height:112px;margin:28px 0 8px;padding:22px 26px;overflow:hidden;text-decoration:none!important;color:#f5fbff!important;border:1px solid rgba(177,231,255,.82);border-radius:25px;background:linear-gradient(112deg,#0879b9 0%,#1553a4 42%,#633bb0 100%);box-shadow:0 12px 38px rgba(32,145,230,.34),0 0 0 5px rgba(104,195,255,.09),inset 0 1px 0 #ffffff65;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .snow-messenger-sign:before{content:"";position:absolute;z-index:-1;inset:-80% -20%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.22) 49%,transparent 60%);transform:translateX(-65%) rotate(8deg);animation:snowSignShine 4.5s ease-in-out infinite}
