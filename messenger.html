@@ -2519,6 +2519,7 @@ async function editCommunityMessage(id){
   toast('Не удалось изменить. Выполни SQL из snow-message-edit.sql.');
  }
 }
+window.editCommunityMessage=editCommunityMessage;
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
  if(!confirm('Удалить это сообщение для всех участников?'))return;
@@ -3110,7 +3111,7 @@ startLocalPresence();
    return;
   }
   const edit=event.target.closest('[data-edit-message]');
-  if(edit){await editCommunityMessage(edit.dataset.editMessage);closeMessageMenus();return;}
+  if(edit){await window.editCommunityMessage(edit.dataset.editMessage);closeMessageMenus();return;}
   const pin=event.target.closest('[data-pin-message]');
   if(pin){
    if(!canModerateContent()){toast('Закреплять сообщения могут только модераторы.');return;}
