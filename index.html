@@ -1057,6 +1057,23 @@ img,video,canvas,iframe{max-width:100%!important}
 </style>
 
 
+<style id="snow-messenger-giant-sign">
+.snow-messenger-sign{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(100%,620px);min-height:112px;margin:28px 0 8px;padding:22px 26px;overflow:hidden;text-decoration:none!important;color:#f5fbff!important;border:1px solid rgba(177,231,255,.82);border-radius:25px;background:linear-gradient(112deg,#0879b9 0%,#1553a4 42%,#633bb0 100%);box-shadow:0 12px 38px rgba(32,145,230,.34),0 0 0 5px rgba(104,195,255,.09),inset 0 1px 0 #ffffff65;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.snow-messenger-sign:before{content:"";position:absolute;z-index:-1;inset:-80% -20%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.22) 49%,transparent 60%);transform:translateX(-65%) rotate(8deg);animation:snowSignShine 4.5s ease-in-out infinite}
+.snow-messenger-sign:after{content:"❄  ✦  ❄";position:absolute;right:82px;top:8px;color:#d9f4ff;opacity:.35;font-size:25px;letter-spacing:15px;pointer-events:none}
+.snow-messenger-sign:hover{transform:translateY(-4px) scale(1.012);border-color:#fff;box-shadow:0 18px 48px rgba(32,145,230,.48),0 0 0 7px rgba(104,195,255,.12),inset 0 1px 0 #ffffff80}
+.snow-messenger-sign:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.snow-messenger-sign .sms-icon{flex:0 0 66px;width:66px;height:66px;display:grid;place-items:center;border:1px solid #ffffff75;border-radius:20px;background:#ffffff20;box-shadow:inset 0 1px 0 #ffffff55;font-size:35px}
+.snow-messenger-sign .sms-copy{flex:1;min-width:0}
+.snow-messenger-sign .sms-kicker{display:block;margin-bottom:5px;color:#c9efff;font-size:10px;font-weight:900;letter-spacing:2.4px}
+.snow-messenger-sign .sms-title{display:block;font-size:clamp(21px,3vw,31px);line-height:1.05;font-weight:1000;letter-spacing:-.8px;text-shadow:0 2px 14px #052d6477}
+.snow-messenger-sign .sms-sub{display:block;margin-top:8px;color:#e3f5ff;font-size:13px;font-weight:600;line-height:1.4}
+.snow-messenger-sign .sms-arrow{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#ffffffed;color:#14518d;font-size:27px;font-weight:900;box-shadow:0 5px 18px #062d5b55}
+@keyframes snowSignShine{0%,55%{transform:translateX(-75%) rotate(8deg)}80%,100%{transform:translateX(75%) rotate(8deg)}}
+@media(max-width:540px){.snow-messenger-sign{width:100%;min-height:102px;margin:23px 0 6px;padding:17px 15px;gap:12px;border-radius:21px}.snow-messenger-sign .sms-icon{flex-basis:52px;width:52px;height:52px;border-radius:16px;font-size:28px}.snow-messenger-sign .sms-kicker{font-size:9px;letter-spacing:1.5px}.snow-messenger-sign .sms-title{font-size:clamp(19px,5.7vw,25px)}.snow-messenger-sign .sms-sub{font-size:11px;margin-top:6px}.snow-messenger-sign .sms-arrow{flex-basis:38px;width:38px;height:38px;font-size:22px}.snow-messenger-sign:after{right:60px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.snow-messenger-sign:before{animation:none}}
+</style>
+
 <style id="snow-homepage-subtle-left-shift">
 @media(max-width:800px){body>.wrap{position:relative!important;left:-31px!important;width:calc(100% + 31px)!important;max-width:none!important}}
 @media(max-width:380px){body>.wrap{left:-33px!important;width:calc(100% + 33px)!important}}
@@ -1079,7 +1096,7 @@ img,video,canvas,iframe{max-width:100%!important}
   <span class="eyebrow"><i class="pulse"></i> ЗИМНИЙ ИГРОВОЙ МИР</span>
   <h1>Сделай свой<br><span class="gradient">компьютер атмосферней.</span></h1>
   <p class="lead">SNOWATMOSFER — твой цифровой зимний мир. Запускай мини-игры, создавай аккаунт, делись фотографиями и возвращайся за новым настроением.</p>
-  <div class="hero-buttons"><a class="btn primary" href="#games">Играть бесплатно <span>↗</span></a><button class="btn secondary" id="heroAuthOpen" type="button">👤 Войти / регистрация</button><a class="btn secondary" href="messenger.html">Открыть сообщество <span>❄</span></a><a class="btn secondary" href="winter-world.html">Зимний мир <span>↗</span></a></div>
+  <a class="snow-messenger-sign" href="messenger.html" aria-label="Зайти в мессенджер SNOWATMOSFER"><span class="sms-icon" aria-hidden="true">💬</span><span class="sms-copy"><span class="sms-kicker">SNOWATMOSFER · ЖИВОЕ СООБЩЕСТВО</span><span class="sms-title">ЗАЙТИ В МЕССЕНДЖЕР</span><span class="sms-sub">Общий чат · Личные сообщения · Фотолента</span></span><span class="sms-arrow" aria-hidden="true">↗</span></a><div class="hero-buttons"><a class="btn primary" href="#games">Играть бесплатно <span>↗</span></a><button class="btn secondary" id="heroAuthOpen" type="button">👤 Войти / регистрация</button><a class="btn secondary" href="winter-world.html">Зимний мир <span>↗</span></a></div>
   <div class="hero-note"><div><b>03</b> игры в браузере</div><div><b>LIVE</b> общий чат и фотолента</div><div><b>ТВОЙ МИР</b> профиль и достижения</div></div>
  </div>
 
