@@ -51,7 +51,7 @@ function scheduleAutoSave(){
 }
 async function uploadAndPublish(file,kind,previewId,inputId){
  if(!file)return;
- if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){msg('Изображение должно быть PNG, JPG или WebP до 8 МБ.');$(inputId).value='';return;}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){msg('Изображение должно быть PNG, JPG или WebP до 8 МБ.');$(inputId).value='';return;}
  preview(previewId,URL.createObjectURL(file));uploadingImages++;
  try{
   msg('Загружаем обои и сразу публикуем…');
