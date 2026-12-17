@@ -1752,7 +1752,7 @@ $('memberProfileClose').addEventListener('click',()=>$('memberProfileModal').hid
 $('memberProfileModal').addEventListener('click',e=>{if(e.target===$('memberProfileModal'))$('memberProfileModal').hidden=true;});
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
-function showLogin(){ $('needLogin').hidden=true;$('community').hidden=false;document.body.classList.add('snow-guest-view');const list=$('messages');if(list&&!list.children.length){list.innerHTML='<div class="empty"><span class="big">❄</span>Войди в аккаунт на главной странице, чтобы читать и отправлять сообщения.</div>';}}
+function showLogin(){ $('needLogin').hidden=true;$('community').hidden=false;document.body.classList.add('snow-guest-view');const list=$('messages');if(list&&!user){list.innerHTML='<div class="empty"><span class="big">❄</span>Войди в аккаунт на главной странице, чтобы читать и отправлять сообщения.</div>';}}
 function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
 let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
