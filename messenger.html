@@ -566,6 +566,34 @@ body{
   .panel{background:rgba(6,20,39,.80)!important}
 }
 
+
+/* SNOW MESSENGER — subtle animated snowfall */
+body:after{
+  content:"";
+  position:fixed;
+  inset:-100px 0 0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.30;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,rgba(235,249,255,.9) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 90px 140px,rgba(207,236,255,.8) 50%,transparent 100%),
+    radial-gradient(2px 2px at 160px 70px,rgba(255,255,255,.75) 50%,transparent 100%),
+    radial-gradient(1px 1px at 230px 190px,rgba(220,243,255,.8) 50%,transparent 100%);
+  background-size:280px 260px,340px 310px,420px 360px,520px 440px;
+  animation:snowMessengerFall 28s linear infinite;
+}
+@keyframes snowMessengerFall{
+  from{background-position:0 -120px,40px -180px,100px -220px,160px -260px}
+  to{background-position:35px 420px,5px 440px,145px 500px,110px 560px}
+}
+@media(max-width:600px){
+  body:after{opacity:.17;animation-duration:36s}
+}
+@media(prefers-reduced-motion:reduce){
+  body:after{animation:none}
+}
+
 </style>
 <style id="snow-mobile-performance">
 /* Mobile performance pass: keep messenger responsive on mid-range phones */
