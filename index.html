@@ -940,12 +940,7 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
   <div class="hero-buttons"><a class="btn primary" href="#games">Играть бесплатно <span>↗</span></a><button class="btn secondary" id="heroAuthOpen" type="button">👤 Войти / регистрация</button><a class="btn secondary" href="messenger.html">Открыть сообщество <span>❄</span></a><a class="btn secondary" href="winter-world.html">Зимний мир <span>↗</span></a></div>
   <div class="hero-note"><div><b>03</b> игры в браузере</div><div><b>LIVE</b> общий чат и фотолента</div><div><b>ТВОЙ МИР</b> профиль и достижения</div></div>
  </div>
- <div class="art" aria-label="Зимний пейзаж">
-  <div class="moon"></div><div class="orb"></div><div class="mountain back"></div><div class="mountain"></div>
-  <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
-  <div class="floating-card fc1"><strong>❄ Зимняя магия</strong><small>Атмосфера включена</small></div>
-  <div class="floating-card fc2"><strong>✧ Твой новый мир</strong><small>Начни приключение</small></div>
- </div>
+
 </section>
 
 <section class="section" id="games">
@@ -2111,5 +2106,12 @@ body.light{
 </style>
 
 <script src="site-settings.js?v=1"></script>
+
+<style id="snow-home-remove-orb-art">
+/* Убрана декоративная круглая иллюстрация и её плавающие карточки. */
+.hero{grid-template-columns:minmax(0,1fr)!important;min-height:500px!important;}
+.hero-copy{width:100%;max-width:900px;margin-inline:auto;}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;}}
+</style>
 </body>
 </html>
