@@ -1231,6 +1231,60 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
 <style id="snow-message-reactions">
 .message-reactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.message-reaction{display:inline-flex;align-items:center;gap:5px;min-width:42px;padding:5px 9px;border:1px solid #9bdcff35;border-radius:999px;background:#ffffff0b;color:#d9efff;font-size:12px;line-height:1.2;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}.message-reaction:hover{transform:translateY(-1px);background:#8bd5ff18;border-color:#8bd5ff88}.message-reaction.active{background:#168ff02b;border-color:#58baff;color:#fff;box-shadow:0 0 0 2px #168ff018}.message-reaction:disabled{opacity:.55;cursor:wait}html[data-ui-mode="dark"] .message-reaction{background:#1b3448;color:#e5f5ff;border-color:#42647f}html[data-ui-mode="dark"] .message-reaction.active{background:#075da0;border-color:#55baff}
 </style>
+<style id="snow-mobile-layout-final">
+/* Mobile layout: prevent navigation, headers and chat controls from colliding. */
+@media(max-width:700px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .shell{width:100%;max-width:100%;padding-left:10px;padding-right:10px}
+  .layout{width:100%;min-width:0;gap:12px}
+  .socialnav{width:100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  .socialnav h3{grid-column:1/-1;display:block!important;margin:2px 4px 4px}
+  .socialnav .navbtn{width:100%;min-width:0;min-height:48px;height:auto;padding:10px 9px;display:flex;align-items:center;justify-content:flex-start;gap:6px;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:13px;border-radius:12px}
+  .socialnav .navbtn span{flex:0 0 auto}
+  .socialnav .friendadd{grid-column:1/-1;min-width:0}
+  .socialnav .friendlist{grid-column:1/-1;min-width:0;max-width:100%;overflow-x:auto}
+  .layout>.panel,.layout>.side{width:100%;max-width:100%;min-width:0}
+  .view{min-width:0;max-width:100%;padding:12px}
+  .viewhead,.dmhead,.inbox-head{min-width:0;flex-wrap:wrap;gap:9px}
+  .viewhead>div{min-width:0;max-width:100%;flex-wrap:wrap}
+  .viewhead h2,.inbox-title{font-size:clamp(16px,4.5vw,20px);overflow-wrap:anywhere}
+  .chatlist,.dmstream,.inbox-list,.notification-list{min-width:0;max-width:100%;overscroll-behavior:contain}
+  .msg,.dmstream .msg{min-width:0;max-width:100%}
+  .bubble,.dmstream .bubble{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .meta{min-width:0;gap:5px}
+  .composer{width:100%;min-width:0;gap:6px;align-items:flex-end}
+  .composer textarea{min-width:0;width:0;flex:1 1 0;padding:11px 10px;font-size:16px}
+  .composer button{flex:0 0 auto;max-width:42%;min-width:42px;padding-left:10px;padding-right:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+  .dmhead>div,.dm-person,.dm-call-actions{min-width:0}
+  .dm-call-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+  .dm-person h2{max-width:42vw;font-size:16px!important;overflow-wrap:anywhere}
+  .inbox-head{padding:14px 12px 10px}
+  .inbox-settings{align-items:flex-start;flex-direction:column;gap:12px;padding:12px}
+  .inbox-settings label{max-width:100%;flex-wrap:wrap}
+  .inbox-settings select{max-width:100%;min-width:0}
+  .inbox-search{margin:10px 12px;padding:0 10px}
+  .inbox-row{min-width:0;padding:12px;gap:10px}
+  .inbox-avatar{width:46px;height:46px;flex-basis:46px}
+  .inbox-line{min-width:0;gap:6px}
+  .inbox-name{min-width:0;font-size:14px}
+  .inbox-preview{max-width:100%;font-size:11px}
+  .messenger-bottom{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));}
+  .messenger-bottom button{min-width:0;white-space:normal;line-height:1.2;font-size:10px;padding:6px 2px}
+  .messenger-bottom button span{font-size:19px}
+  body:has(#chat.active) #community>.panel{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body:has(#chat.active) #chat.view{padding-bottom:8px}
+  body:has(#chat.active) .composer{margin-bottom:4px}
+}
+@media(max-width:380px){
+  .shell{padding-left:7px;padding-right:7px}
+  .socialnav{gap:6px;padding:8px}
+  .socialnav .navbtn{font-size:12px;padding:9px 7px;min-height:46px}
+  .view{padding:9px}
+  .composer button{font-size:13px;max-width:38%}
+  .inbox-row{padding:10px}
+  .inbox-time{font-size:10px}
+}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
