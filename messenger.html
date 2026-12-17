@@ -1518,6 +1518,27 @@ img,video,canvas,iframe{max-width:100%!important}
 }
 </style>
 
+<style id="snow-left-sidebar-full-height">
+/* Desktop: keep the section navigation anchored to the left and use the vertical space. */
+@media(min-width:701px){
+ #community.layout{grid-template-columns:230px minmax(0,1fr) 225px!important;align-items:stretch!important;gap:14px!important}
+ #community>.socialnav{grid-column:1!important;grid-row:1!important;position:sticky!important;top:14px!important;align-self:start!important;min-height:min(72vh,760px)!important;height:calc(100vh - 42px)!important;max-height:900px!important;overflow-y:auto!important;padding:20px 14px!important;border-radius:20px!important}
+ #community>.panel{grid-column:2!important;grid-row:1!important;min-width:0!important}
+ #community>.side{grid-column:3!important;grid-row:1!important}
+ #community .socialnav h3{font-size:13px!important;margin:4px 7px 8px!important}
+ #community .socialnav .navbtn{min-height:48px!important;padding:13px 12px!important;font-size:13px!important}
+ #community .socialnav .friendlist{max-height:36vh!important}
+}
+@media(min-width:701px) and (max-width:1050px){
+ #community.layout{grid-template-columns:220px minmax(0,1fr)!important}
+ #community>.socialnav{grid-column:1!important;grid-row:1!important}
+ #community>.panel{grid-column:2!important;grid-row:1!important}
+ #community>.side{grid-column:1/-1!important;grid-row:2!important}
+}
+@media(max-width:700px){
+ body.snow-guest-view #needLogin{display:none!important}
+}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -1731,7 +1752,7 @@ $('memberProfileClose').addEventListener('click',()=>$('memberProfileModal').hid
 $('memberProfileModal').addEventListener('click',e=>{if(e.target===$('memberProfileModal'))$('memberProfileModal').hidden=true;});
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
-function showLogin(){ $('community').hidden=true;$('needLogin').hidden=false; }
+function showLogin(){ $('needLogin').hidden=true;$('community').hidden=false;document.body.classList.add('snow-guest-view');const list=$('messages');if(list&&!list.children.length){list.innerHTML='<div class="empty"><span class="big">❄</span>Войди в аккаунт на главной странице, чтобы читать и отправлять сообщения.</div>';}}
 function formatTime(value){return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
 function initials(value){return (String(value||'У').trim().charAt(0)||'У').toUpperCase();}
 let blockedIds=new Set(),friendRows=[],activeFriend=null,activeFriendProfile=null,dmChannel=null,profileCache={},lastMessageRows=[];
