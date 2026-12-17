@@ -2058,5 +2058,65 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
 })();
 </script>
 
+
+<!-- SNOWATMOSFER: reliable profile modal open fix -->
+<style id="snow-profile-open-fix">
+ #profileModal{position:fixed!important;inset:0!important;z-index:100001!important;display:grid!important;place-items:center!important;overflow-y:auto!important;background:rgba(2,10,22,.82)!important;backdrop-filter:blur(14px)!important;padding:16px!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+ #profileModal.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ #profileModal .auth-box{width:min(100%,390px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;margin:auto!important}
+</style>
+<script id="snow-profile-open-fix-script">
+(()=> {
+ const modal=document.getElementById('profileModal');
+ const button=document.getElementById('profileOpen');
+ const close=document.getElementById('profileClose');
+ if(!modal||!button)return;
+ function openProfile(event){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const session=window.snowatmosferSession;
+  if(!session||!session.user){
+   const login=document.getElementById('loginOpen');
+   if(login)login.click();
+   return;
+  }
+  const user=session.user;
+  const meta=user.user_metadata||{};
+  const role=(user.app_metadata&&user.app_metadata.role)||'member';
+  const name=document.getElementById('profileName');
+  const email=document.getElementById('profileEmail');
+  const roleNode=document.getElementById('profileRole');
+  const created=document.getElementById('profileCreated');
+  if(name)name.textContent=meta.display_name||meta.username||user.email||'Пользователь';
+  if(email)email.textContent=user.email||'';
+  if(roleNode){
+   roleNode.textContent=role==='owner'?'✦ Владелец сайта':role==='editor'?'✎ Редактор':'❄ Участник';
+   roleNode.classList.toggle('owner',role==='owner');
+   roleNode.classList.toggle('editor',role==='editor');
+  }
+  if(created)created.textContent=user.created_at?new Date(user.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Не указана';
+  modal.classList.add('open');
+  modal.style.setProperty('display','grid','important');
+  modal.style.setProperty('visibility','visible','important');
+  modal.style.setProperty('opacity','1','important');
+  modal.style.setProperty('pointer-events','auto','important');
+  modal.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+ }
+ function closeProfile(){
+  modal.classList.remove('open');
+  modal.style.setProperty('visibility','hidden','important');
+  modal.style.setProperty('opacity','0','important');
+  modal.style.setProperty('pointer-events','none','important');
+  modal.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+ }
+ button.addEventListener('click',openProfile,true);
+ if(close)close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();closeProfile();},true);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeProfile();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeProfile();});
+})();
+</script>
+
 </body>
 </html>
