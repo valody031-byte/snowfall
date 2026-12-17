@@ -2222,11 +2222,17 @@ async function openDirectChat(friendId){
  if(!activeFriendProfile)return;
  const currentView=document.querySelector('.view.active:not(#dmView)');
  if(currentView)dmReturnViewId=currentView.id;
+ // Detach the conversation from the blurred .panel/grid ancestor. Its
+ // backdrop-filter was creating a containing block and collapsing the fixed window.
+ const dmNode=$('dmView');
+ if(!window.dmViewPlaceholder){
+  window.dmViewPlaceholder=document.createComment('direct-chat-position');
+  dmNode.parentNode.insertBefore(window.dmViewPlaceholder,dmNode);
+ }
+ if(dmNode.parentNode!==document.body)document.body.appendChild(dmNode);
  showSection('dmView');
- // Keep the chat list visible behind the conversation; the DM opens in the
- // unused workspace to its right instead of replacing the whole inbox.
  if(window.matchMedia('(min-width: 701px)').matches)$('inboxView').classList.add('active');
- $('dmView').classList.add('dm-floating-window');
+ dmNode.classList.add('dm-floating-window');
  $('dmView').setAttribute('role','dialog');
  $('dmView').setAttribute('aria-modal','false');
  $('navChats').classList.add('active');
@@ -3094,7 +3100,7 @@ function initMessengerCanvas(){
 function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let saved={enabled:true,style:'tree-snow'};try{saved={...saved,...JSON.parse(storageGet(KEY)||'{}')}}catch{}const toggle=$('winterToggle'),select=$('winterStyle'),layer=$('snowDecor');const apply=()=>{try{storageSet(KEY,JSON.stringify({enabled:toggle.checked,style:select.value}))}catch{}document.documentElement.classList.toggle('inbox-winter-off',!toggle.checked);document.documentElement.dataset.inboxTheme=toggle.checked?select.value:'clean';};toggle.checked=saved.enabled!==false;select.value=['tree-snow','snow','clean','night'].includes(saved.style)?saved.style:'tree-snow';for(let i=0;i<(matchMedia('(max-width:700px)').matches?8:18);i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['❄','✦','❅','·'][i%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(10+Math.random()*17)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',((Math.random()-.5)*130)+'px');layer.appendChild(f);}toggle.addEventListener('change',apply);select.addEventListener('change',()=>{if(select.value==='clean')toggle.checked=true;apply();});apply();}
 $('chatSearch').addEventListener('input',e=>{inboxSearchText=e.target.value;renderInbox();});
 $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('friendIdInput').scrollIntoView({behavior:'smooth',block:'center'});toast('Добавь друга по его постоянному ID.');});
-$('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;$('dmView').classList.remove('dm-floating-window');$('dmView').removeAttribute('role');$('dmView').removeAttribute('aria-modal');showSection(dmReturnViewId||'inboxView');});
+$('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;const dm=$('dmView');dm.classList.remove('dm-floating-window');dm.removeAttribute('role');dm.removeAttribute('aria-modal');if(window.dmViewPlaceholder?.parentNode)window.dmViewPlaceholder.parentNode.insertBefore(dm,window.dmViewPlaceholder);showSection(dmReturnViewId||'inboxView');});
 $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
  // Realtime is primary; quiet polling is fallback. The signature check prevents redraws if nothing changed.
@@ -4562,32 +4568,30 @@ html[data-ui-mode="light"] body #community #socialNav .frienditem{background:#f5
 </style>
 
 <style id="snow-floating-direct-chat">
-/* Desktop: keep the chat list in its column and open the actual conversation
-   in the large empty workspace to the right, matching the provided layout. */
-@media(min-width:1051px){
- #community #dmView.dm-floating-window{
-  display:flex!important;position:fixed!important;
-  z-index:1200!important;top:7vh!important;bottom:7vh!important;
-  left:clamp(440px,39vw,680px)!important;right:3.5vw!important;
-  width:auto!important;min-width:0!important;max-width:none!important;
-  height:auto!important;max-height:none!important;min-height:480px!important;
-  margin:0!important;padding:clamp(18px,2vw,30px)!important;
-  overflow:hidden!important;flex-direction:column!important;
-  border:1px solid rgba(145,205,240,.32)!important;border-radius:22px!important;
-  box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 0 1px rgba(180,225,255,.07)!important;
-  background:linear-gradient(155deg,#142b40 0%,#0d1d2d 100%)!important;
- }
- #community #inboxView.view.active{display:block!important;position:relative!important;z-index:2!important;width:100%!important;max-width:100%!important}
- #community #dmView.dm-floating-window .dmstream{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overscroll-behavior:contain!important}
- #community #dmView.dm-floating-window .dmhead,
- #community #dmView.dm-floating-window #dmForm,
- #community #dmView.dm-floating-window #dmStatus{flex:0 0 auto!important}
- #community #dmView.dm-floating-window #dmBack{width:38px!important;height:38px!important;border-radius:12px!important;background:#29465e!important;color:#eff8ff!important;border:1px solid #54738b!important}
+/* The DM is portalled to body so blur/overflow on the app panels cannot clip it. */
+body>#dmView.dm-floating-window{
+ display:flex!important;position:fixed!important;z-index:99999!important;
+ top:5vh!important;bottom:5vh!important;
+ left:clamp(620px,38vw,760px)!important;right:3.2vw!important;
+ width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;
+ min-height:0!important;max-height:none!important;margin:0!important;
+ padding:clamp(18px,2vw,30px)!important;box-sizing:border-box!important;
+ flex-direction:column!important;gap:12px!important;overflow:hidden!important;
+ border:1px solid rgba(145,205,240,.38)!important;border-radius:22px!important;
+ box-shadow:0 28px 100px rgba(0,0,0,.62),0 0 0 1px rgba(180,225,255,.08)!important;
+ background:linear-gradient(155deg,#142b40 0%,#0d1d2d 100%)!important;
+ color:#e8f4ff!important;
 }
-@media(min-width:701px) and (max-width:1050px){
- #community #dmView.dm-floating-window{display:flex!important;position:fixed!important;z-index:1200!important;top:7vh!important;left:34vw!important;right:2vw!important;bottom:7vh!important;width:auto!important;min-width:0!important;height:auto!important;max-height:none!important;flex-direction:column!important;overflow:hidden!important;border-radius:20px!important;background:#102438!important}
+body>#dmView.dm-floating-window .dmhead{flex:0 0 auto!important;min-width:0!important}
+body>#dmView.dm-floating-window .dmstream{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+body>#dmView.dm-floating-window #dmForm{display:flex!important;flex:0 0 auto!important;width:100%!important;min-width:0!important}
+body>#dmView.dm-floating-window #dmInput{flex:1 1 auto!important;min-width:0!important}
+body>#dmView.dm-floating-window #dmStatus{flex:0 0 auto!important}
+body>#dmView.dm-floating-window #dmBack{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:12px!important;background:#29465e!important;color:#eff8ff!important;border:1px solid #54738b!important}
+@media(min-width:701px) and (max-width:1100px){
+ body>#dmView.dm-floating-window{left:42vw!important;right:2vw!important}
 }
 @media(max-width:700px){
- #community #dmView.dm-floating-window{display:flex!important;position:fixed!important;z-index:1200!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;max-width:none!important;max-height:none!important;min-height:0!important;border:0!important;border-radius:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important;flex-direction:column!important;background:linear-gradient(155deg,#142b40 0%,#0d1d2d 100%)!important}
+ body>#dmView.dm-floating-window{inset:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;max-width:none!important;max-height:none!important;min-height:0!important;border:0!important;border-radius:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important}
 }
 </style>
