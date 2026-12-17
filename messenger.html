@@ -1481,24 +1481,58 @@ let messageReactions={};
 function renderMessageReactions(messageId){
  const entries=messageReactions[String(messageId)]||[];
  const choices=['🔥','😂','❤️','❄️'];
- return '<div class="message-reactions" aria-label="Реакции">'+choices.map(emoji=>{const users=entries.filter(x=>x.emoji===emoji);const mine=users.some(x=>x.user_id===user.id);return '<button type="button" class="message-reaction'+(mine?' active':'')+'" data-message-reaction="'+esc(messageId)+'" data-reaction-emoji="'+emoji+'" aria-label="Реакция '+emoji+'" aria-pressed="'+(mine?'true':'false')+'">'+emoji+' <span>'+users.length+'</span></button>';}).join('')+'</div>';
+ return '<div class="message-reactions" aria-label="Реакции">'+choices.map(emoji=>{
+  const users=entries.filter(x=>x.emoji===emoji);
+  const mine=users.some(x=>String(x.user_id)===String(user.id));
+  const count=users.length;
+  return '<button type="button" class="message-reaction'+(mine?' active':'')+'" data-message-reaction="'+esc(messageId)+'" data-reaction-emoji="'+emoji+'" aria-label="'+emoji+': '+count+'" aria-pressed="'+(mine?'true':'false')+'">'+emoji+' <span data-reaction-count="'+emoji+'">'+count+'</span></button>';
+ }).join('')+'</div>';
 }
 async function loadMessageReactions(rows){
- const ids=(rows||[]).map(m=>String(m.id)).filter(Boolean);messageReactions={};if(!ids.length||!user)return;
- try{const {data,error}=await sb.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(error)throw error;(data||[]).forEach(item=>{const id=String(item.message_id);(messageReactions[id]||(messageReactions[id]=[])).push(item);});}
- catch(error){console.warn('Message reactions are unavailable; run snow-message-reactions.sql:',error.message||error);}
+ const ids=[...new Set((rows||[]).map(m=>String(m.id)).filter(Boolean))];
+ if(!user)return false;
+ if(!ids.length){messageReactions={};return true;}
+ const loaded={};
+ try{
+  for(let i=0;i<ids.length;i+=40){
+   const chunk=ids.slice(i,i+40);
+   const {data,error}=await sb.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',chunk);
+   if(error)throw error;
+   (data||[]).forEach(item=>{
+    const id=String(item.message_id);
+    (loaded[id]||(loaded[id]=[])).push(item);
+   });
+  }
+  messageReactions=loaded;
+  return true;
+ }catch(error){
+  console.error('Message reactions could not be loaded:',error);
+  return false;
+ }
 }
 async function toggleMessageReaction(messageId,emoji,button){
  if(!user||!['🔥','😂','❤️','❄️'].includes(emoji))return;
  button.disabled=true;
  try{
-  const existing=(messageReactions[String(messageId)]||[]).find(x=>x.user_id===user.id);
+  const id=String(messageId);
+  const existing=(messageReactions[id]||[]).find(x=>String(x.user_id)===String(user.id));
   let result;
-  if(existing&&existing.emoji===emoji){result=await sb.from('community_message_reactions').delete().eq('message_id',String(messageId)).eq('user_id',user.id);}
-  else{result=await sb.from('community_message_reactions').upsert({message_id:String(messageId),user_id:user.id,emoji},{onConflict:'message_id,user_id'});}
+  if(existing&&existing.emoji===emoji){
+   result=await sb.from('community_message_reactions').delete().eq('message_id',id).eq('user_id',user.id);
+  }else if(existing){
+   result=await sb.from('community_message_reactions').update({emoji}).eq('message_id',id).eq('user_id',user.id);
+  }else{
+   result=await sb.from('community_message_reactions').insert({message_id:id,user_id:user.id,emoji});
+  }
   if(result.error)throw result.error;
-  await loadMessageReactions(lastMessageRows||[]);renderMessages(lastMessageRows||[]);
- }catch(error){console.error('Message reaction failed:',error);toast('Не удалось поставить реакцию. Проверь, что SQL для реакций выполнен.');button.disabled=false;}
+  const refreshed=await loadMessageReactions(lastMessageRows||[]);
+  if(!refreshed)throw new Error('Не удалось перечитать реакции после сохранения');
+  renderMessages(lastMessageRows||[]);
+ }catch(error){
+  console.error('Message reaction failed:',error);
+  toast('Реакция не сохранилась: '+(error.message||'проверь SQL и права Supabase'));
+  button.disabled=false;
+ }
 }
 function renderMessages(rows){
  const box=$('messages');
@@ -2036,6 +2070,7 @@ async function uploadAvatar(){
   toast('Фото профиля обновлено!');
  }catch(error){console.warn('Avatar upload:',error);toast(error?.message||'Не удалось обработать фото профиля.');}
 }
+let reactionRefreshTimer=null;
 let messagesLoading=false,messagesReloadQueued=false,lastMessageFetchSignature="";
 let pendingChatRefresh=false;
  function setChatStatus(message,retry=false){const label=$('chatStatusText');if(label)label.textContent=message;const button=$('retryChatButton');if(button)button.hidden=!retry;}
@@ -2402,7 +2437,7 @@ function subscribe(){
  if(feedChannel)sb.removeChannel(feedChannel);
  if(inboxChannel)sb.removeChannel(inboxChannel);
  inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).on('postgres_changes',{event:'*',schema:'public',table:'community_friend_requests'},payload=>{const row=payload.new||payload.old;if(row&&(row.requester_id===user.id||row.addressee_id===user.id)){loadSocial().then(loadInbox);}}).subscribe();
- messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>{if(chatRefreshTimer)clearTimeout(chatRefreshTimer);chatRefreshTimer=setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},650);}).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(historyRows.length)decorateMessages(historyRows);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Связь Realtime недоступна — чат обновляется автоматически.',false);}});
+ messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>{if(chatRefreshTimer)clearTimeout(chatRefreshTimer);chatRefreshTimer=setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},650);}).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(reactionRefreshTimer)clearTimeout(reactionRefreshTimer);reactionRefreshTimer=setTimeout(async()=>{if(user&&document.visibilityState!=='hidden'){const ok=await loadMessageReactions(lastMessageRows||[]);if(ok)renderMessages(lastMessageRows||[]);}},250);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Связь Realtime недоступна — чат обновляется автоматически.',false);}});
   feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
 }
 function updateAccountCard(u){
