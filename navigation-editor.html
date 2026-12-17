@@ -1,25 +1,121 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071426"><title>Навигация — SNOW WORLD</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--line:#8ccfff35;--text:#eff8ff;--muted:#9bb6ce}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0,#17456b,transparent 45%),linear-gradient(145deg,#020914,#0a1e35);color:var(--text);font:14px/1.5 system-ui,Arial,sans-serif}.wrap{width:min(900px,calc(100% - 28px));margin:auto;padding:22px 0 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#ffffff0b;color:var(--text);font-weight:800;cursor:pointer;text-decoration:none}.primary{background:linear-gradient(135deg,#dff7ff,#79caff);color:#08233c;border:0}.card{padding:20px;margin:16px 0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#102943ef,#091a30f2)}.muted{color:var(--muted)}h1{font-size:clamp(28px,6vw,42px);margin:25px 0 6px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:var(--muted);font-weight:800}.tabs button.active{background:#83cfff20;color:white;border-color:#83cfff70}.item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:14px;background:#ffffff08}.move{display:flex;flex-direction:column;gap:4px}.move button,.remove{border:1px solid var(--line);border-radius:8px;background:#ffffff0b;color:var(--text);padding:5px 8px;cursor:pointer}.fields{display:grid;grid-template-columns:1fr 1.4fr 70px;gap:8px}.field{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#06182b;color:var(--text);font:inherit}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:16px;align-items:start}.editor-pane,.preview-pane{min-width:0}.preview-pane{position:sticky;top:14px}.preview-shell{min-height:330px;padding:18px;border:1px solid #8ccfff45;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#1d5277 0,transparent 58%),linear-gradient(145deg,#071426,#102b46);overflow:hidden}.preview-brand{font-weight:950;letter-spacing:1.5px;margin-bottom:24px}.preview-nav{display:flex;gap:7px;flex-wrap:wrap;padding:10px;border:1px solid #8ccfff35;border-radius:14px;background:#ffffff0b}.preview-link{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff0b;color:#eaf7ff;font-size:12px;font-weight:750}.preview-bottom{display:flex;justify-content:space-around;gap:6px;margin-top:110px;padding:12px 5px;border:1px solid #8ccfff35;border-radius:15px;background:#071426cc}.preview-bottom span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#eaf7ff}.preview-bottom b{font-size:18px}.preview-tabs{display:none;gap:8px;margin:14px 0}.preview-tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:var(--muted);font-weight:800}.preview-tabs button.active{background:#83cfff20;color:white;border-color:#83cfff70}.dirty{color:#8bd5ff;font-size:12px;margin-top:8px}@media(max-width:760px){.workspace{grid-template-columns:1fr}.preview-pane{position:static}.preview-tabs{display:flex}.workspace.mobile-editor .preview-pane{display:none}.workspace.mobile-preview .editor-pane{display:none}.preview-shell{min-height:300px}}.status{min-height:22px;margin-top:12px;color:#bce9ff;font-size:13px}@media(max-width:580px){.fields{grid-template-columns:1fr 1fr}.fields .iconfield{grid-column:1/-1}.item{grid-template-columns:34px minmax(0,1fr) auto;padding:8px}.remove{font-size:11px}}
-</style></head><body><main class="wrap"><div class="top"><b>❄ SNOW WORLD · НАВИГАЦИЯ</b><a class="btn" href="site-editor.html">← В редактор дизайна</a></div><h1>Редактор вкладок</h1><p class="muted">Передвигай пункты стрелками, меняй подписи и ссылки. Изменения появятся на сайте после публикации.</p>
-<div class="tabs"><button class="active" data-list="main">Верхнее меню</button><button data-list="bottom">Нижние кнопки</button></div>
-<div class="preview-tabs"><button class="active" data-pane="editor">✎ Редактор</button><button data-pane="preview">◉ Результат</button></div><div class="workspace mobile-editor" id="workspace"><section class="card editor-pane"><h2>Настройка вкладок</h2><div id="list"></div><div class="actions"><button class="btn" id="add">＋ Добавить вкладку</button><button class="btn primary" id="save">Сохранить и опубликовать</button></div><div class="dirty" id="dirty">Изменения пока не сохранены</div><div class="status" id="status" role="status"></div></section><section class="card preview-pane"><h2>Предпросмотр результата</h2><p class="muted">Так будет выглядеть навигация после публикации. Изменения отображаются сразу и пока не затрагивают сайт.</p><div class="preview-shell"><div class="preview-brand">❄ SNOW WORLD</div><div class="preview-nav" id="previewMain"></div><div class="preview-bottom" id="previewBottom"></div></div><p class="muted" style="font-size:12px;margin-bottom:0">Это предварительный макет. На сайте изменения появятся только после нажатия «Сохранить и опубликовать».</p></section></div></main>
-<script>
+:root{color-scheme:dark;--line:#8dcfff30;--text:#f2f8ff;--muted:#91abc4;--cyan:#8bd8ff;--panel:#0b1c30}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -5%,#1a527b 0,transparent 38%),radial-gradient(ellipse at 100% 30%,#102d50 0,transparent 42%),#030b17;color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+.wrap{width:min(1180px,calc(100% - 30px));margin:auto;padding:22px 0 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:13px;font-weight:950;letter-spacing:1.7px;color:#d9f2ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:13px;padding:11px 15px;background:#ffffff08;color:var(--text);font-weight:800;cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{border-color:#8bd8ff80;background:#8bd8ff12;transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#e3f8ff,#79caff);color:#08233c;border:0;box-shadow:0 8px 28px #55bfff25}
+.danger{color:#ffb5bf}
+.hero{padding:38px 0 24px;display:flex;justify-content:space-between;align-items:end;gap:18px}
+.eyebrow{color:#8bd8ff;font-size:11px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-1.5px;margin:10px 0}
+.hero p,.muted{color:var(--muted);max-width:660px;margin:0}
+.hero-mark{font-size:54px;opacity:.8;filter:drop-shadow(0 0 24px #76caff70)}
+.switcher{display:flex;gap:8px;padding:5px;border:1px solid var(--line);border-radius:15px;background:#07182b;width:max-content;max-width:100%;margin:10px 0 18px}
+.switcher button,.preview-tabs button{border:0;border-radius:11px;padding:10px 15px;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.switcher button.active,.preview-tabs button.active{background:linear-gradient(135deg,#dff7ff,#79caff);color:#08233c}
+.workspace{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(340px,.98fr);gap:16px;align-items:start}
+.card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(150deg,#102943eF,#07182cf5);box-shadow:0 18px 60px #0003}
+.card-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 4px}.count{border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:#bce9ff;font-size:11px;font-weight:800;white-space:nowrap}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:38px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:12px;border:1px solid #8dcfff24;border-radius:16px;background:#ffffff06;transition:.2s}
+.item:focus-within{border-color:#8bd8ff80;background:#8bd8ff0b}
+.move{display:grid;gap:5px}.move button,.remove{width:32px;height:30px;border:1px solid var(--line);border-radius:9px;background:#ffffff08;color:#d9efff;cursor:pointer;font-weight:900}
+.move button:disabled{opacity:.25;cursor:default}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:7px}
+.field{width:100%;min-width:0;padding:10px 11px;border:1px solid #8dcfff2b;border-radius:10px;background:#041326;color:var(--text);font:inherit;outline:none}
+.field:focus{border-color:#8bd8ff;box-shadow:0 0 0 3px #8bd8ff18}
+.label-field{grid-column:1/-1;font-weight:800;font-size:14px}
+.link-field{font-size:12px;color:#b7cbe0}
+.icon-field{text-align:center;font-size:18px}
+.remove{color:#ffb5bf;font-size:16px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.dirty{margin-top:13px;color:#ffd18b;font-size:12px;min-height:18px}
+.status{min-height:22px;margin-top:8px;color:#bce9ff;font-size:13px}
+.preview-pane{position:sticky;top:14px}
+.preview-stage{min-height:370px;padding:18px;border:1px solid #8ccfff3c;border-radius:17px;background:radial-gradient(ellipse at 50% 0,#1b4b70 0,transparent 57%),linear-gradient(145deg,#071426,#102b46);overflow:hidden}
+.preview-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:25px}
+.preview-brand{font-size:13px;font-weight:950;letter-spacing:1.5px}.preview-avatar{width:28px;height:28px;display:grid;place-items:center;border:1px solid #8bd8ff55;border-radius:50%;color:#bceaff}
+.preview-nav{display:flex;gap:7px;flex-wrap:wrap;padding:10px;border:1px solid #8ccfff35;border-radius:14px;background:#ffffff09}
+.preview-link{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff0b;color:#eaf7ff;font-size:12px;font-weight:750}
+.preview-link.active{background:#8bd8ff25;outline:1px solid #8bd8ff50}
+.preview-bottom{display:flex;justify-content:space-around;gap:5px;margin-top:100px;padding:12px 5px;border:1px solid #8ccfff35;border-radius:15px;background:#071426d9}
+.preview-bottom span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:10px;color:#eaf7ff}.preview-bottom b{font-size:18px}
+.preview-note{font-size:11px;color:var(--muted);margin:12px 0 0}
+.preview-tabs{display:none;gap:8px;margin:12px 0}
+.preview-tabs button{flex:1;border:1px solid var(--line)}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.preview-pane{position:static}.preview-tabs{display:flex}.workspace.mobile-editor .preview-pane{display:none}.workspace.mobile-preview .editor-pane{display:none}.hero-mark{display:none}}
+@media(max-width:520px){.wrap{width:min(100% - 20px,1180px);padding-top:14px}.hero{padding:28px 0 18px}.card{padding:14px}.item{grid-template-columns:31px minmax(0,1fr) 31px;padding:9px;gap:7px}.move button,.remove{width:29px;height:28px}.fields{grid-template-columns:minmax(0,1fr) 56px}.switcher{width:100%}.switcher button{flex:1;padding:10px 8px}.preview-stage{min-height:330px}}
+</style></head><body><main class="wrap">
+<div class="top"><div class="brand">❄ SNOW WORLD <span style="color:#7297b5">/ NAVIGATION STUDIO</span></div><a class="btn" href="site-editor.html">← Старый редактор дизайна</a></div>
+<header class="hero"><div><div class="eyebrow">НАСТРОЙКА КНОПОК САЙТА</div><h1>Твоя навигация.<br><span style="color:#8bd8ff">Твои правила.</span></h1><p>Меняй названия кнопок, их порядок, иконки и ссылки. Сначала посмотри результат — сайт изменится только после сохранения.</p></div><div class="hero-mark">✧</div></header>
+<div class="switcher"><button class="active" data-list="main">Верхнее меню</button><button data-list="bottom">Нижняя панель</button></div>
+<div class="preview-tabs"><button class="active" data-pane="editor">✎ Настройка</button><button data-pane="preview">◉ Как будет выглядеть</button></div>
+<div class="workspace mobile-editor" id="workspace">
+<section class="card editor-pane"><div class="card-head"><div><h2>Кнопки навигации</h2><p class="muted" style="font-size:12px">Нажми на название и введи свой текст.</p></div><span class="count" id="count">0 кнопок</span></div><div class="list" id="list"></div><div class="actions"><button class="btn" id="add">＋ Добавить кнопку</button><button class="btn primary" id="save">Сохранить изменения</button><button class="btn danger" id="discard">Отменить всё</button></div><div class="dirty" id="dirty">Есть несохранённые изменения</div><div class="status" id="status" role="status"></div></section>
+<section class="card preview-pane"><div class="card-head"><div><h2>Предпросмотр сайта</h2><p class="muted" style="font-size:12px">Обновляется сразу при редактировании.</p></div><span class="count">LIVE PREVIEW</span></div><div class="preview-stage"><div class="preview-topline"><div class="preview-brand">❄ SNOWATMOSFER</div><div class="preview-avatar">✦</div></div><div class="preview-nav" id="previewMain"></div><div class="preview-bottom" id="previewBottom"></div></div><p class="preview-note">Предпросмотр условный. Он показывает подписи, порядок и иконки. Нажатие «Сохранить изменения» применит их на сайте.</p></section>
+</div></main><script>
 (()=>{'use strict';
-const URL='https://veymprtsfnrhbfkcuhcs.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo'; 
+const URL='https://veymprtsfnrhbfkcuhcs.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let user,settings={},current='main',lists={main:[],bottom:[]};
-const defaults={main:[['home','Главная','#','⌂'],['games','Игры','#games','🎮'],['community','Сообщество','messenger.html','💬'],['world','Зимний мир','winter-world.html','❄'],['download','Скачать','#download','↓'],['features','Платформа','#features','✦'],['news','Новости и идеи','#community','▤']],bottom:[['home','Главная','#','⌂'],['games','Игры','#games','🎮'],['chat','Чат','messenger.html','💬'],['world','Мир','winter-world.html','❄'],['download','Скачать','#download','↓']]};
+const $=id=>document.getElementById(id);
+const defaults={main:[['home','Главная','#','⌂'],['games','Игры','#games','🎮'],['community','Сообщество','messenger.html','💬'],['snowworld','🎮 SNOW WORLD','messenger.html#snow-world','🎮'],['world','Зимний мир','winter-world.html','❄'],['download','Скачать','#download','↓'],['features','Платформа','#features','✦'],['news','Новости и идеи','#community','▤']],bottom:[['home','Главная','#','⌂'],['games','Игры','#games','🎮'],['chat','Чат','messenger.html','💬'],['world','Мир','winter-world.html','❄'],['download','Скачать','#download','↓']]};
+let user=null,settings={},current='main',lists={main:[],bottom:[]},saved={main:[],bottom:[]},dirty=false;
+const clone=x=>JSON.parse(JSON.stringify(x));
 function status(t){$('status').textContent=t}
-function render(){const arr=lists[current];$('list').innerHTML='';arr.forEach((it,i)=>{const row=document.createElement('div');row.className='item';row.innerHTML='<div class="move"><button type="button" data-up="'+i+'" aria-label="Вверх">↑</button><button type="button" data-down="'+i+'" aria-label="Вниз">↓</button></div><div class="fields"><input class="field" data-field="label" data-i="'+i+'" maxlength="35" placeholder="Название"><input class="field" data-field="href" data-i="'+i+'" maxlength="180" placeholder="Ссылка"><input class="field iconfield" data-field="icon" data-i="'+i+'" maxlength="4" placeholder="Иконка"></div><button class="remove" data-remove="'+i+'">Удалить</button>';row.querySelector('[data-field="label"]').value=it.label;row.querySelector('[data-field="href"]').value=it.href;row.querySelector('[data-field="icon"]').value=it.icon||'';$('list').appendChild(row)});renderPreview()}
+function setDirty(v){dirty=v;$('dirty').textContent=v?'● Есть несохранённые изменения — сайт пока не менялся':'✓ Все изменения сохранены';$('dirty').style.color=v?'#ffd18b':'#9be7bd';}
+function renderPreview(){
+ const main=$('previewMain'),bottom=$('previewBottom');main.replaceChildren();bottom.replaceChildren();
+ const add=(parent,item,index,small)=>{const el=document.createElement(small?'span':'span');if(!small)el.className='preview-link'+(index===0?' active':'');const icon=document.createElement(small?'b':'span');icon.textContent=item.icon||'✦';const label=document.createElement(small?'small':'span');label.textContent=item.label||'Без названия';el.append(icon,label);parent.appendChild(el)};
+ lists.main.forEach((x,i)=>add(main,x,i,false));lists.bottom.forEach((x,i)=>add(bottom,x,i,true));
+ if(!lists.main.length)main.textContent='Верхнее меню пустое';if(!lists.bottom.length)bottom.textContent='Нижняя панель пустая';
+}
+function render(){
+ const arr=lists[current],root=$('list');root.replaceChildren();$('count').textContent=arr.length+' кнопок';
+ arr.forEach((it,i)=>{
+  const row=document.createElement('div');row.className='item';
+  const move=document.createElement('div');move.className='move';
+  const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.title='Передвинуть выше';up.dataset.move='up';up.dataset.i=i;
+  const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===arr.length-1;down.title='Передвинуть ниже';down.dataset.move='down';down.dataset.i=i;move.append(up,down);
+  const fields=document.createElement('div');fields.className='fields';
+  const label=document.createElement('input');label.className='field label-field';label.maxLength=35;label.placeholder='Название кнопки';label.value=it.label;label.dataset.field='label';label.dataset.i=i;label.setAttribute('aria-label','Название кнопки');
+  const href=document.createElement('input');href.className='field link-field';href.maxLength=180;href.placeholder='Ссылка';href.value=it.href;href.dataset.field='href';href.dataset.i=i;href.setAttribute('aria-label','Ссылка кнопки');
+  const icon=document.createElement('input');icon.className='field icon-field';icon.maxLength=5;icon.placeholder='✦';icon.value=it.icon||'';icon.dataset.field='icon';icon.dataset.i=i;icon.setAttribute('aria-label','Иконка кнопки');
+  fields.append(label,href,icon);
+  const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='×';remove.title='Удалить кнопку';remove.dataset.remove=i;
+  row.append(move,fields,remove);root.appendChild(row);
+ });
+ renderPreview();
+}
+function markChanged(){setDirty(true);renderPreview();status('Предпросмотр обновлён. Чтобы применить изменения, нажми «Сохранить изменения».')}
 function update(){document.querySelectorAll('[data-list]').forEach(b=>b.classList.toggle('active',b.dataset.list===current));render()}
-document.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{current=b.dataset.list;update()});document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{const mode=b.dataset.pane;$('workspace').classList.toggle('mobile-editor',mode==='editor');$('workspace').classList.toggle('mobile-preview',mode==='preview');document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x===b))});
-$('list').addEventListener('input',e=>{const f=e.target;if(!f.dataset.field)return;lists[current][+f.dataset.i][f.dataset.field]=f.value;changed();renderPreview()});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let i;if(b.dataset.up!==undefined){i=+b.dataset.up;if(i>0)[lists[current][i-1],lists[current][i]]=[lists[current][i],lists[current][i-1]]}else if(b.dataset.down!==undefined){i=+b.dataset.down;if(i<lists[current].length-1)[lists[current][i+1],lists[current][i]]=[lists[current][i],lists[current][i+1]]}else if(b.dataset.remove!==undefined){lists[current].splice(+b.dataset.remove,1)}changed();render()});
-$('add').onclick=()=>{lists[current].push({key:'custom-'+Date.now(),label:'Новая вкладка',href:'#',icon:'✦'});changed();render()};
-async function boot(){const {data,error}=await sb.auth.getSession();if(error||!data.session){status('Сначала войди в аккаунт.');return}user=data.session.user;const role=String(user.app_metadata?.role||'').toLowerCase();if(!['owner','ic'].includes(role)){status('Доступ только для владельца и IC.');return}const {data:row,error:e}=await sb.from('snow_site_settings').select('settings').eq('id',1).maybeSingle();if(e){status('Не удалось загрузить настройки: '+e.message);return}settings=row?.settings||{};for(const k of ['main','bottom']){const saved=settings.navigation?.[k];lists[k]=(Array.isArray(saved)?saved:defaults[k].map(a=>({key:a[0],label:a[1],href:a[2],icon:a[3]}))).map((x,i)=>({key:x.key||k+'-'+i,label:x.label||'',href:x.href||'#',icon:x.icon||'✦'}))}update()}
-$('save').onclick=async()=>{if(!user){status('Нет доступа: войди в аккаунт.');return}const b=$('save');b.disabled=true;status('Сохраняем…');try{const navigation={main:lists.main.map(x=>({...x})),bottom:lists.bottom.map(x=>({...x}))};const payload={...settings,navigation};const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:payload,updated_by:user.id},{onConflict:'id'});if(error)throw error;settings=payload;dirty=false;$('dirty').textContent='✓ Все изменения сохранены';$('dirty').style.color='#9be7bd';status('Сохранено. Обнови главную страницу, чтобы увидеть изменения.')}catch(e){status('Ошибка сохранения: '+(e.message||e))}finally{b.disabled=false}};
+document.querySelectorAll('[data-list]').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.list;update()}));
+document.querySelectorAll('[data-pane]').forEach(b=>b.addEventListener('click',()=>{const mode=b.dataset.pane;$('workspace').classList.toggle('mobile-editor',mode==='editor');$('workspace').classList.toggle('mobile-preview',mode==='preview');document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x===b))}));
+$('list').addEventListener('input',e=>{const f=e.target;if(!f.dataset.field)return;lists[current][+f.dataset.i][f.dataset.field]=f.value;markChanged()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.move){const i=+b.dataset.i,j=i+(b.dataset.move==='up'?-1:1);if(j>=0&&j<lists[current].length)[lists[current][i],lists[current][j]]=[lists[current][j],lists[current][i]];markChanged();render()}else if(b.dataset.remove!==undefined){lists[current].splice(+b.dataset.remove,1);markChanged();render()}});
+$('add').onclick=()=>{lists[current].push({key:'custom-'+Date.now(),label:'Новая кнопка',href:'#',icon:'✦'});markChanged();render()};
+$('discard').onclick=()=>{if(!dirty)return;lists=clone(saved);setDirty(false);render();status('Все несохранённые изменения отменены.')};
+async function boot(){
+ const {data,error}=await sb.auth.getSession();if(error||!data.session){status('Сначала войди в аккаунт.');return}
+ user=data.session.user;const role=String(user.app_metadata?.role||'').toLowerCase();if(!['owner','ic'].includes(role)){status('Доступ только для владельца и IC.');return}
+ const {data:row,error:e}=await sb.from('snow_site_settings').select('settings').eq('id',1).maybeSingle();if(e){status('Не удалось загрузить настройки: '+e.message);return}
+ settings=row?.settings||{};
+ for(const k of ['main','bottom']){const source=Array.isArray(settings.navigation?.[k])?settings.navigation[k]:defaults[k].map(a=>({key:a[0],label:a[1],href:a[2],icon:a[3]}));lists[k]=source.map((x,i)=>({key:x.key||k+'-'+i,label:x.label||'',href:x.href||'#',icon:x.icon||'✦'}))}
+ saved=clone(lists);setDirty(false);update();status('Настройки загружены. Меняй кнопки и смотри результат справа.')
+}
+$('save').onclick=async()=>{
+ if(!user){status('Нет доступа: войди в аккаунт.');return}if(!dirty){status('Нет новых изменений для сохранения.');return}
+ const b=$('save');b.disabled=true;status('Сохраняем…');
+ try{const navigation={main:lists.main.map(x=>({...x})),bottom:lists.bottom.map(x=>({...x}))};const payload={...settings,navigation};const {error}=await sb.from('snow_site_settings').upsert({id:1,settings:payload,updated_by:user.id},{onConflict:'id'});if(error)throw error;settings=payload;saved=clone(lists);setDirty(false);status('Сохранено! Обнови сайт, чтобы увидеть новую навигацию.')}
+ catch(e){status('Ошибка сохранения: '+(e.message||e))}
+ finally{b.disabled=false}
+};
 boot().catch(e=>status('Ошибка: '+e.message));
 })();
 </script></body></html>
