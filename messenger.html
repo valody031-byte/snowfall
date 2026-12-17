@@ -2520,6 +2520,19 @@ async function editCommunityMessage(id){
  }
 }
 window.editCommunityMessage=editCommunityMessage;
+
+// Reliable edit action: handle it directly inside the message list's lexical scope.
+document.getElementById('messages')?.addEventListener('click',event=>{
+ const editButton=event.target.closest('[data-edit-message]');
+ if(!editButton)return;
+ event.preventDefault();
+ event.stopPropagation();
+ event.stopImmediatePropagation();
+ const messageId=editButton.getAttribute('data-edit-message');
+ editCommunityMessage(messageId);
+ document.querySelectorAll('#messages .message-action-menu').forEach(menu=>menu.hidden=true);
+ document.querySelectorAll('#messages [data-message-menu-toggle]').forEach(button=>button.setAttribute('aria-expanded','false'));
+});
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
  if(!confirm('Удалить это сообщение для всех участников?'))return;
