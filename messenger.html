@@ -2811,10 +2811,14 @@ async function enter(u){
  // При входе открываем главный раздел «Общий чат», а не список личных переписок.
  showSection('chat');
  setChatStatus('Подключаем общий чат…',false);
- // Показываем интерфейс сразу: медленные запросы не блокируют кнопки и разделы.
+ // Подтверждаем восстановление сессии перед первым чтением истории.
+ try{await sb.auth.getSession();}catch(e){console.warn('Auth session check:',e);}
  try{subscribe();}catch(e){console.warn('Realtime:',e);}
  try{startCallSignaling();}catch(e){console.warn('Calls:',e);}
+ // Первичная загрузка выполняется независимо от отправки сообщений.
+ const initialChatLoad=()=>{if(!user||document.visibilityState==='hidden')return;if($('messages')?.dataset.hasRendered!=='1'||!lastMessageRows?.length)loadMessages().catch(e=>console.error('Initial messages:',e));};
  loadMessages().catch(e=>{console.error('Messages:',e);setChatStatus('Не удалось загрузить сообщения: '+(e.message||'ошибка'),true);});
+ [900,2200,4800].forEach(delay=>setTimeout(initialChatLoad,delay));
  // На телефонах не запускаем все тяжёлые разделы одновременно с чатом.
  setTimeout(()=>{if(user)loadSocial().catch(e=>{console.error('Friends:',e);$('friendStatus').textContent='Не удалось загрузить друзей: '+(e.message||'ошибка');});},1200);
  setTimeout(()=>{if(user)loadMyStatus().catch(e=>console.warn('Status:',e));},2200);
@@ -3474,6 +3478,23 @@ startLocalPresence();
    closeMessageMenus(menu);
    menu.hidden=!willOpen;
    toggle.setAttribute('aria-expanded',willOpen?'true':'false');
+   if(willOpen){
+    // Position the menu against the viewport so the lower actions (including Delete)
+    // are never clipped by the scrollable message list.
+    menu.style.setProperty('position','fixed','important');
+    menu.style.setProperty('right','auto','important');
+    menu.style.setProperty('left','0px','important');
+    menu.style.setProperty('top','0px','important');
+    menu.style.setProperty('z-index','10000','important');
+    requestAnimationFrame(()=>{
+     const r=toggle.getBoundingClientRect(),m=menu.getBoundingClientRect(),pad=10;
+     const left=Math.max(pad,Math.min(window.innerWidth-m.width-pad,r.right-m.width));
+     const below=window.innerHeight-r.bottom-pad;
+     const top=below>=m.height+8?r.bottom+5:Math.max(pad,r.top-m.height-5);
+     menu.style.setProperty('left',left+'px','important');
+     menu.style.setProperty('top',top+'px','important');
+    });
+   }
    return;
   }
   const edit=event.target.closest('[data-edit-message]');
@@ -4536,4 +4557,12 @@ html[data-ui-mode="light"] body #community #socialNav .navbtn{background:transpa
 html[data-ui-mode="light"] body #community #socialNav .navbtn.active,
 html[data-ui-mode="light"] body #community #socialNav .navbtn:hover{background:#d9effd!important;color:#124b70!important;border-color:#9bcce8!important}
 html[data-ui-mode="light"] body #community #socialNav .frienditem{background:#f5fbff!important;color:#23465f!important;border-color:#c5e3f5!important}
+</style>
+
+<style id="snow-message-menu-viewport-fix">
+#messages .msg,#messages .bubble,#messages .message-tools{overflow:visible!important}
+#messages .message-action-menu{position:fixed!important;right:auto!important;left:0;top:0;z-index:10000!important;min-width:210px!important;max-width:min(260px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+#messages .message-action-menu[hidden]{display:none!important}
+#messages .message-menu-item{white-space:normal!important;min-height:40px!important;font-size:13px!important}
+#messages .message-menu-item.danger{display:flex!important;color:#ff9eaa!important;font-weight:800!important}
 </style>
