@@ -3323,13 +3323,20 @@ function initMessengerExtras(){
  applyUiMode(storageGet(uiModeKey)||'light');
  uiMode.addEventListener('change',()=>applyUiMode(uiMode.value));
  quickThemeToggle?.addEventListener('click',()=>applyUiMode(document.documentElement.dataset.uiMode==='dark'?'light':'dark'));
- // Remove the performance shortcut from the messenger's top header.
- const removeTopPerformanceShortcut=()=>{
-  document.querySelectorAll('.top a,.top button,.top [role="button"]').forEach(el=>{
-   if(el!==quickThemeToggle&&/производительност/i.test(el.textContent||''))el.remove();
+ // Remove the unwanted Performance shortcut wherever the shared header renders it.
+ const removePerformanceShortcut=()=>{
+  document.querySelectorAll('a,button,[role="button"]').forEach(el=>{
+   if(el===quickThemeToggle||!el.isConnected)return;
+   const label=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
+   if(/производительност/i.test(label)){
+    const target=el.closest('.nav-item,.nav-link,.top-link')||el;
+    if(target!==quickThemeToggle)target.remove();
+   }
   });
  };
- removeTopPerformanceShortcut();
+ removePerformanceShortcut();
+ const performanceNavObserver=new MutationObserver(()=>removePerformanceShortcut());
+ performanceNavObserver.observe(document.body,{childList:true,subtree:true});
  const placeProfileBesideTheme=()=>{
   const profileButton=document.getElementById('swMessengerProfileOpen');
   const themeButton=document.getElementById('quickThemeToggle');
