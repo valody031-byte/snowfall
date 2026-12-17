@@ -4138,6 +4138,66 @@ html[data-ui-mode="dark"] #community #dmView #dmStatus{color:#9db6c9!important}
  body:has(#chat.active) #community{display:grid!important}
 }
 </style>
+
+<style id="snow-dm-header-composer-layout-fix">
+/* Direct-message header: identity stays left, call controls stay on one line at right. */
+body>#dmView.dm-floating-window .dmhead{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:18px!important;width:100%!important;
+ min-height:74px!important;padding:12px 18px!important;box-sizing:border-box!important;
+}
+body>#dmView.dm-floating-window .dmhead>div:first-child{
+ display:flex!important;flex:1 1 auto!important;align-items:center!important;
+ min-width:0!important;gap:12px!important;
+}
+body>#dmView.dm-floating-window .dm-person{
+ display:flex!important;flex:1 1 auto!important;align-items:center!important;
+ min-width:0!important;gap:12px!important;
+}
+body>#dmView.dm-floating-window .dm-person>div:last-child{min-width:0!important}
+body>#dmView.dm-floating-window #dmAvatar{width:50px!important;height:50px!important;flex:0 0 50px!important}
+body>#dmView.dm-floating-window .dm-call-actions{
+ display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+ flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;
+ gap:9px!important;width:auto!important;min-width:0!important;
+}
+body>#dmView.dm-floating-window .dm-call-actions button{
+ white-space:nowrap!important;overflow-wrap:normal!important;
+ min-height:40px!important;padding:0 15px!important;border-radius:13px!important;
+}
+/* Composer is one horizontal row: voice, expanding input, send. */
+body>#dmView.dm-floating-window #dmForm{
+ display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;
+ grid-template-rows:minmax(48px,auto)!important;align-items:center!important;
+ gap:10px!important;width:100%!important;min-width:0!important;
+ padding:10px 12px!important;box-sizing:border-box!important;
+}
+body>#dmView.dm-floating-window #dmVoiceBtn{
+ grid-column:1!important;grid-row:1!important;width:44px!important;height:44px!important;
+ min-width:44px!important;max-width:44px!important;flex:none!important;margin:0!important;
+}
+body>#dmView.dm-floating-window #dmInput{
+ grid-column:2!important;grid-row:1!important;width:100%!important;
+ min-width:0!important;min-height:48px!important;max-height:120px!important;
+ margin:0!important;box-sizing:border-box!important;resize:vertical!important;
+}
+body>#dmView.dm-floating-window #dmSend{
+ grid-column:3!important;grid-row:1!important;justify-self:end!important;
+ width:auto!important;min-width:112px!important;height:48px!important;
+ min-height:48px!important;white-space:nowrap!important;margin:0!important;
+}
+body>#dmView.dm-floating-window .voice-preview{flex:0 0 auto!important;width:100%!important;box-sizing:border-box!important}
+@media(max-width:700px){
+ body>#dmView.dm-floating-window .dmhead{gap:8px!important;padding:9px!important}
+ body>#dmView.dm-floating-window .dm-call-actions{gap:5px!important}
+ body>#dmView.dm-floating-window .dm-call-actions button{min-width:0!important;padding:0 8px!important;font-size:12px!important}
+ body>#dmView.dm-floating-window #dmAvatar{width:42px!important;height:42px!important;flex-basis:42px!important}
+ body>#dmView.dm-floating-window #dmForm{grid-template-columns:40px minmax(0,1fr) 82px!important;gap:6px!important;padding:7px!important}
+ body>#dmView.dm-floating-window #dmVoiceBtn{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important}
+ body>#dmView.dm-floating-window #dmInput{min-height:42px!important;font-size:14px!important;padding:9px!important}
+ body>#dmView.dm-floating-window #dmSend{min-width:0!important;width:82px!important;height:42px!important;min-height:42px!important;padding:0 7px!important;font-size:11px!important}
+}
+</style>
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
