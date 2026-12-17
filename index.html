@@ -920,6 +920,57 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
 #snow-arcade .sa-leaderboard,#snow-arcade .sa-profile-cloud{flex:1;min-width:220px}#snow-arcade .sa-leaderboard ol{padding-left:22px;color:var(--blue)}#snow-arcade .sa-leaderboard li{padding:4px 0}#snow-arcade .sa-profile-cloud p{color:var(--muted);font-size:12px}
 </style>
 
+
+<style id="snow-mobile-atmosphere-fix">
+/* Mobile polish: contained layouts, calm winter glow, safe-area spacing */
+html{width:100%;max-width:100%;overflow-x:clip;scroll-padding-top:18px}
+body{width:100%;max-width:100%;overflow-x:clip}
+*,*::before,*::after{min-width:0}
+img,video,canvas,svg{max-width:100%}
+.wrap{max-width:100%}
+header{max-width:100%;min-width:0}
+header .brand{min-width:0;white-space:nowrap}
+header .header-actions{min-width:0;display:flex;align-items:center;gap:7px}
+header .auth-btn{max-width:100%;white-space:normal}
+header nav a{overflow-wrap:anywhere}
+section,article,.feature,.game,.download-panel,.cta{min-width:0;max-width:100%}
+@media(max-width:800px){
+ header{position:relative;z-index:30}
+ header.nav-open nav{max-height:min(72svh,520px);overflow-y:auto;overscroll-behavior:contain}
+ header .header-actions{margin-left:auto}
+}
+@media(max-width:600px){
+ .wrap{width:calc(100% - 24px)}
+ header{height:auto;min-height:64px;gap:8px;align-items:center}
+ header .brand{font-size:clamp(11px,3vw,14px);letter-spacing:.7px;gap:7px}
+ header .brandmark{flex:0 0 auto}
+ header .header-actions{gap:5px;flex-wrap:nowrap}
+ header .header-actions .auth-btn:not(#effectsToggle){font-size:10px;padding:8px 9px}
+ header .header-actions #effectsToggle{display:none}
+ header .iconbtn,#menu{flex:0 0 auto}
+ .hero{padding-top:38px;overflow:hidden}
+ h1{font-size:clamp(35px,10.5vw,52px);line-height:1.04;overflow-wrap:anywhere}
+ .lead,.hero p{overflow-wrap:anywhere}
+ .hero-note>div{min-width:0}
+ .section{padding:42px 0}
+ .premium-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .premium-card{padding:15px;min-height:0;border-radius:17px}
+ .game-grid,.features-grid{grid-template-columns:1fr}
+ .game-art{height:155px}
+ .feature{padding:19px}
+ .download-panel,.cta{padding:20px;border-radius:19px}
+ .download-panel h2{font-size:clamp(24px,7vw,34px);overflow-wrap:anywhere}
+ .download-hint{max-width:100%}
+ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){
+ .wrap{width:calc(100% - 18px)}
+ header .brand{font-size:10px;letter-spacing:.2px}
+ header .header-actions .auth-btn{padding:7px 6px;font-size:9px}
+ .premium-grid{grid-template-columns:1fr}
+}
+@media(hover:none){.premium-card:hover{transform:none;box-shadow:none}}
+</style>
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
