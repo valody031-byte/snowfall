@@ -1539,6 +1539,12 @@ img,video,canvas,iframe{max-width:100%!important}
  body.snow-guest-view #needLogin{display:none!important}
 }
 </style>
+
+<style id="snow-dm-window-section-scope">
+/* A portalled private conversation must exist visually only while its own view is active. */
+body>#dmView.dm-floating-window:not(.active){display:none!important;visibility:hidden!important;pointer-events:none!important}
+body>#dmView.dm-floating-window.active{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
