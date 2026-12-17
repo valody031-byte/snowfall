@@ -1368,6 +1368,93 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
  #dmView .composer{gap:5px;padding:5px}
 }
 </style>
+
+<style id="snow-messenger-mobile-fit">
+/* Phone-first fit and keyboard/safe-area handling */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh}
+.shell{width:min(100% - 24px,1440px);max-width:100%;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.layout,.layout>*{min-width:0;max-width:100%}
+.panel,.view,.sidebox,.post,.bubble{min-width:0;max-width:100%}
+img,video,canvas{max-width:100%}
+input,textarea,select,button{max-width:100%;min-width:0}
+.posts{width:100%;min-width:0}
+.post img{height:auto;max-width:100%}
+.chatlist,.dmstream,.inbox-list,.friendlist{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.msg{min-width:0;max-width:min(94%,760px)}
+.bubble{overflow-wrap:anywhere;word-break:break-word}
+.composer{min-width:0}
+.composer textarea{min-width:0;max-width:100%;field-sizing:content}
+@media(max-width:700px){
+ .shell{width:calc(100% - 16px);padding-top:max(9px,env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .top{align-items:center;gap:8px;margin-bottom:15px;flex-wrap:wrap}
+ .brand{font-size:11px;letter-spacing:.6px;min-width:0}
+ .top-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+ .hero{margin:8px 0 14px;gap:10px}
+ h1{font-size:clamp(30px,9vw,42px);letter-spacing:-1.5px;overflow-wrap:anywhere}
+ .hero p{font-size:12px;line-height:1.5}
+ .online{font-size:10px;padding:8px 11px}
+ .layout{display:flex;flex-direction:column;gap:9px;width:100%}
+ .layout>.socialnav,.layout>.panel,.layout>.side{width:100%;max-width:100%;min-width:0}
+ .socialnav{padding:8px;gap:6px;border-radius:16px}
+ .socialnav .navbtn{min-width:0;min-height:43px;padding:9px 5px;font-size:11px;overflow-wrap:anywhere}
+ .friendadd{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .friendadd input{min-width:0;width:100%}
+ .friendadd button{padding:8px 9px;font-size:10px}
+ .friendlist{max-width:100%;width:100%;gap:6px}
+ .frienditem{min-width:120px;max-width:72vw;padding:7px;font-size:10px}
+ .panel{border-radius:16px}
+ .view{padding:10px!important}
+ .tabs{gap:4px;padding:6px}
+ .tab{flex:1;min-width:0;padding:10px 4px;font-size:10px;white-space:normal}
+ .viewhead{gap:7px;align-items:flex-start;flex-wrap:wrap}
+ .viewhead h2{font-size:16px}
+ .chatlist{height: min(54dvh,520px);min-height:220px;padding:3px 2px 12px;gap:9px}
+ .dmstream{height:min(53dvh,500px);min-height:210px;padding:3px}
+ .msg{max-width:97%;gap:7px}
+ .avatar{width:29px;height:29px;flex-basis:29px;border-radius:10px}
+ .bubble{padding:9px 10px;font-size:13px}
+ .msgtext{font-size:13px;line-height:1.5}
+ .composer{align-items:flex-end;gap:6px;padding-top:9px}
+ .composer textarea{width:0;flex:1;min-height:44px;max-height:112px;padding:11px;font-size:16px;line-height:1.4;border-radius:12px}
+ .send{flex:0 0 auto;height:44px;padding:0 12px;font-size:11px;border-radius:12px}
+ .status{font-size:10px;overflow-wrap:anywhere}
+ .side{display:flex!important;flex-direction:column;gap:8px}
+ .sidebox{padding:13px;border-radius:15px}
+ .posts{gap:9px}
+ .post{padding:10px;border-radius:14px;gap:8px}
+ .postcaption{font-size:13px;overflow-wrap:anywhere}
+ .post img{max-height:62dvh;object-fit:contain}
+ .inbox-head{padding:13px 12px 10px}
+ .inbox-title{font-size:19px}
+ .inbox-search{margin:10px 11px;padding:0 10px}
+ .inbox-row{padding:12px 11px;gap:9px}
+ .inbox-avatar{width:45px;height:45px;flex-basis:45px;font-size:18px}
+ .inbox-name{font-size:13px}
+ .inbox-preview{font-size:11px}
+ .inbox-list{height:min(62dvh,600px);min-height:230px}
+ .member-page-card{width:100%;padding:17px 12px;margin:9px auto;border-radius:18px}
+ .member-page-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .member-page-details>div{padding:10px}
+ .member-page-details b{font-size:12px;overflow-wrap:anywhere}
+ .member-page-actions{gap:7px}
+ .member-page-actions button{min-width:0;flex:1 1 100%;padding:11px}
+ .jump-latest{bottom:calc(18px + env(safe-area-inset-bottom));right:10px}
+}
+@media(max-width:360px){
+ .shell{width:calc(100% - 12px)}
+ .brand{font-size:10px}
+ .tab{font-size:9px}
+ .socialnav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .inbox-avatar{width:40px;height:40px;flex-basis:40px}
+ .member-page-details{grid-template-columns:1fr}
+}
+@supports(height:100dvh){
+ .chatlist{max-height:65dvh}
+ .dmstream{max-height:62dvh}
+}
+@media(prefers-reduced-motion:reduce){.post:hover,.navbtn:hover{transform:none!important}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
