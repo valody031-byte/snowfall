@@ -2493,45 +2493,59 @@ $('avatarFile').addEventListener('change',uploadAvatar);
 $('messageInput').addEventListener('blur',()=>{if(pendingChatRefresh&&user){setTimeout(()=>{if(document.activeElement!==$('messageInput'))loadMessages();},120);}});
 $('messageForm').addEventListener('submit',sendMessage);$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording'){voiceDiscardOnStop=true;voiceRecorder.stop();}else{clearVoicePreview();$('chatMediaHint').textContent='';}});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
+function openCommunityMessageEditor(initialText){
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Изменить сообщение');
+  overlay.style.cssText='position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,9,20,.78);backdrop-filter:blur(8px);';
+  const panel=document.createElement('div');
+  panel.style.cssText='width:min(520px,100%);padding:18px;border:1px solid rgba(135,207,255,.32);border-radius:18px;background:linear-gradient(155deg,#102b47,#071629);box-shadow:0 24px 80px rgba(0,0,0,.55);color:#edf7ff;';
+  const heading=document.createElement('div');heading.textContent='Изменить сообщение';heading.style.cssText='font-size:17px;font-weight:750;margin:0 0 12px;';
+  const area=document.createElement('textarea');area.value=initialText;area.maxLength=1500;area.rows=5;area.setAttribute('aria-label','Текст сообщения');
+  area.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid rgba(150,210,255,.28);border-radius:12px;background:#061426;color:#f2f8ff;font:inherit;line-height:1.5;outline:none;';
+  const counter=document.createElement('div');counter.textContent=area.value.length+'/1500';counter.style.cssText='text-align:right;color:#9bbbd5;font-size:12px;margin:7px 2px 13px;';
+  area.addEventListener('input',()=>counter.textContent=area.value.length+'/1500');
+  const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;';
+  const makeButton=(label,primary)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText='min-height:40px;padding:9px 16px;border-radius:11px;border:1px solid '+(primary?'#9bdcff':'rgba(160,205,240,.25)')+';background:'+(primary?'linear-gradient(135deg,#a8e1ff,#65b8ee)':'rgba(255,255,255,.06)')+';color:'+(primary?'#06213a':'#e7f4ff')+';font-weight:750;cursor:pointer;';return button;};
+  const cancel=makeButton('Отмена',false),save=makeButton('Сохранить',true);
+  const cleanup=()=>document.removeEventListener('keydown',onKey);
+  const finish=value=>{cleanup();overlay.remove();resolve(value);};
+  cancel.addEventListener('click',()=>finish(null));save.addEventListener('click',()=>finish(area.value));
+  overlay.addEventListener('click',event=>{if(event.target===overlay)finish(null);});
+  const onKey=event=>{if(event.key==='Escape')finish(null);else if((event.ctrlKey||event.metaKey)&&event.key==='Enter')finish(area.value);};
+  document.addEventListener('keydown',onKey);
+  panel.append(heading,area,counter,actions);actions.append(cancel,save);overlay.append(panel);document.body.append(overlay);
+  requestAnimationFrame(()=>{area.focus();area.setSelectionRange(area.value.length,area.value.length);});
+ });
+}
 async function editCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));
- if(!row||String(row.user_id)!==String(user?.id))return;
+ if(!row||String(row.user_id)!==String(user?.id)){toast('Можно изменить только своё сообщение.');return;}
  const raw=String(row.body||'');
- const match=raw.match(/^(\[\[snow-reply:[^\]]+\]\]\n?)/);
+ const match=raw.match(/^(\\[\\[snow-reply:[^\\]]+\\]\\]\n?)/);
  const prefix=match?match[1]:'';
  const current=raw.slice(prefix.length);
- const next=prompt('Изменить текст сообщения:',current);
+ const next=await openCommunityMessageEditor(current);
  if(next===null)return;
- const text=next.trim();
+ const text=String(next).trim();
  if(!text){toast('Сообщение не может быть пустым.');return;}
  if(text.length>1500){toast('Максимум 1500 символов.');return;}
  const body=prefix+text;
  try{
   const {data,error}=await sb.rpc('snow_edit_community_message',{p_message_id:String(id),p_body:body});
   if(error)throw error;
-  if(data!==true)throw new Error('Сообщение не найдено или нет доступа.');
-  row.body=body;
-  lastMessageFetchSignature='';
-  renderMessages(lastMessageRows);
-  toast('Сообщение изменено.');
- }catch(error){
-  console.error('Edit message failed:',error);
-  toast('Не удалось изменить. Выполни SQL из snow-message-edit.sql.');
- }
+  if(data!==true)throw new Error('Сервер не подтвердил изменение. Проверьте права и доступ к сообщению.');
+  row.body=body;lastMessageFetchSignature='';renderMessages(lastMessageRows);toast('Сообщение изменено.');
+ }catch(error){console.error('Edit message failed:',error);toast('Ошибка изменения: '+String(error?.message||error).slice(0,150));}
 }
 window.editCommunityMessage=editCommunityMessage;
-
-// Reliable edit action: handle it directly inside the message list's lexical scope.
 document.getElementById('messages')?.addEventListener('click',event=>{
- const editButton=event.target.closest('[data-edit-message]');
- if(!editButton)return;
- event.preventDefault();
- event.stopPropagation();
- event.stopImmediatePropagation();
+ const editButton=event.target.closest('[data-edit-message]');if(!editButton)return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
  const messageId=editButton.getAttribute('data-edit-message');
- editCommunityMessage(messageId);
  document.querySelectorAll('#messages .message-action-menu').forEach(menu=>menu.hidden=true);
  document.querySelectorAll('#messages [data-message-menu-toggle]').forEach(button=>button.setAttribute('aria-expanded','false'));
+ void editCommunityMessage(messageId);
 });
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
