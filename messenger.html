@@ -538,6 +538,34 @@ button:active,.send:active,.friendadd button:active,.mini-action:active,.feature
 
 /* SNOW STORIES — 24-hour moments */
 .snow-stories{margin:0 0 16px;padding:14px;border:1px solid #8bd5ff35;border-radius:18px;background:linear-gradient(125deg,#8bd5ff10,#ffffff04);overflow:hidden}.snow-stories-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.snow-stories-head b{display:block;font-size:14px;letter-spacing:.5px}.snow-stories-head span{display:block;color:var(--muted,#9bb6ce);font-size:11px}.snow-story-create{border:1px solid #83cfff66;border-radius:12px;padding:9px 12px;background:linear-gradient(135deg,#dff7ff,#79caff);color:#08233c;font-weight:850;cursor:pointer;white-space:nowrap}.snow-stories-list{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}.snow-story-item{flex:0 0 76px;width:76px;text-align:center;border:0;background:transparent;color:inherit;padding:0;cursor:pointer}.snow-story-ring{width:68px;height:68px;margin:0 auto 6px;padding:3px;border-radius:50%;background:linear-gradient(135deg,#8bd5ff,#7c72ff,#8bd5ff);box-shadow:0 0 18px #65c7ff25}.snow-story-ring img,.snow-story-ring video,.snow-story-placeholder{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:2px solid #0b2036;background:#173b59}.snow-story-placeholder{display:grid;place-items:center;font-size:24px}.snow-story-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:750}.snow-stories-empty{color:var(--muted,#9bb6ce);font-size:12px;padding:12px 2px}.snow-story-modal,.snow-story-create-modal{position:fixed;inset:0;z-index:1000;background:#020914eF;display:grid;place-items:center;padding:16px;backdrop-filter:blur(12px)}.snow-story-modal[hidden],.snow-story-create-modal[hidden]{display:none}.snow-story-viewer{position:relative;width:min(430px,100%);height:min(760px,88dvh);border:1px solid #8bd5ff55;border-radius:24px;overflow:hidden;background:#071a2c;display:flex;flex-direction:column;justify-content:center;box-shadow:0 25px 90px #0009}.snow-story-viewer #snowStoryMedia{height:100%;min-height:0;display:grid;place-items:center}.snow-story-viewer #snowStoryMedia img,.snow-story-viewer #snowStoryMedia video{width:100%;height:100%;max-height:100%;object-fit:contain;background:#020914}.snow-story-progress{position:absolute;z-index:2;top:12px;left:14px;right:14px;height:3px;background:#ffffff55;border-radius:9px;overflow:hidden}.snow-story-progress i{display:block;width:0;height:100%;background:#fff}.snow-story-close{position:absolute;z-index:4;right:12px;top:16px;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#06182bcc;color:#fff;font-size:24px;cursor:pointer}.snow-story-caption{position:absolute;left:16px;right:16px;bottom:48px;color:white;text-shadow:0 2px 8px #000;font-weight:750}.snow-story-delete{position:absolute;z-index:3;left:14px;top:15px;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;background:#06182bcc;color:white}.snow-story-create-card{position:relative;width:min(430px,100%);padding:26px 18px 18px;border:1px solid #8bd5ff55;border-radius:22px;background:linear-gradient(145deg,#102943,#091a30);box-shadow:0 25px 90px #0009}.snow-story-create-card h3{margin:0 0 5px}.snow-story-create-card p{color:var(--muted,#9bb6ce);font-size:12px}.snow-story-create-card input,.snow-story-create-card textarea{display:block;width:100%;margin:12px 0;padding:12px;border:1px solid #8bd5ff35;border-radius:12px;background:#06182b;color:white}.snow-story-create-card textarea{min-height:76px;resize:vertical}.snow-story-create-card .send{width:100%;padding:12px;border:0;border-radius:12px;cursor:pointer}
+
+/* SNOW MESSENGER — winter wallpaper */
+body{
+  background-color:#061326!important;
+  background-image:
+    linear-gradient(180deg,rgba(3,10,22,.58),rgba(4,15,30,.70)),
+    radial-gradient(ellipse at 12% -5%,rgba(29,75,119,.62) 0,transparent 38%),
+    radial-gradient(ellipse at 100% 80%,rgba(24,56,92,.58) 0,transparent 38%),
+    url("a_wide_cinematic_winter_night_landscape_a_serene.png?v=2")!important;
+  background-size:cover,auto,auto,cover!important;
+  background-position:center,12% -5%,100% 80%,center center!important;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat!important;
+  background-attachment:fixed,fixed,fixed,fixed!important;
+}
+.panel{
+  background:rgba(7,22,42,.76)!important;
+  border-color:rgba(170,220,255,.19)!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.42),0 0 34px rgba(87,174,235,.07)!important;
+}
+@media(max-width:600px){
+  body{
+    background-attachment:scroll,scroll,scroll,scroll!important;
+    background-position:center,12% -5%,100% 80%,center top!important;
+    background-size:cover,auto,auto,auto 100vh!important;
+  }
+  .panel{background:rgba(6,20,39,.80)!important}
+}
+
 </style>
 <style id="snow-mobile-performance">
 /* Mobile performance pass: keep messenger responsive on mid-range phones */
