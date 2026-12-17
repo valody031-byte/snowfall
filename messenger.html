@@ -2313,6 +2313,7 @@ async function loadSnowStories(){
  const {data,error}=await sb.from('snow_stories').select('id,user_id,author_name,media_url,storage_path,caption,media_type,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(100);
  if(error){console.warn('SNOW Stories:',error.message);box.innerHTML='<div class="snow-stories-empty">Истории пока недоступны. Проверь миграцию SNOW STORIES в Supabase.</div>';return;}
  snowStoryRows=data||[];
+ if(snowStoryRows.length)await cacheProfiles(snowStoryRows);
  if(!snowStoryRows.length){box.innerHTML='<div class="snow-stories-empty">Пока нет историй. Добавь первую! ❄</div>';return;}
  const byUser=new Map();snowStoryRows.forEach(row=>{if(!byUser.has(row.user_id))byUser.set(row.user_id,[]);byUser.get(row.user_id).push(row);});
  const me=byUser.get(user.id)||[];const others=[...byUser.entries()].filter(([id])=>id!==user.id).map(([,rows])=>rows);const ordered=[...(me.length?[me]:[]),...others];
