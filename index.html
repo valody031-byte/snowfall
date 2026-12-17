@@ -2017,5 +2017,46 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
 })();
 </script>
 
+
+<!-- SNOWATMOSFER: close login after confirmed session -->
+<script id="snow-auth-session-ui-sync">
+(()=> {
+ const modal=document.getElementById('authModal');
+ const login=document.getElementById('loginOpen');
+ const register=document.getElementById('registerOpen');
+ const profile=document.getElementById('profileOpen');
+ if(!modal||!login||!register||!profile)return;
+ function applySession(session){
+  const signedIn=!!(session&&session.user);
+  if(signedIn){
+   modal.classList.remove('open');
+   modal.style.setProperty('display','none','important');
+   modal.setAttribute('aria-hidden','true');
+   document.body.style.overflow='';
+  }
+  login.style.display=signedIn?'none':'inline-flex';
+  register.style.display=signedIn?'none':'inline-flex';
+  profile.style.display=signedIn?'inline-flex':'none';
+ }
+ async function connect(){
+  const sb=window.snowatmosferSupabase;
+  if(!sb||!sb.auth)return false;
+  try{
+   const {data}=await sb.auth.getSession();
+   applySession(data&&data.session);
+   sb.auth.onAuthStateChange((_event,session)=>applySession(session));
+   return true;
+  }catch(e){console.warn('Auth menu sync:',e);return false;}
+ }
+ if(!connect()){
+  let tries=0;
+  const timer=setInterval(async()=>{
+   tries++;
+   if(await connect()||tries>=30)clearInterval(timer);
+  },300);
+ }
+})();
+</script>
+
 </body>
 </html>
