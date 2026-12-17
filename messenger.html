@@ -2310,7 +2310,7 @@ async function getLocalVideoPosts(){
 let activeSnowStory=null,snowStoryTimer=null,snowStoryRows=[];
 async function loadSnowStories(){
  const box=$('snowStoriesList');if(!box||!user)return;
- const {data,error}=await sb.from('snow_stories').select('id,user_id,author_name,media_url,caption,media_type,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(100);
+ const {data,error}=await sb.from('snow_stories').select('id,user_id,author_name,media_url,storage_path,caption,media_type,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(100);
  if(error){console.warn('SNOW Stories:',error.message);box.innerHTML='<div class="snow-stories-empty">Истории пока недоступны. Проверь миграцию SNOW STORIES в Supabase.</div>';return;}
  snowStoryRows=data||[];
  if(!snowStoryRows.length){box.innerHTML='<div class="snow-stories-empty">Пока нет историй. Добавь первую! ❄</div>';return;}
