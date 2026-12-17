@@ -36,15 +36,26 @@ const start=async()=>{
  if(!window.supabase?.createClient)return;
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const [{data:row},{data:session}]=await Promise.all([sb.from('snow_site_settings').select('settings').eq('id',1).maybeSingle(),sb.auth.getSession()]);
+ let lastSettings=JSON.stringify(row?.settings||{});
  applySettings(row?.settings||{});
+ const refreshSettings=async()=>{
+  try{
+   const {data,error}=await sb.from('snow_site_settings').select('settings').eq('id',1).maybeSingle();
+   if(error)return;
+   const serialized=JSON.stringify(data?.settings||{});
+   if(serialized!==lastSettings){lastSettings=serialized;applySettings(data?.settings||{});}
+  }catch(error){console.warn('Live settings refresh:',error.message);}
+ };
  if(session?.session?.user?.app_metadata?.role==='owner'&&!document.getElementById('snowSiteEditorLink')){
   const a=document.createElement('a');a.id='snowSiteEditorLink';a.href='site-editor.html';a.textContent='✎ Мой дизайн';
   a.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;padding:11px 15px;border-radius:999px;background:linear-gradient(135deg,#dff7ff,#79caff);color:#08233c;font:800 13px system-ui;text-decoration:none;box-shadow:0 8px 28px #0007;border:1px solid #ffffff88';document.body.appendChild(a);
  }
  // Realtime keeps already-open pages in sync after a successful publish.
  sb.channel('snow-site-settings-live').on('postgres_changes',{event:'*',schema:'public',table:'snow_site_settings',filter:'id=eq.1'},payload=>{
-  const next=payload.new?.settings;if(next)applySettings(next);
+  const next=payload.new?.settings;if(next){lastSettings=JSON.stringify(next);applySettings(next);}
  }).subscribe();
+ // Polling is a fallback if Realtime is not enabled for this Supabase table.
+ window.setInterval(refreshSettings,8000);
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(e=>console.warn('Site settings:',e.message)),{once:true});
 else start().catch(e=>console.warn('Site settings:',e.message));
