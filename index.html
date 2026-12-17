@@ -920,25 +920,6 @@ body[data-sa-temp="cold"]{--accent:#d9f6ff;--blue:#e8faff}body[data-sa-temp="war
 #snow-arcade .sa-leaderboard,#snow-arcade .sa-profile-cloud{flex:1;min-width:220px}#snow-arcade .sa-leaderboard ol{padding-left:22px;color:var(--blue)}#snow-arcade .sa-leaderboard li{padding:4px 0}#snow-arcade .sa-profile-cloud p{color:var(--muted);font-size:12px}
 </style>
 
-<style id="snow-neon-uploaded-background">
-body{
-  background-image:linear-gradient(180deg,rgba(3,10,20,.60),rgba(4,16,30,.72)),url("snow-neon-background.png")!important;
-  background-size:cover!important;
-  background-position:center center!important;
-  background-repeat:no-repeat!important;
-  background-attachment:fixed!important;
-  background-color:#071426!important;
-}
-body.light{
-  background-image:linear-gradient(180deg,rgba(215,239,252,.48),rgba(224,242,252,.62)),url("snow-neon-background.png")!important;
-  background-color:#dceefa!important;
-}
-@media(max-width:800px){
-  body{background-attachment:scroll!important}
-  body.light{background-attachment:scroll!important}
-}
-</style>
-
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
@@ -2106,6 +2087,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeProfile();});
 })();
 </script>
+
+
+<style id="snow-neon-mobile-background-final">
+html{
+  min-height:100%;
+  background:#071426 url("a_wide_cinematic_winter_night_landscape_a_serene.png?v=2") center center / cover fixed no-repeat!important;
+}
+body{
+  min-height:100vh!important;
+  background-color:transparent!important;
+  background-image:linear-gradient(180deg,rgba(3,10,20,.48),rgba(4,16,30,.60))!important;
+  background-attachment:scroll!important;
+}
+body.light{
+  background-color:transparent!important;
+  background-image:linear-gradient(180deg,rgba(215,239,252,.38),rgba(224,242,252,.48))!important;
+}
+@media(max-width:800px){
+  html{background-attachment:scroll!important;background-position:center top!important}
+  body{background-attachment:scroll!important}
+}
+</style>
 
 </body>
 </html>
