@@ -1558,6 +1558,7 @@ function renderMessages(rows){
          ? '<video class="chat-attachment" controls playsinline preload="metadata" src="'+esc(m.attachment_url)+'"></video>'
          : '<a href="'+esc(m.attachment_url)+'" target="_blank" rel="noopener"><img class="chat-attachment" src="'+esc(m.attachment_url)+'" alt="Фото из чата" loading="lazy"></a>'))
    : '';
+  const editAction=m.user_id===user.id?'<button type="button" class="message-menu-item" data-edit-message="'+esc(m.id)+'">Изменить текст</button>':'';
   const deleteAction=canDeleteMessage(m)
    ? '<button type="button" class="message-menu-item danger" data-delete-message="'+esc(m.id)+'">Удалить сообщение</button>'
    : '';
@@ -1575,6 +1576,7 @@ function renderMessages(rows){
    +'<div class="message-tools"><button class="message-more" type="button" data-message-menu-toggle aria-label="Действия с сообщением" aria-haspopup="menu" aria-expanded="false" title="Ещё">⋮</button>'
    +'<div class="message-action-menu" role="menu" hidden>'
    +'<button type="button" class="message-menu-item" data-copy-message="'+esc(m.id)+'">Копировать</button>'
+   +editAction
    +'<button type="button" class="message-menu-item" data-reply-message="'+esc(m.id)+'">Ответить</button>'
    +'<button type="button" class="message-menu-item" data-forward-message="'+esc(m.id)+'">Переслать другу</button>'
    +pinAction+deleteAction+'</div></div></div></article>';
@@ -2491,6 +2493,32 @@ $('avatarFile').addEventListener('change',uploadAvatar);
 $('messageInput').addEventListener('blur',()=>{if(pendingChatRefresh&&user){setTimeout(()=>{if(document.activeElement!==$('messageInput'))loadMessages();},120);}});
 $('messageForm').addEventListener('submit',sendMessage);$('voiceRecordBtn').addEventListener('click',toggleVoiceRecording);$('voiceCancelBtn').addEventListener('click',()=>{if(voiceRecorder?.state==='recording'){voiceDiscardOnStop=true;voiceRecorder.stop();}else{clearVoicePreview();$('chatMediaHint').textContent='';}});$('retryChatButton').addEventListener('click',()=>{if(!navigator.onLine){toast('Сначала восстанови интернет.');return;}setChatStatus('Повторно загружаем общий чат…',false);loadMessages();});
 $('messages').addEventListener('click',async e=>{const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');});
+async function editCommunityMessage(id){
+ const row=lastMessageRows.find(m=>String(m.id)===String(id));
+ if(!row||String(row.user_id)!==String(user?.id))return;
+ const raw=String(row.body||'');
+ const match=raw.match(/^(\\[\\[snow-reply:[^\\]]+\\]\\]\\n?)/);
+ const prefix=match?match[1]:'';
+ const current=raw.slice(prefix.length);
+ const next=prompt('Изменить текст сообщения:',current);
+ if(next===null)return;
+ const text=next.trim();
+ if(!text){toast('Сообщение не может быть пустым.');return;}
+ if(text.length>1500){toast('Максимум 1500 символов.');return;}
+ const body=prefix+text;
+ try{
+  const {data,error}=await sb.rpc('snow_edit_community_message',{p_message_id:String(id),p_body:body});
+  if(error)throw error;
+  if(data!==true)throw new Error('Сообщение не найдено или нет доступа.');
+  row.body=body;
+  lastMessageFetchSignature='';
+  renderMessages(lastMessageRows);
+  toast('Сообщение изменено.');
+ }catch(error){
+  console.error('Edit message failed:',error);
+  toast('Не удалось изменить. Выполни SQL из snow-message-edit.sql.');
+ }
+}
 async function deleteCommunityMessage(id){
  const row=lastMessageRows.find(m=>String(m.id)===String(id));if(!row||!canDeleteMessage(row))return;
  if(!confirm('Удалить это сообщение для всех участников?'))return;
@@ -3081,6 +3109,8 @@ startLocalPresence();
    toggle.setAttribute('aria-expanded',willOpen?'true':'false');
    return;
   }
+  const edit=event.target.closest('[data-edit-message]');
+  if(edit){await editCommunityMessage(edit.dataset.editMessage);closeMessageMenus();return;}
   const pin=event.target.closest('[data-pin-message]');
   if(pin){
    if(!canModerateContent()){toast('Закреплять сообщения могут только модераторы.');return;}
@@ -3135,7 +3165,7 @@ startLocalPresence();
    return;
   }
   if(!event.target.closest('.message-tools'))closeMessageMenus();
-  else if(event.target.closest('[data-copy-message],[data-reply-message],[data-delete-message]'))closeMessageMenus();
+  else if(event.target.closest('[data-copy-message],[data-reply-message],[data-edit-message],[data-delete-message]'))closeMessageMenus();
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMessageMenus();});
 })();
