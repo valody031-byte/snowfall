@@ -1034,6 +1034,28 @@ img,video,canvas,iframe{max-width:100%!important}
 }
 </style>
 
+
+<style id="snow-home-header-right-edge-fix">
+/* Главная: шапка больше не растягивает страницу за правый край телефона. */
+@media(max-width:800px){
+  html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+  .wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important}
+  .wrap>header,header{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding-left:clamp(10px,3.5vw,18px)!important;
+    padding-right:clamp(10px,3.5vw,18px)!important;
+  }
+  .header-actions{max-width:100%!important;min-width:0!important;flex-wrap:wrap!important}
+  .brand{max-width:45%!important;overflow:hidden;text-overflow:ellipsis}
+  .hero,.section,footer{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important}
+}
+</style>
+
 </head>
 <body>
 <div class="snow-cloud-layer" aria-hidden="true"></div>
