@@ -1227,6 +1227,10 @@ html[data-ui-mode="light"] .pinned-message-strip{background:linear-gradient(110d
 @media(max-width:700px){#posts.tiktok-feed{height:calc(100dvh - 285px);min-height:420px;padding:2px 3px 14px;gap:10px}#posts.tiktok-feed .post{flex-basis:calc(100% - 4px);min-height:400px;padding:11px}#posts.tiktok-feed .post .post-media{min-height:150px}#feed .feed-toolbar{position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}}
 @media(prefers-reduced-motion:reduce){#posts.tiktok-feed{scroll-behavior:auto}}
 </style>
+
+<style id="snow-message-reactions">
+.message-reactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.message-reaction{display:inline-flex;align-items:center;gap:5px;min-width:42px;padding:5px 9px;border:1px solid #9bdcff35;border-radius:999px;background:#ffffff0b;color:#d9efff;font-size:12px;line-height:1.2;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}.message-reaction:hover{transform:translateY(-1px);background:#8bd5ff18;border-color:#8bd5ff88}.message-reaction.active{background:#168ff02b;border-color:#58baff;color:#fff;box-shadow:0 0 0 2px #168ff018}.message-reaction:disabled{opacity:.55;cursor:wait}html[data-ui-mode="dark"] .message-reaction{background:#1b3448;color:#e5f5ff;border-color:#42647f}html[data-ui-mode="dark"] .message-reaction.active{background:#075da0;border-color:#55baff}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -1473,6 +1477,29 @@ function showReplyDraft(row){
  const bar=$('replyDraftBar');bar.hidden=false;bar.querySelector('[data-reply-name]').textContent=replyDraft.name;bar.querySelector('[data-reply-text]').textContent=replyDraft.body;$('messageInput').focus();
 }
 function clearReplyDraft(){replyDraft=null;const bar=$('replyDraftBar');if(bar)bar.hidden=true;}
+let messageReactions={};
+function renderMessageReactions(messageId){
+ const entries=messageReactions[String(messageId)]||[];
+ const choices=['🔥','😂','❤️','❄️'];
+ return '<div class="message-reactions" aria-label="Реакции">'+choices.map(emoji=>{const users=entries.filter(x=>x.emoji===emoji);const mine=users.some(x=>x.user_id===user.id);return '<button type="button" class="message-reaction'+(mine?' active':'')+'" data-message-reaction="'+esc(messageId)+'" data-reaction-emoji="'+emoji+'" aria-label="Реакция '+emoji+'" aria-pressed="'+(mine?'true':'false')+'">'+emoji+' <span>'+users.length+'</span></button>';}).join('')+'</div>';
+}
+async function loadMessageReactions(rows){
+ const ids=(rows||[]).map(m=>String(m.id)).filter(Boolean);messageReactions={};if(!ids.length||!user)return;
+ try{const {data,error}=await sb.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(error)throw error;(data||[]).forEach(item=>{const id=String(item.message_id);(messageReactions[id]||(messageReactions[id]=[])).push(item);});}
+ catch(error){console.warn('Message reactions are unavailable; run snow-message-reactions.sql:',error.message||error);}
+}
+async function toggleMessageReaction(messageId,emoji,button){
+ if(!user||!['🔥','😂','❤️','❄️'].includes(emoji))return;
+ button.disabled=true;
+ try{
+  const existing=(messageReactions[String(messageId)]||[]).find(x=>x.user_id===user.id);
+  let result;
+  if(existing&&existing.emoji===emoji){result=await sb.from('community_message_reactions').delete().eq('message_id',String(messageId)).eq('user_id',user.id);}
+  else{result=await sb.from('community_message_reactions').upsert({message_id:String(messageId),user_id:user.id,emoji},{onConflict:'message_id,user_id'});}
+  if(result.error)throw result.error;
+  await loadMessageReactions(lastMessageRows||[]);renderMessages(lastMessageRows||[]);
+ }catch(error){console.error('Message reaction failed:',error);toast('Не удалось поставить реакцию. Проверь, что SQL для реакций выполнен.');button.disabled=false;}
+}
 function renderMessages(rows){
  const box=$('messages');
  const wasRendered=box.dataset.hasRendered==='1';
@@ -1509,6 +1536,7 @@ function renderMessages(rows){
    +roleBadge(m.author_role)
    +'</div></div>'
    +pinnedMark+renderMessageBody(m.body)+attachment
+   +renderMessageReactions(m.id)
    +'<div class="message-footer"><time class="time">'+esc(formatTime(m.created_at))+'</time></div>'
    +'<div class="message-tools"><button class="message-more" type="button" data-message-menu-toggle aria-label="Действия с сообщением" aria-haspopup="menu" aria-expanded="false" title="Ещё">⋮</button>'
    +'<div class="message-action-menu" role="menu" hidden>'
@@ -2019,6 +2047,7 @@ let pendingChatRefresh=false;
    if(result.error){console.warn('Profile fields unavailable; loading minimal messages:',result.error.message);result=await sb.from('community_messages').select('id,user_id,body,created_at').order('created_at',{ascending:true}).limit(120);}
    if(result.error){console.error('Community chat load failed:',result.error);setChatStatus('Не удалось загрузить чат: '+(result.error.message||'ошибка базы'),true);return;}
    let rows=result.data||[];
+   await loadMessageReactions(rows);
     // Loading messages must never perform destructive moderation or delete history.
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.expires_at,m.attachment_url,m.attachment_type,m.author_name,m.author_role,m.is_pinned]));
    const composer=$('messageInput');
@@ -2464,6 +2493,7 @@ async function deleteCommunityPost(id){
  }catch(error){console.error('Post delete failed:',error);toast('Не удалось удалить публикацию: '+(error.message||'ошибка'));}
 }
 $('messages').addEventListener('click',async e=>{
+ const reaction=e.target.closest('[data-message-reaction]');if(reaction){await toggleMessageReaction(reaction.dataset.messageReaction,reaction.dataset.reactionEmoji,reaction);return;}
  const del=e.target.closest('[data-delete-message]');if(del){await deleteCommunityMessage(del.dataset.deleteMessage);return;}
  const b=e.target.closest('[data-block-user]');if(!b)return;const id=b.dataset.blockUser;if(!id||blockedIds.has(id))return;const {error}=await sb.from('community_user_blocks').insert({blocker_id:user.id,blocked_id:id});if(error){toast('Не удалось скрыть пользователя.');return;}blockedIds.add(id);renderMessages(lastMessageRows);toast('Сообщения пользователя скрыты только у тебя.');
 });
