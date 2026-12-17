@@ -2409,9 +2409,10 @@ let pendingChatRefresh=false;
  }
  function showMessageLoadFailure(message){
   const box=$('messages');
+  // Always replace the initial spinner. Keep already loaded history intact.
   if(box&&box.dataset.hasRendered!=='1'){
    box.innerHTML='<div class="empty chat-load-error"><span class="big">⚠</span><b>Не удалось загрузить сообщения</b><span>'+esc(message)+'</span><button type="button" class="feature-btn" id="retryMessagesInline">Повторить загрузку</button></div>';
-   const retry=$('retryMessagesInline');if(retry)retry.addEventListener('click',()=>{box.innerHTML='<div class="empty"><span class="big">❄</span>Загружаем сообщения…</div>';loadMessages();});
+   const retry=$('retryMessagesInline');if(retry)retry.addEventListener('click',()=>{box.innerHTML='<div class="empty"><span class="big">❄</span>Подключаемся к чату…</div>';loadMessages();});
   }
   setChatStatus('Ошибка загрузки: '+message,true);
  }
@@ -2420,14 +2421,31 @@ let pendingChatRefresh=false;
   if(messagesLoading){messagesReloadQueued=true;return;}
   messagesLoading=true;
   const box=$('messages');
-  const timeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+': превышено время ожидания')),ms))]);
+  let timer=null;
   try{
-   // Не делаем отдельный сетевой getUser/refreshSession перед чтением истории:
-   // он задерживал первый запрос и мог навсегда оставить интерфейс на спиннере.
-   const query=sb.from('community_messages').select('*').order('created_at',{ascending:false}).limit(100);
-   const result=await timeout(query,9000,'Загрузка истории общего чата');
-   if(result?.error)throw result.error;
-   const rows=(result?.data||[]).slice().reverse();
+   // Use the existing authenticated session and call PostgREST directly.
+   // This avoids a Supabase query waiting indefinitely inside its auth/network queue.
+   const sessionResult=await Promise.race([
+    sb.auth.getSession(),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase не вернул сессию за 4 секунды. Перезайди в аккаунт.')),4000))
+   ]);
+   if(sessionResult.error)throw sessionResult.error;
+   const token=sessionResult.data?.session?.access_token;
+   if(!token)throw new Error('Сессия входа не найдена. Выйди и войди в аккаунт заново.');
+   const controller=new AbortController();
+   timer=setTimeout(()=>controller.abort(),8000);
+   const response=await fetch(SUPABASE_URL+'/rest/v1/community_messages?select=*&order=created_at.desc&limit=100',{
+    method:'GET',cache:'no-store',signal:controller.signal,
+    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,Accept:'application/json'}
+   });
+   const raw=await response.text();
+   let payload;try{payload=raw?JSON.parse(raw):[];}catch{payload=null;}
+   if(!response.ok){
+    const detail=payload?.message||payload?.hint||payload?.details||raw||('HTTP '+response.status);
+    throw new Error('Supabase '+response.status+': '+String(detail).slice(0,260));
+   }
+   if(!Array.isArray(payload))throw new Error('Supabase вернул неожиданный формат истории чата.');
+   const rows=payload.reverse();
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.attachment_url,m.attachment_type]));
    if(signature!==lastMessageFetchSignature||box?.dataset.hasRendered!=='1'){
     lastMessageFetchSignature=signature;
@@ -2435,22 +2453,19 @@ let pendingChatRefresh=false;
     renderMessages(rows);
    }
    setChatStatus(navigator.onLine?'Общий чат загружен.':'Нет интернета — показываем загруженную историю.',false);
-   // Дополнительные данные загружаются после показа сообщений и не блокируют чат.
-   cacheProfiles(rows).then(()=>{
-    if(rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);
-   }).catch(e=>console.warn('Profile cache:',e));
-   loadMessageReactions(rows).then(ok=>{
-    if(ok&&rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);
-   }).catch(e=>console.warn('Reactions:',e));
+   // Profile pictures and reactions load after the messages are already visible.
+   cacheProfiles(rows).then(()=>{if(rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);}).catch(e=>console.warn('Profile cache:',e));
+   loadMessageReactions(rows).then(ok=>{if(ok&&rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);}).catch(e=>console.warn('Reactions:',e));
   }catch(error){
    console.error('Chat history load:',error);
-   const message=error?.message||'Проверь подключение к Supabase и права чтения community_messages.';
+   const message=error?.name==='AbortError'?'Supabase не ответил за 8 секунд. Проверь доступность проекта и интернет.':(error?.message||'Не удалось получить историю общего чата.');
    showMessageLoadFailure(message);
   }finally{
+   if(timer)clearTimeout(timer);
    messagesLoading=false;
    if(messagesReloadQueued){
     messagesReloadQueued=false;
-    setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},180);
+    setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},250);
    }
   }
  }
@@ -2837,7 +2852,7 @@ async function enter(u){
  // Только одна резервная попытка, если сеть не ответила или запрос ещё не завершился.
  setTimeout(()=>{if(user&&document.visibilityState!=='hidden'&&$('messages')?.dataset.hasRendered!=='1'&&!messagesLoading)loadMessages();},4500);
  // На телефонах не запускаем все тяжёлые разделы одновременно с чатом.
- setTimeout(()=>{if(user)loadSocial().catch(e=>{console.error('Friends:',e);const msg='Не удалось загрузить друзей: '+(e.message||'ошибка сети');$('friendStatus').textContent=msg;$('friendStatusSidebar').textContent=msg;$('friendList').innerHTML='<div class="hint">'+esc(msg)+'</div>';});},1200);
+ setTimeout(()=>{if(user)Promise.race([loadSocial(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Загрузка списка друзей превысила 8 секунд.')),8000))]).catch(e=>{console.error('Friends:',e);const msg='Не удалось загрузить друзей: '+(e.message||'ошибка сети');$('friendStatus').textContent=msg;$('friendStatusSidebar').textContent=msg;$('friendList').innerHTML='<div class="hint">'+esc(msg)+'</div>';});},1200);
  setTimeout(()=>{if(user)loadMyStatus().catch(e=>console.warn('Status:',e));},2200);
 }
 
