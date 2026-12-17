@@ -2419,36 +2419,39 @@ let pendingChatRefresh=false;
   if(!user)return;
   if(messagesLoading){messagesReloadQueued=true;return;}
   messagesLoading=true;
-  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const box=$('messages');
   const timeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+': превышено время ожидания')),ms))]);
   try{
-   let auth=await timeout(sb.auth.getUser(),12000,'Проверка сессии');
-   if(auth.error||!auth.data?.user||isSessionExpiryError(auth.error)){
-    const refreshed=await timeout(sb.auth.refreshSession(),12000,'Обновление сессии');
-    if(refreshed.error||!refreshed.data?.session?.user)throw refreshed.error||auth.error||new Error('Не удалось обновить вход. Выйди и войди снова.');
-    auth={data:{user:refreshed.data.session.user},error:null};
-   }
-   if(auth.data.user.id!==user.id){user=auth.data.user;updateAccountCard(user);}
-   let result=await timeout(sb.from('community_messages').select('*').order('created_at',{ascending:false}).limit(120),15000,'Запрос истории');
-   if(result.error&&isSessionExpiryError(result.error)){
-    const refreshed=await timeout(sb.auth.refreshSession(),12000,'Обновление сессии');
-    if(refreshed.error)throw refreshed.error;
-    result=await timeout(sb.from('community_messages').select('*').order('created_at',{ascending:false}).limit(120),15000,'Повторный запрос истории');
-   }
+   // Не делаем отдельный сетевой getUser/refreshSession перед чтением истории:
+   // он задерживал первый запрос и мог навсегда оставить интерфейс на спиннере.
+   const query=sb.from('community_messages').select('*').order('created_at',{ascending:false}).limit(100);
+   const result=await timeout(query,9000,'Загрузка истории общего чата');
    if(result?.error)throw result.error;
    const rows=(result?.data||[]).slice().reverse();
    const signature=JSON.stringify(rows.map(m=>[m.id,m.user_id,m.body,m.created_at,m.attachment_url,m.attachment_type]));
-   if(signature!==lastMessageFetchSignature||$('messages')?.dataset.hasRendered!=='1'){lastMessageFetchSignature=signature;pendingChatRefresh=false;renderMessages(rows);}
-   setChatStatus(navigator.onLine?'История общего чата загружена.':'Нет интернета — показываем загруженную историю.',false);
-   try{await timeout(cacheProfiles(rows),8000,'Загрузка профилей');}catch(e){console.warn('Profile cache:',e);}
-   try{const ok=await timeout(loadMessageReactions(rows),8000,'Загрузка реакций');if(ok&&rows.length)renderMessages(rows);}catch(e){console.warn('Reactions:',e);}
+   if(signature!==lastMessageFetchSignature||box?.dataset.hasRendered!=='1'){
+    lastMessageFetchSignature=signature;
+    pendingChatRefresh=false;
+    renderMessages(rows);
+   }
+   setChatStatus(navigator.onLine?'Общий чат загружен.':'Нет интернета — показываем загруженную историю.',false);
+   // Дополнительные данные загружаются после показа сообщений и не блокируют чат.
+   cacheProfiles(rows).then(()=>{
+    if(rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);
+   }).catch(e=>console.warn('Profile cache:',e));
+   loadMessageReactions(rows).then(ok=>{
+    if(ok&&rows.length&&box?.dataset.hasRendered==='1')renderMessages(rows);
+   }).catch(e=>console.warn('Reactions:',e));
   }catch(error){
    console.error('Chat history load:',error);
-   const message=error?.message||'проверь интернет и доступ Supabase';
+   const message=error?.message||'Проверь подключение к Supabase и права чтения community_messages.';
    showMessageLoadFailure(message);
   }finally{
    messagesLoading=false;
-   if(messagesReloadQueued){messagesReloadQueued=false;setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},350);}
+   if(messagesReloadQueued){
+    messagesReloadQueued=false;
+    setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},180);
+   }
   }
  }
    async function prepareChatImage(file){
@@ -2826,13 +2829,13 @@ async function enter(u){
  // При входе открываем главный раздел «Общий чат», а не список личных переписок.
  showSection('chat');
  setChatStatus('Подключаем общий чат…',false);
- // Verify the authenticated user before the first history request.
- try{const auth=await sb.auth.getUser();if(auth.error)throw auth.error;if(!auth.data?.user){setChatStatus('Не удалось восстановить вход. Перезайди в аккаунт.',true);return;}user=auth.data.user;updateAccountCard(user);}
- catch(e){console.error('Auth verification:',e);setChatStatus('Ошибка проверки входа: '+(e.message||'повтори вход'),true);return;}
+ // Не задерживаем первый показ истории дополнительной проверкой getUser().
+ // Supabase-клиент сам прикладывает сохранённую сессию к запросу.
  try{subscribe();}catch(e){console.warn('Realtime:',e);}
  try{startCallSignaling();}catch(e){console.warn('Calls:',e);}
  loadMessages();
- [1200,3000,6000].forEach(delay=>setTimeout(()=>{if(user&&document.visibilityState!=='hidden'&&$('messages')?.dataset.hasRendered!=='1')loadMessages();},delay));
+ // Только одна резервная попытка, если сеть не ответила или запрос ещё не завершился.
+ setTimeout(()=>{if(user&&document.visibilityState!=='hidden'&&$('messages')?.dataset.hasRendered!=='1'&&!messagesLoading)loadMessages();},4500);
  // На телефонах не запускаем все тяжёлые разделы одновременно с чатом.
  setTimeout(()=>{if(user)loadSocial().catch(e=>{console.error('Friends:',e);const msg='Не удалось загрузить друзей: '+(e.message||'ошибка сети');$('friendStatus').textContent=msg;$('friendStatusSidebar').textContent=msg;$('friendList').innerHTML='<div class="hint">'+esc(msg)+'</div>';});},1200);
  setTimeout(()=>{if(user)loadMyStatus().catch(e=>console.warn('Status:',e));},2200);
