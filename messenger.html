@@ -2216,11 +2216,17 @@ async function acceptIncomingCall(){
 async function rejectIncomingCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'reject',{}).catch(()=>{});resetCallUi();}
 async function endActiveCall(){if(activeCallId&&callPeerId)await sendCallSignal(callPeerId,activeCallId,'hangup',{}).catch(()=>{});resetCallUi();}
 // startCallSignaling уже определена выше для Supabase Realtime.
+let dmReturnViewId='inboxView';
 async function openDirectChat(friendId){
  activeFriend=friendId;activeFriendProfile=friendRows.find(x=>x.user_id===friendId);
  if(!activeFriendProfile)return;
- $('navChats').classList.add('active');$('navFeed').classList.remove('active');$('navGeneral').classList.remove('active');
- document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('dmView').classList.add('active');
+ const currentView=document.querySelector('.view.active:not(#dmView)');
+ if(currentView)dmReturnViewId=currentView.id;
+ showSection('dmView');
+ $('dmView').classList.add('dm-floating-window');
+ $('dmView').setAttribute('role','dialog');
+ $('dmView').setAttribute('aria-modal','false');
+ $('navChats').classList.add('active');
  $('dmTitle').textContent=getFriendAliases()[friendId]||activeFriendProfile.display_name;$('dmSub').textContent=activeFriendProfile.public_id;$('dmAvatar').innerHTML=activeFriendProfile.avatar_url?'<img src="'+esc(activeFriendProfile.avatar_url)+'" alt="">':esc(initials(activeFriendProfile.display_name));$('dmAvatar').setAttribute('data-profile-user',friendId);$('dmAvatar').setAttribute('role','button');$('dmAvatar').setAttribute('tabindex','0');$('dmAvatar').setAttribute('aria-label','Открыть профиль '+(activeFriendProfile.display_name||'участника'));$('blockFriendBtn').textContent=blockedIds.has(friendId)?'Разблокировать':'Скрыть сообщения';
  $('dmInput').disabled=false;$('dmSend').disabled=false;$('blockFriendBtn').hidden=false;$('startAudioCall').hidden=false;$('startVideoCall').hidden=false;$('startAudioCall').disabled=false;$('startVideoCall').disabled=false;
  const {data,error}=await sb.from('community_private_messages').select('*').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+friendId+'),and(sender_id.eq.'+friendId+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(150);
@@ -3085,7 +3091,7 @@ function initMessengerCanvas(){
 function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let saved={enabled:true,style:'tree-snow'};try{saved={...saved,...JSON.parse(storageGet(KEY)||'{}')}}catch{}const toggle=$('winterToggle'),select=$('winterStyle'),layer=$('snowDecor');const apply=()=>{try{storageSet(KEY,JSON.stringify({enabled:toggle.checked,style:select.value}))}catch{}document.documentElement.classList.toggle('inbox-winter-off',!toggle.checked);document.documentElement.dataset.inboxTheme=toggle.checked?select.value:'clean';};toggle.checked=saved.enabled!==false;select.value=['tree-snow','snow','clean','night'].includes(saved.style)?saved.style:'tree-snow';for(let i=0;i<(matchMedia('(max-width:700px)').matches?8:18);i++){const f=document.createElement('span');f.className='snowflake';f.textContent=['❄','✦','❅','·'][i%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(10+Math.random()*17)+'s';f.style.animationDelay=(-Math.random()*25)+'s';f.style.setProperty('--drift',((Math.random()-.5)*130)+'px');layer.appendChild(f);}toggle.addEventListener('change',apply);select.addEventListener('change',()=>{if(select.value==='clean')toggle.checked=true;apply();});apply();}
 $('chatSearch').addEventListener('input',e=>{inboxSearchText=e.target.value;renderInbox();});
 $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('friendIdInput').scrollIntoView({behavior:'smooth',block:'center'});toast('Добавь друга по его постоянному ID.');});
-$('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;showInbox();});
+$('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;$('dmView').classList.remove('dm-floating-window');$('dmView').removeAttribute('role');$('dmView').removeAttribute('aria-modal');showSection(dmReturnViewId||'inboxView');});
 $('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
  // Realtime is primary; quiet polling is fallback. The signature check prevents redraws if nothing changed.
@@ -4543,4 +4549,44 @@ html[data-ui-mode="light"] body #community #socialNav .frienditem{background:#f5
 #messages .message-action-menu[hidden]{display:none!important}
 #messages .message-menu-item{white-space:normal!important;min-height:40px!important;font-size:13px!important}
 #messages .message-menu-item.danger{display:flex!important;color:#ff9eaa!important;font-weight:800!important}
+</style>
+
+<style id="snow-floating-direct-chat">
+/* Friend conversations open as a roomy floating workspace over the unused right area. */
+#community #dmView.dm-floating-window{
+ display:flex!important;position:fixed!important;
+ z-index:1200!important;
+ top:8vh!important;right:3.2vw!important;left:auto!important;bottom:8vh!important;
+ width:min(900px,calc(100vw - 340px))!important;
+ min-width:min(560px,calc(100vw - 32px))!important;
+ max-width:calc(100vw - 32px)!important;
+ height:84vh!important;max-height:900px!important;min-height:480px!important;
+ margin:0!important;padding:clamp(18px,2vw,30px)!important;
+ overflow:hidden!important;
+ border:1px solid rgba(145,205,240,.32)!important;border-radius:22px!important;
+ box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 0 1px rgba(180,225,255,.07)!important;
+ background:linear-gradient(155deg,#142b40 0%,#0d1d2d 100%)!important;
+}
+#community #dmView.dm-floating-window .dmstream{
+ flex:1 1 auto!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overscroll-behavior:contain!important;
+}
+#community #dmView.dm-floating-window .dmhead{flex:0 0 auto!important}
+#community #dmView.dm-floating-window #dmForm{flex:0 0 auto!important}
+#community #dmView.dm-floating-window #dmStatus{flex:0 0 auto!important}
+#community #dmView.dm-floating-window #dmBack{
+ width:38px!important;height:38px!important;border-radius:12px!important;
+ background:#29465e!important;color:#eff8ff!important;border:1px solid #54738b!important;
+}
+@media(max-width:1000px){
+ #community #dmView.dm-floating-window{right:14px!important;width:calc(100vw - 250px)!important;min-width:500px!important}
+}
+@media(max-width:700px){
+ #community #dmView.dm-floating-window{
+  top:5vh!important;right:3vw!important;left:3vw!important;bottom:7vh!important;
+  width:94vw!important;min-width:0!important;max-width:94vw!important;
+  height:88vh!important;max-height:none!important;min-height:0!important;
+  padding:13px!important;border-radius:18px!important;
+ }
+}
 </style>
