@@ -27,13 +27,13 @@ const boot=()=>{
  #snowMagic .sm-input{min-width:0;flex:1;border:1px solid #8fc9ef44;border-radius:10px;padding:10px;background:#071a2b;color:#eff9ff}
  #snowMagic .sm-result{margin-top:8px;font-size:11px;color:#bce7ff;min-height:17px}
  #snowMagic .sm-picture{height:145px;position:relative;overflow:hidden;border:1px solid #8fcfff55;border-radius:12px;background:#071a2b}
- #snowMagic .sm-picture img{width:100%;height:100%;object-fit:cover}
+ #snowMagic .sm-picture img{position:absolute;left:0;top:0;width:100%;height:200%;object-fit:cover;object-position:center}
  #snowMagic .sm-picture.top img{object-position:top}
- #snowMagic .sm-picture.bottom img{object-position:bottom}
+ #snowMagic .sm-picture.bottom img{top:-100%}
  #snowMagic .sm-picture:after{content:attr(data-half);position:absolute;left:8px;top:8px;padding:5px 8px;border-radius:8px;background:#071a2bdc;color:#eaf7ff;font-size:10px;font-weight:800}
  #snowMagic .sm-unlocked{padding:12px;border:1px solid #a9ddff55;border-radius:12px;background:linear-gradient(135deg,#153e5b,#10273c);text-align:center}
  #snowMagic .sm-unlocked b{display:block;font-size:17px;margin-bottom:4px}
- #snowMagic .sm-weather{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 20% 20%,#d8f5ff18,transparent 40%),radial-gradient(circle at 80% 35%,#9bdcff13,transparent 38%)}
+ .sm-weather{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 20% 20%,#d8f5ff18,transparent 40%),radial-gradient(circle at 80% 35%,#9bdcff13,transparent 38%)}
  body.sm-blizzard .sm-weather{opacity:.28}
  body.sm-glow .sm-weather{opacity:.75;background:radial-gradient(circle at 15% 18%,#bdeaff2b,transparent 25%),radial-gradient(circle at 85% 28%,#fff0b51b,transparent 22%),radial-gradient(circle at 50% 80%,#8ddaff18,transparent 35%)}
  #snowMagic .sm-spark{position:fixed;z-index:999;pointer-events:none;animation:smSpark 1.5s ease-out forwards}
