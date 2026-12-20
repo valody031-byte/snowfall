@@ -2124,17 +2124,31 @@ async function sendCallSignal(to,callId,kind,payload={}){
  if(!channel){
   channel=sb.channel('call-user-'+to,{config:{broadcast:{ack:true,self:false},private:false}});
   callSignalSendChannels.set(to,channel);
-  await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error('Не удалось подключить канал звонка.')),10000);
-   channel.subscribe(status=>{
-    if(status==='SUBSCRIBED'){clearTimeout(timer);resolve();}
-    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('Канал звонка недоступен.'));}
+  try{
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Не удалось подключить канал звонка.')),10000);
+    channel.subscribe(status=>{
+     if(status==='SUBSCRIBED'){clearTimeout(timer);resolve();}
+     else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      clearTimeout(timer);reject(new Error('Канал звонка недоступен.'));
+     }
+    });
    });
-  });
+  }catch(error){
+   if(callSignalSendChannels.get(to)===channel)callSignalSendChannels.delete(to);
+   try{await sb.removeChannel(channel);}catch{}
+   throw error;
+  }
  }
  const row={to_user:to,from_user:user.id,call_id:callId,kind,payload};
- const result=await channel.send({type:'broadcast',event:'signal',payload:row});
- if(result!=='ok'&&result?.status!=='ok')throw new Error('Supabase не подтвердил отправку сигнала звонка.');
+ try{
+  const result=await channel.send({type:'broadcast',event:'signal',payload:row});
+  if(result!=='ok'&&result?.status!=='ok')throw new Error('Supabase не подтвердил отправку сигнала звонка.');
+ }catch(error){
+  if(callSignalSendChannels.get(to)===channel)callSignalSendChannels.delete(to);
+  try{await sb.removeChannel(channel);}catch{}
+  throw error;
+ }
 }
 async function startCallRoom(){await ensureCallSocket();return true;}
 function showCallWindow(title,status){$('callOverlay').hidden=false;$('callTitle').textContent=title;callStatus(status);}
