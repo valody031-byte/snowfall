@@ -90,3 +90,43 @@ body{isolation:isolate}
 @media (prefers-reduced-motion:reduce) {
   .shell *, .wrap * {animation:none!important;scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* NEXT release: mobile stability, safe areas and smoother chat surfaces. */
+:where(html,body){max-width:100%;overflow-x:clip}
+:where(button,a,input,textarea,select){-webkit-tap-highlight-color:transparent}
+:where(button,a,[role="button"]){touch-action:manipulation}
+:where(button,a,input,textarea,select):focus-visible{outline-offset:3px}
+img,video,canvas,svg{max-width:100%}
+:where(.panel,.card,.feature,.game,.post,.sidebox,.call-window){min-width:0}
+:where(.msg,.bubble,.postcaption,.inbox-preview,.profile-name){overflow-wrap:anywhere}
+@media(max-width:700px),(pointer:coarse){
+ html{scroll-behavior:auto}
+ body{background-attachment:scroll}
+ :where(.panel,.card,.feature,.game,.post,.sidebox,.call-window,.incoming-call-bar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :where(.view.active,.msg,.inbox-row,.navbtn,.tab){animation:none!important;filter:none!important}
+ :where(.chatlist,.dmstream,.friendlist,.inbox-list,.posts){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .chatlist{height:min(64vh,620px);min-height:260px}
+ .dmstream{height:min(58vh,560px);min-height:240px}
+ .inbox-list{height:min(66vh,680px);min-height:260px}
+ .composer{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .composer textarea{min-width:0;max-width:100%;font-size:16px}
+ .send,.call-actions button,.incoming-call-bar button{min-height:44px}
+ .incoming-call-bar{top:max(8px,env(safe-area-inset-top));width:calc(100% - 16px);gap:7px;padding:9px}
+ .incoming-call-copy{overflow:hidden}
+ .incoming-call-copy b,.incoming-call-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .call-overlay{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+ .call-window{width:100%;max-height:calc(100vh - 16px);overflow:auto}
+}
+@media(max-width:390px){
+ .shell{width:calc(100% - 16px)}
+ .view{padding:12px}
+ .socialnav{gap:5px;padding:8px}
+ #navGeneral,#navFeed,#navChats{font-size:12px;padding:10px 5px}
+ .frienditem{min-width:128px}
+ .composer{gap:6px}
+ .send{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ :where(.panel,.card,.feature,.game,.post,.sidebox,.call-window,.incoming-call-bar){scroll-behavior:auto!important}
+}
