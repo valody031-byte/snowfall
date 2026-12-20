@@ -2206,6 +2206,17 @@ async function receiveCallSignal(row){
   // Friend cache may still be loading when the call arrives. Resolve the name independently.
   if(!peer){try{const profileResult=await Promise.race([sb.from('community_profiles').select('user_id,display_name').eq('user_id',row.from_user).maybeSingle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('profile timeout')),4500))]);if(!profileResult.error&&profileResult.data)peer=profileResult.data;}catch(e){console.warn('Incoming caller profile lookup:',e);}}
   if(blockedIds.has(row.from_user)){await sendCallSignal(row.from_user,row.call_id,'reject',{}).catch(()=>{});return;}
+  // The offer can arrive while the profile lookup above is still pending.
+  // Never let the slower "ring" handler overwrite the offer or reset call state.
+  if(activeCallId&&activeCallId!==row.call_id){await sendCallSignal(row.from_user,row.call_id,'busy',{}).catch(()=>{});return;}
+  if(activeCallId===row.call_id){
+   const existingCallerName=peer?.display_name||row.payload?.name||'Участник';
+   $('incomingCallName').textContent='Звонит '+existingCallerName;
+   $('incomingCallType').textContent=(row.payload?.mode==='video'?'Входящий видеозвонок':'Входящий аудиозвонок');
+   $('incomingCallBar').hidden=false;
+   $('incomingCallActions').hidden=false;
+   return;
+  }
   activeCallId=row.call_id;callPeerId=row.from_user;callMode=row.payload?.mode==='video'?'video':'audio';callIsCaller=false;pendingCallOffer=null;
   const callerName=peer?.display_name||row.payload?.name||'Участник';
   $('callTitle').textContent=(callMode==='video'?'Видеозвонок · ':'Аудиозвонок · ')+callerName;
