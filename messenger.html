@@ -1584,6 +1584,23 @@ body>#dmView.dm-floating-window.active{display:flex!important;visibility:visible
 
 <style id="snow-incoming-call-topmost">#incomingCallBar:not([hidden]){position:fixed!important;top:14px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:2147483000!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:min(560px,calc(100vw - 24px))!important}#incomingCallBar[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="snow-atmosfer-next.css?v=3">
+<style id="snow-mobile-private-inbox-fix">
+/* Mobile private chats are a conversation inbox, not a feed/timeline. */
+@media(max-width:700px){
+ #community>.panel:has(#inboxView.active){display:block!important;position:relative!important;inset:auto!important;min-height:calc(100dvh - 118px);padding:0!important;overflow:hidden!important}
+ #inboxView.view.active{display:flex!important;flex-direction:column!important;min-height:calc(100dvh - 118px);height:auto!important;padding:0!important;gap:0!important}
+ #inboxView .inbox-head{flex:0 0 auto;padding:16px 14px 12px!important}
+ #inboxView .inbox-settings{flex:0 0 auto;display:flex!important;padding:10px 13px!important}
+ #inboxView .inbox-search{flex:0 0 auto;margin:11px 12px!important}
+ #inboxView .inbox-list{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:240px!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 0 calc(18px + env(safe-area-inset-bottom))!important}
+ #inboxView .inbox-row{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:78px!important;margin:0!important;padding:13px 15px!important;border:0!important;border-bottom:1px solid #b9e2ff20!important;border-radius:0!important;background:transparent!important;transform:none!important;text-align:left!important}
+ #inboxView .inbox-row:hover,#inboxView .inbox-row:active{transform:none!important;background:#8bd5ff10!important}
+ #inboxView .inbox-copy{display:block!important;min-width:0!important;flex:1 1 auto!important}
+ #inboxView .inbox-preview{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #inboxView .inbox-empty{width:100%;padding:48px 20px!important;text-align:center!important}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -2951,7 +2968,7 @@ async function enter(u){
 }
 
 $('navFeed').addEventListener('click',()=>{showSection('feed');loadPosts().catch(e=>console.warn('Posts:',e));loadSnowStories().catch(e=>console.warn('Stories:',e));});$('navGeneral').addEventListener('click',()=>showSection('chat'));$('navAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});$('openAddFriend').addEventListener('click',()=>{showSection('addFriendView');loadSocial();});
-$('navChats').addEventListener('click',()=>{showInbox();loadInbox().catch(e=>console.warn('Inbox:',e));});$('navNotifications').addEventListener('click',()=>{showSection('notificationsView');loadNotifications().catch(e=>console.warn('Notifications:',e));});$('refreshNotifications').addEventListener('click',()=>loadNotifications().catch(e=>console.warn('Notifications:',e)));$('markAllNotifications').addEventListener('click',markAllNotificationsRead);
+$('navChats').addEventListener('click',()=>{showInbox();if(user)loadSocial().catch(e=>{console.warn('Inbox refresh:',e);const box=$('inboxList');if(box)box.innerHTML='<div class="inbox-empty">Не удалось обновить список чатов. Проверь подключение и попробуй ещё раз.</div>';});});$('navNotifications').addEventListener('click',()=>{showSection('notificationsView');loadNotifications().catch(e=>console.warn('Notifications:',e));});$('refreshNotifications').addEventListener('click',()=>loadNotifications().catch(e=>console.warn('Notifications:',e)));$('markAllNotifications').addEventListener('click',markAllNotificationsRead);
 $('addFriendBtn').addEventListener('click',addFriend);
 $('friendsSearch')?.addEventListener('input',()=>{const q=$('friendsSearch').value.trim().toLocaleLowerCase('ru');document.querySelectorAll('[data-friend-card]').forEach(card=>{card.hidden=!!q&&!card.dataset.search.includes(q);});});
 $('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFriend();}});
@@ -3157,7 +3174,7 @@ $('messengerBottom').addEventListener('click',event=>{
  if(!button)return;
  const target=button.dataset.bottom;
  if(target==='general'){showSection('chat');return;}
- if(target==='inbox'){showInbox();if(user)loadInbox().catch(error=>console.warn('Inbox:',error));return;}
+ if(target==='inbox'){showInbox();if(user)loadSocial().catch(error=>console.warn('Inbox refresh:',error));return;}
  if(target==='feed'){showSection('feed');if(user)loadPosts().catch(error=>console.warn('Posts:',error));return;}
  if(target==='menu'){showSection('addFriendView');if(user)loadSocial().catch(error=>console.warn('Friends:',error));return;}
 });
@@ -3234,7 +3251,7 @@ function initWinterSettings(){const KEY='snowatmosfer-messenger-winter-v1';let s
 $('chatSearch').addEventListener('input',e=>{inboxSearchText=e.target.value;renderInbox();});
 $('newChatButton').addEventListener('click',()=>{$('friendIdInput').focus();$('friendIdInput').scrollIntoView({behavior:'smooth',block:'center'});toast('Добавь друга по его постоянному ID.');});
 $('dmBack').addEventListener('click',()=>{if(dmChannel){sb.removeChannel(dmChannel);dmChannel=null;}activeFriend=null;const dm=$('dmView');dm.classList.remove('dm-floating-window');dm.removeAttribute('role');dm.removeAttribute('aria-modal');if(window.dmViewPlaceholder?.parentNode)window.dmViewPlaceholder.parentNode.insertBefore(dm,window.dmViewPlaceholder);showSection(dmReturnViewId||'inboxView');});
-$('messengerBottom').addEventListener('click',e=>{const b=e.target.closest('[data-bottom]');if(!b)return;if(b.dataset.bottom==='inbox'){showInbox();return;}if(b.dataset.bottom==='general'){showSection('chat');loadMessages();return;}if(b.dataset.bottom==='feed'){showSection('feed');return;}if(b.dataset.bottom==='menu'){$('socialNav').scrollIntoView({behavior:'smooth',block:'start'});return;}});
+/* One mobile navigation handler is used for all bottom tabs. */
  window.addEventListener('online',()=>{setChatStatus('Интернет восстановлен. Синхронизируем чат…',false);loadMessages();});window.addEventListener('offline',()=>setChatStatus('Нет интернета. Новые сообщения пока недоступны.',true));
  // Realtime handles normal updates. Avoid periodic full redraws: they interrupt scrolling,
  // replace the visible message list and add unnecessary network load during calls.
