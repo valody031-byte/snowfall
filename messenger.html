@@ -2065,7 +2065,7 @@ async function respondFriend(id,status){
    для сетей со строгим NAT полноценный TURN всё ещё необходим. */
 let callPc=null,callLocalStream=null,callRemoteStream=null,activeCallId=null,callPeerId=null,callMode='audio',callIsCaller=false,pendingCallOffer=null,pendingIce=[],pendingIceByCall={};
 let callDisconnectTimer=null,callRecoveryAttempts=0,callStatsTimer=null;
-let callSignalChannel=null,callSignalReady=false,callSignalWaiters=[],callSignalSendChannels=new Map();
+let callSignalChannel=null,callSignalReady=false,callSignalWaiters=[],callSignalSendChannels=new Map(),callSignalReconnectTimer=null;
 let rtcConfig={iceServers:[
  {urls:'stun:stun.l.google.com:19302'},
  {urls:'stun:stun1.l.google.com:19302'},
@@ -2089,6 +2089,15 @@ function startCallSignaling(){
    callSignalReady=false;
    if(activeCallId)callStatus('Связь с сигнализацией прервана. Supabase пытается переподключиться…');
    resolveCallSignalWaiters(new Error('Supabase Realtime временно недоступен.'));
+   // CLOSED means this channel is no longer usable. Allow a clean re-subscribe.
+   if(status==='CLOSED'){
+    callSignalChannel=null;
+    if(callSignalReconnectTimer)clearTimeout(callSignalReconnectTimer);
+    callSignalReconnectTimer=setTimeout(()=>{
+     callSignalReconnectTimer=null;
+     if(user?.id&&!callSignalChannel)startCallSignaling();
+    },1200);
+   }
   }
  });
 }
@@ -3089,7 +3098,7 @@ async function init(){
  })();
  try{await initInProgress;}finally{initInProgress=null;}
 }
-sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(inboxChannel)sb.removeChannel(inboxChannel);if(dmChannel)sb.removeChannel(dmChannel);if(callSignalChannel){sb.removeChannel(callSignalChannel);callSignalChannel=null;}for(const channel of callSignalSendChannels.values())sb.removeChannel(channel);callSignalSendChannels.clear();callSignalReady=false;resolveCallSignalWaiters(new Error('Сессия завершена.'));if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;messengerInitStarted=false;if(messageChannel)sb.removeChannel(messageChannel);if(feedChannel)sb.removeChannel(feedChannel);if(inboxChannel)sb.removeChannel(inboxChannel);if(dmChannel)sb.removeChannel(dmChannel);if(callSignalReconnectTimer){clearTimeout(callSignalReconnectTimer);callSignalReconnectTimer=null;}if(callSignalChannel){sb.removeChannel(callSignalChannel);callSignalChannel=null;}for(const channel of callSignalSendChannels.values())sb.removeChannel(channel);callSignalSendChannels.clear();callSignalReady=false;resolveCallSignalWaiters(new Error('Сессия завершена.'));if(activeCallId)resetCallUi();showLogin();}else if(session&&event==='SIGNED_IN'&&!user){setTimeout(()=>init(),0);}});
 // Обновляем JWT и роль при возвращении на вкладку — выходить из аккаунта не нужно.
 let roleRefreshBusy=false;
 async function refreshRoleOnReturn(){if(roleRefreshBusy||!user||document.visibilityState==='hidden')return;roleRefreshBusy=true;try{await refreshAccountRole();}finally{roleRefreshBusy=false;}}
