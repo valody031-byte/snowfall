@@ -1,0 +1,92 @@
+/* SNOWATMOSFER NEXT — lightweight visual layer. No libraries, images, timers or network calls. */
+:root{
+  --snx-ice:#c9efff;
+  --snx-blue:#78caff;
+  --snx-glass:rgba(13,31,55,.66);
+  --snx-line:rgba(177,224,255,.19);
+  --snx-shadow:0 18px 54px rgba(0,8,22,.24);
+}
+html{scrollbar-color:#477da3 transparent}
+:where(button,a,input,textarea,select):focus-visible{
+  outline:2px solid var(--snx-blue)!important;
+  outline-offset:3px!important;
+}
+::selection{background:rgba(120,202,255,.32);color:inherit}
+body{isolation:isolate}
+:where(.panel,.game,.feature,.download-panel,.cta,.game-window){
+  border-color:var(--snx-line);
+}
+:where(.game,.feature,.download-panel,.cta,.panel){
+  box-shadow:var(--snx-shadow);
+}
+:where(.btn,.play,.tab,.navbtn,.subtle,.back,.auth-btn){
+  -webkit-tap-highlight-color:transparent;
+}
+:where(.btn,.play,.tab,.navbtn,.subtle,.back,.auth-btn):active{
+  transform:translateY(1px);
+}
+@media(hover:hover) and (pointer:fine){
+  :where(.game,.feature,.download-panel,.cta){transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+  :where(.game,.feature):hover{border-color:rgba(145,216,255,.42)}
+}
+@media(max-width:700px){
+  html{scroll-padding-top:12px}
+  :where(button,.btn,.play,.tab,.navbtn){touch-action:manipulation}
+  :where(input,textarea,select){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* Mobile performance pass: reduce continuous GPU work on touch devices. */
+@media (max-width:700px), (pointer:coarse) {
+  .shell .panel,
+  .shell .feature,
+  .shell .game,
+  .shell .download-panel {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  .shell .view.active,
+  .shell .msg,
+  .shell .navbtn {
+    animation:none!important;
+    filter:none!important;
+    transition:background-color .16s ease,border-color .16s ease!important;
+  }
+  body:after {
+    animation:none!important;
+    opacity:.10!important;
+  }
+  .shell .panel {
+    box-shadow:0 12px 32px rgba(0,8,22,.20)!important;
+  }
+  .shell .chatlist,
+  .shell .dmstream,
+  .shell .friendlist {
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+@media (max-width:700px) {
+  .wrap {width:min(100% - 24px,1160px)}
+  .games {grid-template-columns:1fr!important;gap:12px}
+  .game {display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch}
+  .game-art {height:100%;min-height:145px}
+  .game-art .emoji {font-size:48px}
+  .game-info {padding:14px}
+  .game-desc {min-height:0;margin:6px 0 12px}
+  .feature-grid {grid-template-columns:1fr!important}
+  .section {padding:42px 0}
+  .section-head {align-items:flex-start;flex-direction:column;gap:8px}
+}
+@media (max-width:390px) {
+  .game {grid-template-columns:88px minmax(0,1fr)}
+  .game-art .emoji {font-size:38px}
+  .game-info {padding:11px}
+  .game-title {font-size:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .shell *, .wrap * {animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
