@@ -1790,6 +1790,15 @@ body.snow-tiktok-active #snowFeedPublishFab{position:fixed!important;z-index:100
 @media(min-width:701px){body.snow-tiktok-active #posts.tiktok-feed .post .postmeta,body.snow-tiktok-active #posts.tiktok-feed .post .postcaption{left:clamp(24px,8vw,110px)!important;right:105px!important}}
 @media(prefers-reduced-motion:reduce){body.snow-tiktok-active #posts.tiktok-feed{scroll-behavior:auto!important}}
 </style>
+
+<style id="snow-hide-account-rules-sidebar">
+/* Убираем нижний/боковой информационный блок аккаунта из интерфейса мессенджера.
+   Сами элементы остаются в DOM, чтобы не ломать существующие обработчики профиля. */
+.layout>.side,
+aside.side,
+.foot{display:none!important}
+.layout{grid-template-columns:minmax(0,1fr)!important}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
