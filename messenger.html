@@ -2829,7 +2829,7 @@ function observeTikTokVideos(){
 }
 function renderPosts(rows){
  lastPostRows=rows||[];ensureFeedTools();
- const box=$('posts');box.classList.toggle('tiktok-feed',tiktokMode);
+ const box=$('posts');const feedView=$('feed');if(feedView)feedView.classList.toggle('tiktok-layout',tiktokMode);box.classList.toggle('tiktok-feed',tiktokMode);
  const visibleRows=lastPostRows.filter(p=>{const video=(p.media_type||'').toLowerCase()==='video'||/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''));const matchesType=feedFilter==='all'||(feedFilter==='video'?video:!video);const haystack=(String(p.author_name||'')+' '+String(p.caption||'')).toLocaleLowerCase('ru');return matchesType&&(!feedQuery||haystack.includes(feedQuery));});
  const count=$('feedResultCount');if(count)count.textContent=visibleRows.length+' из '+lastPostRows.length;
  if(!visibleRows.length){box.innerHTML='<div class="empty"><span class="big">'+(lastPostRows.length?'⌕':'📷')+'</span>'+(lastPostRows.length?'Ничего не найдено. Попробуй изменить поиск или фильтр.':'Пока нет публикаций. Поделись первым моментом!')+'</div>';return;}
