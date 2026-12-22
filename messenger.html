@@ -2261,7 +2261,6 @@ async function loadSocial(){
  try{return await socialLoadPromise;}finally{socialLoadPromise=null;}
 }
 async function addFriend(){
-async function addFriend(){
  const input=$('friendIdInput'),status=$('friendStatus'),button=$('addFriendBtn');
  const rawId=input.value.trim().replace(/^ID\s*:\s*/i,'').replace(/^@/,'').trim();
  const id=rawId.toLowerCase()==='u_uzaviqu_u'?'U_UzaviqU_U':rawId;
@@ -3048,7 +3047,6 @@ async function loadPosts(){
  }
 }
 async function togglePostLike(id){
-async function togglePostLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
  const saved=readLocalFeed();saved.likes=saved.likes||{};const list=Array.isArray(saved.likes[id])?saved.likes[id]:[];const me=localUserKey();const exists=list.includes(me);
  saved.likes[id]=exists?list.filter(x=>x!==me):[...list,me];if(!writeLocalFeed(saved))return;
@@ -3414,7 +3412,6 @@ async function loadInbox(){
   .sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
  renderInbox();
 }
-function renderInbox(){
 function renderInbox(){const box=$('inboxList');if(!box)return;const aliases=getFriendAliases();const q=inboxSearchText.trim().toLocaleLowerCase('ru');const rows=inboxRows.filter(x=>(aliases[x.profile.user_id]||x.profile.display_name||'').toLocaleLowerCase('ru').includes(q)||(x.profile.public_id||'').toLocaleLowerCase('ru').includes(q)||(x.last?.body||'').toLocaleLowerCase('ru').includes(q));if(!rows.length){box.innerHTML='<div class="inbox-empty">'+(q?'Ничего не найдено.':'Пока нет переписок. Нажми ✎, чтобы добавить друга.')+'</div>';return;}box.innerHTML=rows.map(x=>{const p=x.profile,m=x.last,photo=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(aliases[p.user_id]||p.display_name));const preview=m?(m.sender_id===user.id?'<span class="inbox-check">✓</span>':'')+(String(m.body||'').startsWith('[SNOWVOICE]')?'🎙 Голосовое сообщение':esc(m.body)):'Начните переписку';return '<button class="inbox-row" type="button" data-inbox-friend="'+esc(p.user_id)+'"><span class="inbox-avatar" data-profile-user="'+esc(p.user_id)+'" role="button" tabindex="0" aria-label="Открыть профиль '+esc(p.display_name||'участника')+'">'+photo+'</span><span class="inbox-copy"><span class="inbox-line"><span class="inbox-name">'+esc(aliases[p.user_id]||p.display_name||'Участник')+'</span><time class="inbox-time">'+(m?esc(inboxClock(m.created_at)):'')+'</time></span><span class="inbox-preview">'+preview+'</span></span></button>';}).join('');box.querySelectorAll('[data-inbox-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.inboxFriend)));}
 /* SNOW notification center — uses the existing snow_notifications table. */
 let notificationRows=[];
