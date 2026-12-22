@@ -4326,7 +4326,14 @@ body>#dmView.dm-floating-window .voice-preview{flex:0 0 auto!important;width:100
 }
 </style>
 <button class="back messenger-settings-fab" id="openSettings" type="button" aria-label="Открыть настройки">⚙ Настройки</button>
-<style id="messenger-settings-fab-style">.messenger-settings-fab{position:fixed;right:16px;bottom:16px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}.settings-shortcuts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.settings-shortcuts a{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:700px){.messenger-settings-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}</style>
+<style id="messenger-settings-fab-style">.messenger-settings-fab{position:fixed;right:16px;bottom:16px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}.settings-shortcuts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.settings-shortcuts a{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:700px){.messenger-settings-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+/* Keep the messenger section sidebar in its original dark palette. */
+#community #socialNav.panel{background:linear-gradient(165deg,#1d3042,#132333)!important;color:#edf7ff!important;border:1px solid #3c566c!important;box-shadow:0 12px 34px rgba(0,0,0,.28)!important}
+#community #socialNav h3{color:#a9c5d9!important}
+#community #socialNav .navbtn{background:transparent!important;color:#d0e3f1!important;border-color:transparent!important}
+#community #socialNav .navbtn.active,#community #socialNav .navbtn:hover{background:#29465e!important;color:#f5fbff!important;border-color:#52738d!important}
+#community #socialNav .frienditem{background:#203649!important;color:#e7f3fb!important;border-color:#3a566c!important}
+</style>
 </body></html>
 <style id="snow-desktop-social-sidebar-restore">
 @media (min-width:701px){
