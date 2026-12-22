@@ -2195,42 +2195,72 @@ function applyGeneralMessageSearch(){
  else $('messageCount').textContent=total+' сообщений';
 }
 function listSocialSetupHint(){const list=$('friendList');if(list)list.replaceChildren();const status=$('friendStatus');if(status)status.textContent='';const sidebarStatus=$('friendStatusSidebar');if(sidebarStatus)sidebarStatus.textContent='';}
+let socialLoadPromise=null;
 async function loadSocial(){
- const [profile,blocks,requests]=await Promise.all([
-  sb.from('community_profiles').select('*').eq('user_id',user.id).maybeSingle(),
-  sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
-  sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
- ]);
- if(profile.error){$('myPublicId').textContent='ID: SQL не настроен';$('friendStatus').textContent='';listSocialSetupHint();return;} if(profile.data){profileCache[user.id]={...profile.data,user_id:user.id};$('myPublicId').textContent='ID: '+profile.data.public_id;$('myPublicId').dataset.publicId=profile.data.public_id;$('userName').textContent=profile.data.display_name||profileName;if(profile.data.avatar_url){$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="">';}}
- blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
- const accepted=(requests.data||[]).filter(x=>x.status==='accepted');
- const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
- const incoming=(requests.data||[]).filter(x=>x.status==='pending'&&x.addressee_id===user.id);
- const profiles=friendIds.length?await sb.from('community_profiles').select('*').in('user_id',friendIds):{data:[]};
- friendRows=profiles.data||[];
- const pending=(requests.data||[]).filter(x=>x.status==='pending');
- const pendingIds=[...new Set(pending.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
- const pendingProfiles=pendingIds.length?await sb.from('community_profiles').select('*').in('user_id',pendingIds):{data:[]};
- const pendingMap=new Map((pendingProfiles.data||[]).map(p=>[p.user_id,p]));
- if(historyRows.length)decorateMessages(historyRows).catch(e=>console.warn('Friend status refresh failed:',e));
- const aliases=getFriendAliases();
- const friendMarkup=friendRows.map(p=>'<div class="frienditem frienditem-managed" data-friend-card data-search="'+esc(((aliases[p.user_id]||p.display_name||'')+' '+(p.public_id||'')).toLocaleLowerCase('ru'))+'"><button class="friend-open" type="button" data-friend="'+esc(p.user_id)+'"><span class="friendpic">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':esc(initials(aliases[p.user_id]||p.display_name)))+'</span><span><b>'+esc(aliases[p.user_id]||p.display_name)+'</b><br><span class="hint">'+esc(p.public_id)+'</span></span></button><button class="friend-rename" type="button" data-rename-friend="'+esc(p.user_id)+'" title="Изменить имя">✎</button></div>').join('')||'<div class="hint">Пока нет друзей.</div>';
- const friendsTotal=$('friendsTotal');if(friendsTotal)friendsTotal.textContent=String(friendRows.length);
- const requestsMarkup=incoming.map(x=>{const p=pendingMap.get(x.requester_id)||{};const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name||'Участник'));return '<div class="request-row"><span class="request-avatar">'+avatar+'</span><span class="request-person"><b>'+esc(p.display_name||'Участник')+'</b><small>'+esc(p.public_id||'')+' · хочет добавить тебя</small></span><button class="request-accept" data-accept="'+x.id+'" type="button">Принять</button><button class="request-reject" data-reject="'+x.id+'" type="button" aria-label="Отклонить">×</button></div>';}).join('');
- const outgoing=pending.filter(x=>x.requester_id===user.id).map(x=>{const p=pendingMap.get(x.addressee_id)||{};return '<div class="request-row request-outgoing"><span class="request-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p.display_name||'Участник')))+'</span><span class="request-person"><b>'+esc(p.display_name||'Участник')+'</b><small>'+esc(p.public_id||'')+' · запрос отправлен</small></span><span class="request-pending">Ожидание</span></div>';}).join('');
- const requestBox=$('friendRequestsList');if(requestBox)requestBox.innerHTML=(requestsMarkup+outgoing)||'<div class="hint">Пока нет заявок.</div>';
- const requestCount=$('friendRequestsCount');if(requestCount)requestCount.textContent=String(pending.length);
- const list=$('friendList'),tabList=$('friendListTab');
- list.innerHTML=requestsMarkup+friendMarkup;
- if(tabList)tabList.innerHTML=requestsMarkup+friendMarkup;
- [list,tabList].filter(Boolean).forEach(root=>{
-  root.querySelectorAll('[data-accept]').forEach(btn=>btn.addEventListener('click',()=>respondFriend(Number(btn.dataset.accept),'accepted')));
-  root.querySelectorAll('[data-reject]').forEach(btn=>btn.addEventListener('click',()=>respondFriend(Number(btn.dataset.reject),'rejected')));
-  root.querySelectorAll('[data-friend]').forEach(btn=>btn.addEventListener('click',()=>openDirectChat(btn.dataset.friend)));
-  root.querySelectorAll('[data-rename-friend]').forEach(btn=>btn.addEventListener('click',()=>renameFriend(btn.dataset.renameFriend)));
- });
- await loadInbox();
+ if(!user)return;
+ if(socialLoadPromise)return socialLoadPromise;
+ socialLoadPromise=(async()=>{
+  const status=$('friendStatus'),sidebarStatus=$('friendStatusSidebar');
+  try{
+   const [profile,blocks,requests]=await Promise.all([
+    sb.from('community_profiles').select('*').eq('user_id',user.id).maybeSingle(),
+    sb.from('community_user_blocks').select('blocked_id').eq('blocker_id',user.id),
+    sb.from('community_friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.'+user.id+',addressee_id.eq.'+user.id)
+   ]);
+   if(profile.error){$('myPublicId').textContent='ID: профиль недоступен';if(status)status.textContent='Ошибка профиля: '+profile.error.message;listSocialSetupHint();return;}
+   if(requests.error){const msg='Не удалось загрузить друзей: '+requests.error.message;if(status)status.textContent=msg;if(sidebarStatus)sidebarStatus.textContent=msg;console.warn('Friend requests:',requests.error);return;}
+   if(profile.data){
+    profileCache[user.id]={...profile.data,user_id:user.id};
+    $('myPublicId').textContent='ID: '+(profile.data.public_id||'не назначен');
+    $('myPublicId').dataset.publicId=profile.data.public_id||'';
+    $('userName').textContent=profile.data.display_name||profileName;
+    if(profile.data.avatar_url)$('userAvatar').innerHTML='<img src="'+esc(profile.data.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:15px" alt="" loading="lazy">';
+   }
+   if(blocks.error)console.warn('Block list:',blocks.error.message);
+   blockedIds=new Set((blocks.data||[]).map(x=>x.blocked_id));
+   const allRequests=requests.data||[];
+   const accepted=allRequests.filter(x=>x.status==='accepted');
+   const friendIds=[...new Set(accepted.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
+   const pending=allRequests.filter(x=>x.status==='pending');
+   const incoming=pending.filter(x=>x.addressee_id===user.id);
+   let profiles={data:[],error:null};
+   if(friendIds.length)profiles=await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url,name_color,avatar_frame,profile_status,bio').in('user_id',friendIds);
+   if(profiles.error){const msg='Друзья найдены, но профили не загрузились: '+profiles.error.message;if(status)status.textContent=msg;if(sidebarStatus)sidebarStatus.textContent=msg;console.warn('Friend profiles:',profiles.error);return;}
+   friendRows=profiles.data||[];
+   const pendingIds=[...new Set(pending.map(x=>x.requester_id===user.id?x.addressee_id:x.requester_id))];
+   let pendingProfiles={data:[],error:null};
+   if(pendingIds.length)pendingProfiles=await sb.from('community_profiles').select('user_id,public_id,display_name,avatar_url').in('user_id',pendingIds);
+   if(pendingProfiles.error)console.warn('Pending profiles:',pendingProfiles.error.message);
+   const pendingMap=new Map((pendingProfiles.data||[]).map(p=>[p.user_id,p]));
+   if(historyRows.length)decorateMessages(historyRows).catch(e=>console.warn('Friend status refresh failed:',e));
+   const aliases=getFriendAliases();
+   const friendMarkup=friendRows.map(p=>'<div class="frienditem frienditem-managed" data-friend-card data-search="'+esc(((aliases[p.user_id]||p.display_name||'')+' '+(p.public_id||'')).toLocaleLowerCase('ru'))+'"><button class="friend-open" type="button" data-friend="'+esc(p.user_id)+'"><span class="friendpic">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">':esc(initials(aliases[p.user_id]||p.display_name)))+'</span><span><b>'+esc(aliases[p.user_id]||p.display_name)+'</b><br><span class="hint">'+esc(p.public_id||'')+'</span></span></button><button class="friend-rename" type="button" data-rename-friend="'+esc(p.user_id)+'" title="Изменить имя">✎</button></div>').join('')||'<div class="hint">Пока нет друзей.</div>';
+   const total=$('friendsTotal');if(total)total.textContent=String(friendRows.length);
+   const requestsMarkup=incoming.map(x=>{const p=pendingMap.get(x.requester_id)||{};const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':esc(initials(p.display_name||'Участник'));return '<div class="request-row"><span class="request-avatar">'+avatar+'</span><span class="request-person"><b>'+esc(p.display_name||'Участник')+'</b><small>'+esc(p.public_id||'')+' · хочет добавить тебя</small></span><button class="request-accept" data-accept="'+x.id+'" type="button">Принять</button><button class="request-reject" data-reject="'+x.id+'" type="button" aria-label="Отклонить">×</button></div>';}).join('');
+   const outgoing=pending.filter(x=>x.requester_id===user.id).map(x=>{const p=pendingMap.get(x.addressee_id)||{};return '<div class="request-row request-outgoing"><span class="request-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':esc(initials(p.display_name||'Участник')))+'</span><span class="request-person"><b>'+esc(p.display_name||'Участник')+'</b><small>'+esc(p.public_id||'')+' · запрос отправлен</small></span><span class="request-pending">Ожидание</span></div>';}).join('');
+   const requestBox=$('friendRequestsList');if(requestBox)requestBox.innerHTML=(requestsMarkup+outgoing)||'<div class="hint">Пока нет заявок.</div>';
+   const requestCount=$('friendRequestsCount');if(requestCount)requestCount.textContent=String(pending.length);
+   const list=$('friendList'),tabList=$('friendListTab');
+   if(list)list.innerHTML=requestsMarkup+friendMarkup;
+   if(tabList)tabList.innerHTML=requestsMarkup+friendMarkup;
+   [list,tabList].filter(Boolean).forEach(root=>{
+    root.querySelectorAll('[data-accept]').forEach(btn=>btn.addEventListener('click',()=>respondFriend(Number(btn.dataset.accept),'accepted')));
+    root.querySelectorAll('[data-reject]').forEach(btn=>btn.addEventListener('click',()=>respondFriend(Number(btn.dataset.reject),'rejected')));
+    root.querySelectorAll('[data-friend]').forEach(btn=>btn.addEventListener('click',()=>openDirectChat(btn.dataset.friend)));
+    root.querySelectorAll('[data-rename-friend]').forEach(btn=>btn.addEventListener('click',()=>renameFriend(btn.dataset.renameFriend)));
+   });
+   if(status)status.textContent=friendRows.length?'Друзей: '+friendRows.length:'Пока нет друзей.';
+   if(sidebarStatus)sidebarStatus.textContent='';
+   await loadInbox();
+  }catch(error){
+   console.error('Social loading failed:',error);
+   const msg='Ошибка загрузки друзей: '+(error?.message||'проверь интернет');
+   if(status)status.textContent=msg;if(sidebarStatus)sidebarStatus.textContent=msg;
+  }
+ })();
+ try{return await socialLoadPromise;}finally{socialLoadPromise=null;}
 }
+async function addFriend(){
 async function addFriend(){
  const input=$('friendIdInput'),status=$('friendStatus'),button=$('addFriendBtn');
  const rawId=input.value.trim().replace(/^ID\s*:\s*/i,'').replace(/^@/,'').trim();
@@ -2983,19 +3013,41 @@ function renderPosts(rows){
  }).join('');
  observeTikTokVideos();
 }
+let postsLoadPromise=null,postsRefreshQueued=false;
 async function loadPosts(){
- let remote=[];
- let result=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at').order('created_at',{ascending:false}).limit(40);
- // Старые базы могут не иметь media_type. В таком случае загружаем обычные фото без этого поля.
- if(result.error&&/media_type|schema cache|column/i.test(result.error.message||'')){
-  result=await sb.from('community_posts').select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at').order('created_at',{ascending:false}).limit(40);
-  if(!result.error)remote=(result.data||[]).map(p=>({...p,media_type:/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''))?'video':'image'}));
+ if(postsLoadPromise){postsRefreshQueued=true;return postsLoadPromise;}
+ const box=$('posts');if(!box)return;
+ if(!lastPostRows.length)box.innerHTML='<div class="empty">Загружаем ленту…</div>';
+ postsLoadPromise=(async()=>{
+  let result=await sb.from('community_posts')
+   .select('id,user_id,author_name,author_role,caption,image_url,storage_path,media_type,created_at')
+   .order('created_at',{ascending:false}).limit(24);
+  if(result.error&&/media_type|schema cache|column/i.test(result.error.message||'')){
+   result=await sb.from('community_posts')
+    .select('id,user_id,author_name,author_role,caption,image_url,storage_path,created_at')
+    .order('created_at',{ascending:false}).limit(24);
+   if(!result.error)result.data=(result.data||[]).map(p=>({...p,media_type:/\\.(mp4|webm|mov)(?:[?#]|$)/i.test(String(p.image_url||''))?'video':'image'}));
+  }
+  if(result.error)throw result.error;
+  let local=[];
+  try{local=await getLocalVideoPosts();}catch(e){console.warn('Local feed cache:',e);}
+  const combined=[...local,...(result.data||[])].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,36);
+  await Promise.race([cacheProfiles(combined),new Promise(resolve=>setTimeout(resolve,4500))]);
+  await loadPostEngagement(combined);
+  renderPosts(combined);
+ })();
+ try{await postsLoadPromise;}
+ catch(error){
+  console.error('Feed loading failed:',error);
+  if(box)box.innerHTML='<div class="empty">Не удалось загрузить ленту.<br><small>'+esc(error?.message||'Проверь подключение и настройки публикаций')+'</small><br><button type="button" class="chat-retry" id="retryFeedLoad">Повторить</button></div>';
+  $('retryFeedLoad')?.addEventListener('click',()=>{lastPostRows=[];loadPosts();});
  }
- if(result.error)console.warn('Remote posts unavailable:',result.error.message);else if(!remote.length)remote=result.data||[];
- const local=await getLocalVideoPosts();
- const combined=[...local,...remote].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,60);
- await cacheProfiles(combined);await loadPostEngagement(combined);renderPosts(combined);
+ finally{
+  postsLoadPromise=null;
+  if(postsRefreshQueued){postsRefreshQueued=false;if(user&&$('feed')?.classList.contains('active'))setTimeout(()=>loadPosts(),700);}
+ }
 }
+async function togglePostLike(id){
 async function togglePostLike(id){
  if(!user)return toast('Войди в аккаунт, чтобы поставить лайк.');
  const saved=readLocalFeed();saved.likes=saved.likes||{};const list=Array.isArray(saved.likes[id])?saved.likes[id]:[];const me=localUserKey();const exists=list.includes(me);
@@ -3143,14 +3195,14 @@ async function publishPost(event){
  }finally{button.disabled=false;button.textContent='Опубликовать ✦';}
 }
 
-let chatRefreshTimer=null;
+let chatRefreshTimer=null,feedRefreshTimer=null,socialRefreshTimer=null;
 function subscribe(){
  if(messageChannel)sb.removeChannel(messageChannel);
  if(feedChannel)sb.removeChannel(feedChannel);
  if(inboxChannel)sb.removeChannel(inboxChannel);
- inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id)loadInbox();}).on('postgres_changes',{event:'*',schema:'public',table:'community_friend_requests'},payload=>{const row=payload.new||payload.old;if(row&&(row.requester_id===user.id||row.addressee_id===user.id)){loadSocial().then(loadInbox);}}).subscribe();
+ inboxChannel=sb.channel('community-inbox-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'community_private_messages'},payload=>{const m=payload.new;if(m.sender_id===user.id||m.receiver_id===user.id){if(activeFriend===m.sender_id||activeFriend===m.receiver_id)loadDirectMessages();else loadInbox();}}).on('postgres_changes',{event:'*',schema:'public',table:'community_friend_requests'},payload=>{const row=payload.new||payload.old;if(row&&(row.requester_id===user.id||row.addressee_id===user.id)){if(socialRefreshTimer)clearTimeout(socialRefreshTimer);socialRefreshTimer=setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadSocial();},350);}}).subscribe();
  messageChannel=sb.channel('community-messages-live').on('postgres_changes',{event:'*',schema:'public',table:'community_messages'},()=>{if(chatRefreshTimer)clearTimeout(chatRefreshTimer);chatRefreshTimer=setTimeout(()=>{if(user&&document.visibilityState!=='hidden')loadMessages();},650);}).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>{if(reactionRefreshTimer)clearTimeout(reactionRefreshTimer);reactionRefreshTimer=setTimeout(async()=>{if(user&&document.visibilityState!=='hidden'){const ok=await loadMessageReactions(lastMessageRows||[]);if(ok)renderMessages(lastMessageRows||[]);}},250);}).on('postgres_changes',{event:'*',schema:'public',table:'community_user_statuses'},()=>{if(historyRows.length)decorateMessages(historyRows);}).subscribe(status=>{if(status==='SUBSCRIBED'){setChatStatus('Общий чат подключён в реальном времени.',false);loadMessages();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Связь Realtime недоступна — чат обновляется автоматически.',false);}});
-  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>loadPosts()).subscribe();
+  feedChannel=sb.channel('community-posts-live').on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>{if(feedRefreshTimer)clearTimeout(feedRefreshTimer);feedRefreshTimer=setTimeout(()=>{if(user&&document.visibilityState!=='hidden'&&$('feed')?.classList.contains('active'))loadPosts().catch(e=>console.warn('Feed refresh:',e));},900);}).subscribe();
 }
 function updateAccountCard(u){
  user=u;
@@ -3190,7 +3242,7 @@ async function enter(u){
  // Только одна резервная попытка, если сеть не ответила или запрос ещё не завершился.
  setTimeout(()=>{if(user&&document.visibilityState!=='hidden'&&$('messages')?.dataset.hasRendered!=='1'&&!messagesLoading)loadMessages();},4500);
  // На телефонах не запускаем все тяжёлые разделы одновременно с чатом.
- setTimeout(()=>{if(user)Promise.race([loadSocial(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Загрузка списка друзей превысила 8 секунд.')),8000))]).catch(e=>{console.error('Friends:',e);const msg='Не удалось загрузить друзей: '+(e.message||'ошибка сети');$('friendStatus').textContent=msg;$('friendStatusSidebar').textContent=msg;$('friendList').innerHTML='<div class="hint">'+esc(msg)+'</div>';});},1200);
+ setTimeout(()=>{if(user)loadSocial().catch(e=>console.warn('Friends:',e));},450);
  setTimeout(()=>{if(user)loadMyStatus().catch(e=>console.warn('Status:',e));},2200);
 }
 
@@ -3346,7 +3398,23 @@ init();
 /* Inbox powered by existing Supabase direct-message tables */
 let inboxRows=[],inboxSearchText='',inboxChannel=null;
 function inboxClock(v){return v?new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';}
-async function loadInbox(){const box=$('inboxList');if(!user||!box)return;if(!friendRows.length){inboxRows=[];box.innerHTML='<div class="inbox-empty">Пока нет личных чатов.<br>Нажми ✎ и добавь друга по его ID.</div>';return;}const ids=friendRows.map(x=>x.user_id);const idList='('+ids.join(',')+')';const {data,error}=await sb.from('community_private_messages').select('id,sender_id,receiver_id,body,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.in.'+idList+'),and(receiver_id.eq.'+user.id+',sender_id.in.'+idList+')').order('created_at',{ascending:false}).limit(1500);if(error){console.warn(error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить список переписок.</div>';return;}const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===user.id?m.receiver_id:m.sender_id;if(ids.includes(other)&&!latest.has(other))latest.set(other,m);});inboxRows=friendRows.map(p=>({profile:p,last:latest.get(p.user_id)||null})).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));renderInbox();}
+async function loadInbox(){
+ const box=$('inboxList');if(!user||!box)return;
+ if(!friendRows.length){inboxRows=[];box.innerHTML='<div class="inbox-empty">Пока нет друзей для личных переписок.</div>';return;}
+ box.innerHTML='<div class="inbox-empty">Загружаем личные чаты…</div>';
+ const friendIds=new Set(friendRows.map(x=>x.user_id));
+ const {data,error}=await sb.from('community_private_messages')
+  .select('id,sender_id,receiver_id,body,created_at')
+  .or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id)
+  .order('created_at',{ascending:false}).limit(250);
+ if(error){console.warn('Inbox:',error);box.innerHTML='<div class="inbox-empty">Не удалось загрузить переписки: '+esc(error.message||'ошибка базы')+'</div>';return;}
+ const latest=new Map();
+ (data||[]).forEach(m=>{const other=m.sender_id===user.id?m.receiver_id:m.sender_id;if(friendIds.has(other)&&!latest.has(other))latest.set(other,m);});
+ inboxRows=friendRows.map(p=>({profile:p,last:latest.get(p.user_id)||null}))
+  .sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
+ renderInbox();
+}
+function renderInbox(){
 function renderInbox(){const box=$('inboxList');if(!box)return;const aliases=getFriendAliases();const q=inboxSearchText.trim().toLocaleLowerCase('ru');const rows=inboxRows.filter(x=>(aliases[x.profile.user_id]||x.profile.display_name||'').toLocaleLowerCase('ru').includes(q)||(x.profile.public_id||'').toLocaleLowerCase('ru').includes(q)||(x.last?.body||'').toLocaleLowerCase('ru').includes(q));if(!rows.length){box.innerHTML='<div class="inbox-empty">'+(q?'Ничего не найдено.':'Пока нет переписок. Нажми ✎, чтобы добавить друга.')+'</div>';return;}box.innerHTML=rows.map(x=>{const p=x.profile,m=x.last,photo=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(aliases[p.user_id]||p.display_name));const preview=m?(m.sender_id===user.id?'<span class="inbox-check">✓</span>':'')+(String(m.body||'').startsWith('[SNOWVOICE]')?'🎙 Голосовое сообщение':esc(m.body)):'Начните переписку';return '<button class="inbox-row" type="button" data-inbox-friend="'+esc(p.user_id)+'"><span class="inbox-avatar" data-profile-user="'+esc(p.user_id)+'" role="button" tabindex="0" aria-label="Открыть профиль '+esc(p.display_name||'участника')+'">'+photo+'</span><span class="inbox-copy"><span class="inbox-line"><span class="inbox-name">'+esc(aliases[p.user_id]||p.display_name||'Участник')+'</span><time class="inbox-time">'+(m?esc(inboxClock(m.created_at)):'')+'</time></span><span class="inbox-preview">'+preview+'</span></span></button>';}).join('');box.querySelectorAll('[data-inbox-friend]').forEach(b=>b.addEventListener('click',()=>openDirectChat(b.dataset.inboxFriend)));}
 /* SNOW notification center — uses the existing snow_notifications table. */
 let notificationRows=[];
