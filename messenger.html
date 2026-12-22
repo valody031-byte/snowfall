@@ -1686,6 +1686,77 @@ body>#dmView.dm-floating-window.active{display:flex!important;visibility:visible
 @media(prefers-reduced-motion:reduce){#posts.tiktok-feed{scroll-behavior:auto!important}}
 </style>
 
+
+<style id="snow-tiktok-fullscreen-v3">
+/* Feed takes the entire screen; upload controls live at the bottom. */
+#feed.active{
+ position:fixed!important;inset:0!important;z-index:1200!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;
+ min-height:0!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;
+ overflow:hidden!important;background:#020914!important;border:0!important;border-radius:0!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+}
+#feed.active>.viewhead,#feed.active>.feed-toolbar,
+#feed.active>.feed-discovery,#feed.active>.snow-stories,
+#feed.active>.snow-story-modal,#feed.active>.snow-story-create-modal{display:none!important}
+#feed.active .feedform{
+ position:absolute!important;z-index:12!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;max-width:none!important;margin:0!important;
+ padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+ display:flex!important;align-items:center!important;gap:10px!important;
+ background:linear-gradient(180deg,rgba(2,9,20,.78),#020914 30%)!important;
+ border:0!important;border-radius:0!important;box-shadow:0 -8px 26px #0005!important;
+}
+#feed.active .feedform>label,#feed.active .feedform .status,
+#feed.active .feedform #postCaption{display:none!important}
+#feed.active .feedform #postImage{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;width:0!important;
+ color:#eaf6ff!important;font-size:12px!important;
+ border:1px solid #8bd8ff55!important;border-radius:14px!important;
+ background:#10283dcc!important;padding:8px!important;
+}
+#feed.active .feedform #postImage::file-selector-button{
+ border:0;border-radius:10px;padding:10px 12px;margin-right:9px;
+ color:#071827;background:linear-gradient(135deg,#b7eaff,#72c7ff);
+ font-weight:800;cursor:pointer;
+}
+#feed.active .feedform #postButton{
+ flex:0 0 auto!important;width:auto!important;min-width:104px!important;
+ min-height:42px!important;margin:0!important;padding:10px 14px!important;
+ border-radius:14px!important;white-space:nowrap!important;
+}
+#feed.active #posts.tiktok-feed{
+ position:absolute!important;inset:0 0 66px 0!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:#020914!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important;
+}
+#feed.active #posts.tiktok-feed .post{
+ width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;
+ flex:0 0 100%!important;border:0!important;border-radius:0!important;
+}
+#feed.active #posts.tiktok-feed .post .post-media,
+#feed.active #posts.tiktok-feed .post .post-image-open{
+ object-fit:cover!important;
+}
+#feed.active #posts.tiktok-feed .post .post-video{object-fit:contain!important}
+#feed.active #posts.tiktok-feed .post-social-actions{right:12px!important;bottom:100px!important}
+#feed.active #posts.tiktok-feed .post .postmeta{bottom:116px!important}
+#feed.active #posts.tiktok-feed .post .postcaption{bottom:70px!important}
+body:has(#feed.active) .messenger-bottom{display:none!important}
+body:has(#feed.active) .socialnav{visibility:hidden!important}
+@media(max-width:700px){
+ #feed.active .feedform{gap:7px!important;padding-left:9px!important;padding-right:9px!important}
+ #feed.active .feedform #postImage{font-size:10px!important;padding:6px!important}
+ #feed.active .feedform #postImage::file-selector-button{padding:10px 9px;margin-right:5px;font-size:11px}
+ #feed.active .feedform #postButton{min-width:94px!important;padding:10px 9px!important;font-size:12px!important}
+ #feed.active #posts.tiktok-feed{inset:0 0 64px 0!important}
+ #feed.active #posts.tiktok-feed .post-social-actions{right:8px!important;bottom:94px!important}
+ #feed.active #posts.tiktok-feed .post .postmeta{left:12px!important;right:72px!important;bottom:108px!important}
+ #feed.active #posts.tiktok-feed .post .postcaption{left:13px!important;right:72px!important;bottom:64px!important}
+}
+</style>
+
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
