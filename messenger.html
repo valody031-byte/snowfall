@@ -4927,3 +4927,175 @@ body>#dmView.dm-floating-window #dmBack{width:40px!important;height:40px!importa
  body>#dmView.dm-floating-window{inset:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;max-width:none!important;max-height:none!important;min-height:0!important;border:0!important;border-radius:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important}
 }
 </style>
+
+<style id="snow-dark-grayscale-last-override">
+/* FINAL OVERRIDE: every messenger surface uses only black, charcoal and gray in dark mode. */
+html[data-ui-mode="dark"]{
+ color-scheme:dark!important;
+ --bg:#080808!important;--panel:#171717!important;--panel2:#202020!important;
+ --line:#3d3d3d!important;--text:#c7c7c7!important;--muted:#858585!important;
+ --blue:#b0b0b0!important;--cyan:#d0d0d0!important;
+}
+html[data-ui-mode="dark"] body{
+ background:#080808!important;color:#c7c7c7!important;
+}
+html[data-ui-mode="dark"] body:before{display:none!important}
+html[data-ui-mode="dark"] body *:not(img):not(video):not(canvas):not(iframe):not(svg):not(path){
+ color:#bdbdbd!important;
+ border-color:#414141!important;
+ text-shadow:none!important;
+}
+html[data-ui-mode="dark"] .shell,
+html[data-ui-mode="dark"] .layout,
+html[data-ui-mode="dark"] .panel,
+html[data-ui-mode="dark"] .side,
+html[data-ui-mode="dark"] .sidebox,
+html[data-ui-mode="dark"] .socialnav,
+html[data-ui-mode="dark"] #community,
+html[data-ui-mode="dark"] #community>.panel,
+html[data-ui-mode="dark"] #chat,
+html[data-ui-mode="dark"] #feed,
+html[data-ui-mode="dark"] #inboxView,
+html[data-ui-mode="dark"] #dmView,
+html[data-ui-mode="dark"] .member-profile-page,
+html[data-ui-mode="dark"] .member-page-card,
+html[data-ui-mode="dark"] .member-profile-card,
+html[data-ui-mode="dark"] .call-window,
+html[data-ui-mode="dark"] .call-modal,
+html[data-ui-mode="dark"] .modal,
+html[data-ui-mode="dark"] [role="dialog"],
+html[data-ui-mode="dark"] .post,
+html[data-ui-mode="dark"] .feedform,
+html[data-ui-mode="dark"] .profile-save-bar{
+ background:#191919!important;background-image:none!important;
+ color:#bdbdbd!important;border-color:#414141!important;box-shadow:none!important;
+}
+html[data-ui-mode="dark"] .tabs,
+html[data-ui-mode="dark"] .viewhead,
+html[data-ui-mode="dark"] .inbox-head,
+html[data-ui-mode="dark"] .inbox-settings,
+html[data-ui-mode="dark"] .dmhead,
+html[data-ui-mode="dark"] .composer,
+html[data-ui-mode="dark"] .bubble,
+html[data-ui-mode="dark"] .inbox-row,
+html[data-ui-mode="dark"] .frienditem,
+html[data-ui-mode="dark"] .member-page-status,
+html[data-ui-mode="dark"] .member-page-details>div,
+html[data-ui-mode="dark"] .member-page-role,
+html[data-ui-mode="dark"] .profile-save-bar{
+ background:#242424!important;background-image:none!important;
+ color:#bdbdbd!important;border-color:#454545!important;
+}
+html[data-ui-mode="dark"] input,
+html[data-ui-mode="dark"] textarea,
+html[data-ui-mode="dark"] select,
+html[data-ui-mode="dark"] .friendadd,
+html[data-ui-mode="dark"] .inbox-search,
+html[data-ui-mode="dark"] .composer textarea,
+html[data-ui-mode="dark"] .field{
+ background:#101010!important;background-image:none!important;
+ color:#bdbdbd!important;border-color:#454545!important;
+}
+html[data-ui-mode="dark"] button,
+html[data-ui-mode="dark"] a.back,
+html[data-ui-mode="dark"] .subtle,
+html[data-ui-mode="dark"] .tab,
+html[data-ui-mode="dark"] .navbtn,
+html[data-ui-mode="dark"] .feature-btn,
+html[data-ui-mode="dark"] .mini-action,
+html[data-ui-mode="dark"] .dm-back,
+html[data-ui-mode="dark"] .dm-call-btn,
+html[data-ui-mode="dark"] .inbox-icon,
+html[data-ui-mode="dark"] .messenger-bottom button,
+html[data-ui-mode="dark"] #quickThemeToggle,
+html[data-ui-mode="dark"] .profile-save-bar button{
+ background:#303030!important;background-image:none!important;
+ color:#c5c5c5!important;border:1px solid #505050!important;
+ box-shadow:none!important;
+}
+html[data-ui-mode="dark"] .tab.active,
+html[data-ui-mode="dark"] .navbtn.active,
+html[data-ui-mode="dark"] .messenger-bottom button.active,
+html[data-ui-mode="dark"] .inbox-row:hover,
+html[data-ui-mode="dark"] .frienditem.active,
+html[data-ui-mode="dark"] .frienditem:hover{
+ background:#3a3a3a!important;color:#dedede!important;border-color:#606060!important;
+}
+html[data-ui-mode="dark"] .send,
+html[data-ui-mode="dark"] .composer .send,
+html[data-ui-mode="dark"] .login a,
+html[data-ui-mode="dark"] .jump-latest{
+ background:#454545!important;background-image:none!important;
+ color:#dedede!important;border:1px solid #666!important;box-shadow:none!important;
+}
+html[data-ui-mode="dark"] .msg.mine .bubble,
+html[data-ui-mode="dark"] #dmView .msg.mine .bubble{
+ background:#353535!important;color:#d0d0d0!important;border-color:#555!important;
+}
+html[data-ui-mode="dark"] .avatar,
+html[data-ui-mode="dark"] .useravatar,
+html[data-ui-mode="dark"] .inbox-avatar,
+html[data-ui-mode="dark"] .friendpic,
+html[data-ui-mode="dark"] .mark{
+ background:#383838!important;color:#d0d0d0!important;border-color:#555!important;
+ box-shadow:none!important;
+}
+html[data-ui-mode="dark"] .role,
+html[data-ui-mode="dark"] .role.owner,
+html[data-ui-mode="dark"] .role.editor,
+html[data-ui-mode="dark"] .role.member,
+html[data-ui-mode="dark"] .role.ic,
+html[data-ui-mode="dark"] .online,
+html[data-ui-mode="dark"] .toast,
+html[data-ui-mode="dark"] .dot{
+ background:#333!important;background-image:none!important;color:#c8c8c8!important;border-color:#555!important;
+}
+html[data-ui-mode="dark"] .snow-decor,
+html[data-ui-mode="dark"] .snow-decor *{display:none!important}
+html[data-ui-mode="dark"] .hero .eyebrow,
+html[data-ui-mode="dark"] .hero h1,
+html[data-ui-mode="dark"] .brand,
+html[data-ui-mode="dark"] .viewhead h2,
+html[data-ui-mode="dark"] .sidebox h3,
+html[data-ui-mode="dark"] .inbox-title,
+html[data-ui-mode="dark"] .inbox-name,
+html[data-ui-mode="dark"] .meta b,
+html[data-ui-mode="dark"] .postmeta b,
+html[data-ui-mode="dark"] .userdetails strong,
+html[data-ui-mode="dark"] .member-page-hero h2{
+ color:#d0d0d0!important;
+}
+html[data-ui-mode="dark"] .hint,
+html[data-ui-mode="dark"] .meta,
+html[data-ui-mode="dark"] .time,
+html[data-ui-mode="dark"] .inbox-preview,
+html[data-ui-mode="dark"] .inbox-time,
+html[data-ui-mode="dark"] .foot,
+html[data-ui-mode="dark"] .status,
+html[data-ui-mode="dark"] .sidebox p,
+html[data-ui-mode="dark"] .profile-save-bar span,
+html[data-ui-mode="dark"] ::placeholder{
+ color:#858585!important;opacity:1!important;
+}
+html[data-ui-mode="dark"] svg,
+html[data-ui-mode="dark"] svg *{color:#bdbdbd!important;fill:#bdbdbd!important;stroke:#bdbdbd!important}
+html[data-ui-mode="dark"] .profile-save-bar{
+ position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:18px -2px 0;padding:12px;border:1px solid #454545!important;
+ border-radius:16px;background:#242424!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+html[data-ui-mode="dark"] .profile-save-bar span{font-size:12px;font-weight:750}
+html[data-ui-mode="dark"] .profile-save-bar button{min-height:44px;white-space:nowrap}
+html[data-ui-mode="dark"] .field[type="file"]{min-height:52px;padding:10px;cursor:pointer}
+html[data-ui-mode="dark"] .field[type="file"]::file-selector-button{
+ border:1px solid #505050!important;border-radius:9px;padding:9px 12px;margin-right:10px;
+ background:#383838!important;color:#c5c5c5!important;font-weight:800;
+}
+@media(max-width:560px){
+ html[data-ui-mode="dark"] .profile-save-bar{margin-top:14px;padding:9px}
+ html[data-ui-mode="dark"] .profile-save-bar span{display:none}
+ html[data-ui-mode="dark"] .profile-save-bar button{width:100%}
+}
+</style>
+
