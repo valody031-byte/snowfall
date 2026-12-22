@@ -1817,6 +1817,135 @@ aside.side,
 body.snow-post-compose-open{overflow:hidden!important}
 @media(max-width:600px){#snowPostComposer{padding:0;align-items:stretch}.snow-post-compose-card{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}.snow-post-compose-media{max-height:38dvh}}
 </style>
+<style id="claude-inspired-messenger-redesign">
+/* Quiet, editorial messenger UI: warm neutrals, restrained terracotta, clear hierarchy. */
+:root{
+ --bg:#f7f6f2;--panel:#fffefa;--panel2:#f2f0eb;--line:#e7e4dc;
+ --text:#292821;--muted:#858176;--blue:#c56b45;--cyan:#a95b3a;
+ --shadow:0 1px 3px rgba(34,30,22,.045),0 10px 28px rgba(34,30,22,.035);
+}
+html{background:#f7f6f2;color-scheme:light}
+body{background:#f7f6f2!important;color:#292821!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:14px;letter-spacing:-.01em}
+body:before,body:after,#winterCanvas{display:none!important}
+.shell{width:min(1480px,calc(100% - 48px));padding:18px 0 28px}
+.top{margin-bottom:20px;min-height:44px}
+.brand{font-size:13px;letter-spacing:.08em;color:#38362f}
+.mark{width:32px;height:32px;border-radius:10px;background:#eee7dd!important;color:#a95b3a!important;box-shadow:none!important}
+.back,.subtle{background:#fffefa!important;border:1px solid #e6e2d9!important;color:#5d594f!important;border-radius:9px!important;box-shadow:none!important}
+.hero{margin:8px 0 18px;align-items:center}
+.hero h1{font-size:clamp(25px,3vw,34px)!important;letter-spacing:-.045em!important;font-weight:650!important;color:#292821!important}
+.hero p,.eyebrow,.online{color:#858176!important}
+.online{background:#eeece5!important;border:1px solid #e7e4dc!important;border-radius:999px!important}
+.dot{background:#78977b!important;box-shadow:none!important}
+.layout{display:grid!important;grid-template-columns:244px minmax(0,1fr)!important;gap:14px!important;align-items:start}
+.layout>.panel{min-width:0;background:#fffefa!important;border:1px solid #e9e6de!important;border-radius:14px!important;box-shadow:var(--shadow)!important;padding:18px!important}
+.socialnav{position:sticky;top:14px;min-height:calc(100vh - 110px);padding:16px!important;background:#f1efe9!important;border-color:#e8e4da!important}
+.socialnav h3{font-size:10px!important;letter-spacing:.13em!important;color:#969184!important;margin:4px 9px 12px!important}
+.navbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:#615d53!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}
+.navbtn:hover{background:#e9e6de!important;color:#292821!important}
+.navbtn.active{background:#e8e4dc!important;color:#292821!important;border-color:#e2ddd2!important;font-weight:650!important}
+.friendlist{border-top:1px solid #e2ded5!important;margin-top:14px!important;padding-top:12px!important}
+.frienditem,.friend-row{border-radius:9px!important}
+.view{color:#292821!important}
+.viewhead,.inbox-head,.dmhead{border-bottom:1px solid #ece9e2!important;padding:4px 0 14px!important;margin-bottom:14px!important}
+.viewhead h2,.inbox-title,.dmhead h2{font-size:19px!important;font-weight:650!important;letter-spacing:-.035em!important;color:#292821!important}
+.panel,.card,.chat-panel,.feed-panel,.sidebox,.post,.friend-tab-card{background:#fffefa!important;border-color:#e9e6de!important;box-shadow:none!important;backdrop-filter:none!important}
+input,textarea,select,.inbox-search,.friends-search,.general-message-search{background:#f7f6f2!important;color:#302e28!important;border:1px solid #e5e1d8!important;border-radius:10px!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#a09b90!important}
+button{box-shadow:none!important;text-shadow:none!important}
+button:not(.navbtn):not(.message-action):not(.reaction):not(.emoji-picker button){transition:background-color .15s ease,border-color .15s ease,color .15s ease!important}
+.feature-btn,.send,.request-accept,.notification-read-all{background:#b96543!important;border:1px solid #b96543!important;color:#fffaf6!important;border-radius:9px!important;font-weight:600!important}
+.feature-btn:hover,.send:hover,.request-accept:hover,.notification-read-all:hover{background:#a95738!important}
+.attach-btn,.inbox-icon,.dm-back,.jump-latest-btn{background:#f2f0eb!important;border:1px solid #e7e3da!important;color:#625d52!important;border-radius:9px!important}
+.chatlist,.messages,.message-list,.dmstream,.inbox-list,.notification-list{background:transparent!important}
+.message,.message-card,.chat-card,.inbox-row,.friend-tab-card{border:1px solid #ebe8e1!important;border-radius:12px!important;background:#fffefa!important;color:#343129!important;box-shadow:none!important}
+.msg,.message-text,.message-body{color:#343129!important}
+.bubble,.bub,.my-message,.message.mine{background:#f0eee8!important;color:#343129!important;border:1px solid #e8e4dc!important;border-radius:14px!important}
+.other-message,.message.other{background:#fffefa!important;color:#343129!important;border:1px solid #ebe8e1!important}
+.composer{background:#fffefa!important;border:1px solid #e5e1d8!important;border-radius:15px!important;padding:8px!important;box-shadow:0 4px 18px rgba(35,31,23,.045)!important}
+.composer textarea{background:transparent!important;border:0!important;box-shadow:none!important;min-height:42px!important}
+.composer .send{min-height:40px!important}
+.hint,.status,.feature-muted,.inbox-preview,.inbox-time{color:#8a857a!important}
+.inbox-row{padding:12px!important;margin:6px 0!important}
+.inbox-row:hover{background:#f6f4ef!important}
+.inbox-name,.dm-person,#dmTitle{color:#302e28!important}
+.inbox-preview{font-size:12px!important}
+.dmhead{background:transparent!important}
+#inboxView,#dmView,#notificationsView,#feed,#addFriendView,#profilesView{background:#fffefa!important;color:#292821!important}
+#inboxView .inbox-head,#dmView .dmhead{background:transparent!important}
+#inboxView .inbox-row{background:#fffefa!important;border-color:#ebe8e1!important}
+#inboxView .inbox-row:hover{background:#f6f4ef!important}
+#inboxView .inbox-search{background:#f7f6f2!important}
+#inboxView .inbox-search input{background:transparent!important;color:#302e28!important}
+#dmView .dmstream{background:#fffefa!important}
+#dmView .bub{background:#f1efe9!important;color:#302e28!important;border:1px solid #e8e4dc!important}
+#dmView .bub.mine{background:#f6e9e1!important;border-color:#ecd8cc!important}
+#dmView .dm-composer,#dmView .dmcomposer{background:#fffefa!important;border-color:#e7e3da!important}
+.feed-toolbar,.post-compose,.composer-card{background:#f5f3ed!important;border:1px solid #e9e5dc!important;border-radius:12px!important}
+.post{border-radius:13px!important;overflow:hidden}
+.modal,.settings-dialog,.settings-overlay>div{background:#fffefa!important;color:#292821!important;border:1px solid #e7e3da!important;box-shadow:0 18px 60px rgba(40,35,25,.16)!important}
+.settings-overlay{background:rgba(38,35,29,.28)!important;backdrop-filter:blur(4px)!important}
+.settings-head{border-bottom:1px solid #e9e5dc!important}
+.empty,.inbox-empty{color:#8a857a!important}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #c56b45!important;outline-offset:2px!important}
+@media(max-width:900px){.shell{width:calc(100% - 24px)}.layout{grid-template-columns:205px minmax(0,1fr)!important;gap:10px!important}}
+@media(max-width:700px){
+ .shell{width:calc(100% - 12px)!important;padding:8px 0 20px!important}
+ .top{margin-bottom:12px!important}
+ .hero{margin:6px 4px 12px!important}
+ .hero h1{font-size:24px!important}
+ .layout{grid-template-columns:104px minmax(0,1fr)!important;gap:7px!important}
+ .layout>.panel{padding:10px!important;border-radius:11px!important}
+ .socialnav{top:6px;min-height:calc(100dvh - 80px);padding:8px 5px!important}
+ .socialnav h3{font-size:9px!important;margin:5px 4px 8px!important}
+ .navbtn{font-size:11px!important;line-height:1.3!important;padding:9px 6px!important;gap:4px!important;justify-content:flex-start!important;overflow-wrap:anywhere}
+ .friendlist{font-size:11px!important}
+ .viewhead h2,.inbox-title,.dmhead h2{font-size:17px!important}
+ .composer{position:sticky;bottom:5px;z-index:4}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Dark mode counterpart, keeping the same quiet visual language. */
+html[data-ui-mode="dark"]{color-scheme:dark;background:#20201e}
+html[data-ui-mode="dark"] body{background:#20201e!important;color:#eeeae2!important}
+html[data-ui-mode="dark"] .brand,html[data-ui-mode="dark"] .hero h1,
+html[data-ui-mode="dark"] .viewhead h2,html[data-ui-mode="dark"] .inbox-title,
+html[data-ui-mode="dark"] .dmhead h2,html[data-ui-mode="dark"] .inbox-name,
+html[data-ui-mode="dark"] .dm-person,html[data-ui-mode="dark"] #dmTitle{color:#eeeae2!important}
+html[data-ui-mode="dark"] .hero p,html[data-ui-mode="dark"] .eyebrow,
+html[data-ui-mode="dark"] .online,html[data-ui-mode="dark"] .hint{color:#aaa59a!important}
+html[data-ui-mode="dark"] .layout>.panel,html[data-ui-mode="dark"] .panel,
+html[data-ui-mode="dark"] .card,html[data-ui-mode="dark"] .post,
+html[data-ui-mode="dark"] #inboxView,html[data-ui-mode="dark"] #dmView,
+html[data-ui-mode="dark"] #notificationsView,html[data-ui-mode="dark"] #feed,
+html[data-ui-mode="dark"] #addFriendView,html[data-ui-mode="dark"] #profilesView,
+html[data-ui-mode="dark"] .modal,html[data-ui-mode="dark"] .settings-dialog{background:#292925!important;color:#eeeae2!important;border-color:#3c3b35!important}
+html[data-ui-mode="dark"] .socialnav{background:#252521!important}
+html[data-ui-mode="dark"] .navbtn{color:#c4bfb4!important}
+html[data-ui-mode="dark"] .navbtn:hover,html[data-ui-mode="dark"] .navbtn.active{background:#393830!important;color:#f4efe5!important;border-color:#45443b!important}
+html[data-ui-mode="dark"] .viewhead,html[data-ui-mode="dark"] .inbox-head,
+html[data-ui-mode="dark"] .dmhead,html[data-ui-mode="dark"] .friendlist{border-color:#414038!important}
+html[data-ui-mode="dark"] input,html[data-ui-mode="dark"] textarea,
+html[data-ui-mode="dark"] select,html[data-ui-mode="dark"] .inbox-search,
+html[data-ui-mode="dark"] .friends-search,html[data-ui-mode="dark"] .general-message-search{background:#22221f!important;color:#eeeae2!important;border-color:#45443b!important}
+html[data-ui-mode="dark"] .message,html[data-ui-mode="dark"] .message-card,
+html[data-ui-mode="dark"] .chat-card,html[data-ui-mode="dark"] .inbox-row,
+html[data-ui-mode="dark"] .friend-tab-card,html[data-ui-mode="dark"] .dmstream{background:#292925!important;color:#eeeae2!important;border-color:#403f38!important}
+html[data-ui-mode="dark"] .bubble,html[data-ui-mode="dark"] .bub,
+html[data-ui-mode="dark"] .my-message,html[data-ui-mode="dark"] .message.mine,
+html[data-ui-mode="dark"] #dmView .bub{background:#39372f!important;color:#eeeae2!important;border-color:#4b483d!important}
+html[data-ui-mode="dark"] #dmView .bub.mine{background:#513b30!important;border-color:#684936!important}
+html[data-ui-mode="dark"] .composer,html[data-ui-mode="dark"] .dm-composer,
+html[data-ui-mode="dark"] .dmcomposer{background:#292925!important;border-color:#45443b!important}
+html[data-ui-mode="dark"] .composer textarea{background:transparent!important}
+html[data-ui-mode="dark"] .back,html[data-ui-mode="dark"] .subtle,
+html[data-ui-mode="dark"] .attach-btn,html[data-ui-mode="dark"] .inbox-icon,
+html[data-ui-mode="dark"] .dm-back,html[data-ui-mode="dark"] .jump-latest-btn{background:#35342e!important;color:#e5dfd3!important;border-color:#49473e!important}
+html[data-ui-mode="dark"] .inbox-row:hover{background:#34332d!important}
+html[data-ui-mode="dark"] .feed-toolbar,html[data-ui-mode="dark"] .post-compose,
+html[data-ui-mode="dark"] .composer-card{background:#302f29!important;border-color:#45443b!important}
+html[data-ui-mode="dark"] .settings-overlay{background:rgba(0,0,0,.58)!important}
+html[data-ui-mode="dark"] .settings-head{border-color:#45443b!important}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
