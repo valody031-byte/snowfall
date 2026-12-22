@@ -1799,6 +1799,24 @@ aside.side,
 .foot{display:none!important}
 .layout{grid-template-columns:minmax(0,1fr)!important}
 </style>
+<style id="snow-post-composer-flow">
+#snowPostComposer{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:18px;background:rgba(1,7,15,.88);backdrop-filter:blur(16px)}
+#snowPostComposer[hidden]{display:none!important}
+.snow-post-compose-card{width:min(620px,100%);max-height:min(92dvh,900px);overflow:auto;border:1px solid #8bcfff55;border-radius:24px;padding:18px;background:linear-gradient(155deg,#102944,#071629);box-shadow:0 28px 100px #000b}
+.snow-post-compose-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.snow-post-compose-head h2{margin:0;font-size:21px}.snow-post-compose-head p{margin:4px 0 0;color:#9ebbd2;font-size:12px}
+#snowPostComposeClose{width:42px;height:42px;flex:0 0 42px;border:1px solid #9bdcff55;border-radius:50%;background:#ffffff12;color:#fff;font-size:27px}
+#snowPostComposePreview{display:grid;place-items:center;min-height:80px;margin-bottom:14px}
+.snow-post-compose-media{display:block;width:100%;max-height:42dvh;object-fit:contain;border-radius:15px;background:#020914}
+#snowPostComposer #postForm{display:flex!important;position:static!important;inset:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:14px!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;border:1px solid #9bdcff30!important;border-radius:16px!important;background:#ffffff09!important;box-shadow:none!important}
+#snowPostComposer #postForm>label{display:block!important;margin:0!important;color:#eaf7ff!important;font-size:12px!important;font-weight:800}
+#snowPostComposer #postImage{display:block!important;width:100%!important;min-width:0!important;padding:10px!important;border:1px solid #8bd8ff55!important;border-radius:11px!important;background:#06172dcc!important;color:#eaf6ff!important}
+#snowPostComposer #postCaption{display:block!important;width:100%!important;min-height:110px!important;resize:vertical!important;border:1px solid #8bd8ff55!important;border-radius:12px!important;background:#06172dcc!important;color:#fff!important;padding:13px!important}
+#snowPostComposer #postButton{display:block!important;width:100%!important;min-height:48px!important;margin:4px 0 0!important}
+#snowPostComposer #postForm .status{display:block!important}
+body.snow-post-compose-open{overflow:hidden!important}
+@media(max-width:600px){#snowPostComposer{padding:0;align-items:stretch}.snow-post-compose-card{width:100%;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}.snow-post-compose-media{max-height:38dvh}}
+</style>
 </head>
 <body><script>document.documentElement.classList.add("sa-booting");window.addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sa-booting")));},{once:true});</script>
 <canvas id="winterCanvas" aria-hidden="true"></canvas>
@@ -2910,7 +2928,17 @@ function ensureFeedTools(){
  const mode=$('tiktokModeBtn');
  if(mode){mode.classList.toggle('active',tiktokMode);mode.setAttribute('aria-pressed',String(tiktokMode));mode.textContent=tiktokMode?'▣ Обычная лента':'▶ Режим видео';$('posts').classList.toggle('tiktok-feed',tiktokMode);}
  if(mode&&!mode.dataset.ready){mode.dataset.ready='1';mode.addEventListener('click',()=>{tiktokMode=!tiktokMode;mode.classList.toggle('active',tiktokMode);mode.setAttribute('aria-pressed',String(tiktokMode));mode.textContent=tiktokMode?'▣ Обычная лента':'▶ Режим видео';$('posts').classList.toggle('tiktok-feed',tiktokMode);document.body.classList.toggle('snow-tiktok-active',tiktokMode&&$('feed')?.classList.contains('active'));observeTikTokVideos();});}
- if(!$('snowFeedPublishFab')){const fab=document.createElement('button');fab.type='button';fab.id='snowFeedPublishFab';fab.setAttribute('aria-label','Опубликовать фото или видео');fab.title='Опубликовать фото или видео';fab.textContent='+';document.body.appendChild(fab);fab.addEventListener('click',()=>{$('postImage')?.click();});$('postImage')?.addEventListener('change',()=>{if($('postImage').files?.length){$('postForm').requestSubmit();}});}
+ if(!$('snowFeedPublishFab')){const fab=document.createElement('button');fab.type='button';fab.id='snowFeedPublishFab';fab.setAttribute('aria-label','Создать публикацию');fab.title='Создать публикацию';fab.textContent='+';document.body.appendChild(fab);fab.addEventListener('click',()=>{$('postImage')?.click();});}
+ if(!$('snowPostComposer')){
+  const modal=document.createElement('div');modal.id='snowPostComposer';modal.hidden=true;modal.innerHTML='<section class="snow-post-compose-card" role="dialog" aria-modal="true" aria-labelledby="snowPostComposeTitle"><header class="snow-post-compose-head"><div><h2 id="snowPostComposeTitle">Новая публикация</h2><p>Добавь описание и опубликуй в ленту</p></div><button type="button" id="snowPostComposeClose" aria-label="Закрыть">×</button></header><div id="snowPostComposePreview"></div></section>';document.body.appendChild(modal);
+  const form=$('postForm'),placeholder=document.createComment('post-form-home');form.parentNode.insertBefore(placeholder,form);
+  const close=()=>{modal.hidden=true;document.body.classList.remove('snow-post-compose-open');if(placeholder.parentNode)placeholder.parentNode.insertBefore(form,placeholder.nextSibling);const preview=$('snowPostComposePreview');if(preview)preview.innerHTML='';};
+  window.__snowClosePostComposer=close;
+  $('snowPostComposeClose').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+  $('postImage').addEventListener('change',()=>{if(!$('postImage').files?.length)return;const file=$('postImage').files[0];$('snowPostComposePreview').innerHTML='';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;}media.className='snow-post-compose-media';$('snowPostComposePreview').appendChild(media);modal.hidden=false;document.body.classList.add('snow-post-compose-open');$('snowPostComposePreview').appendChild(form);$('postCaption').focus();});
+ }
  if(!$('postCommentsDialog')){
   const modal=document.createElement('div');modal.id='postCommentsDialog';modal.className='snow-comments-overlay';modal.hidden=true;
   modal.innerHTML='<section class="snow-comments-panel" role="dialog" aria-modal="true" aria-labelledby="snowCommentsTitle"><header class="snow-comments-head"><div><h3 id="snowCommentsTitle">Комментарии</h3><span id="snowCommentsCount">Обсуждение публикации</span></div><button type="button" class="snow-comments-close" aria-label="Закрыть">×</button></header><div class="snow-comments-list" id="snowCommentsList"><div class="empty">Загружаем комментарии…</div></div><form class="snow-comment-form" id="snowCommentForm"><input id="snowCommentInput" maxlength="1000" placeholder="Напиши комментарий…" required><button type="submit">Отправить</button></form></section>';
@@ -3108,7 +3136,7 @@ async function publishPost(event){
    inserted=await sb.from('community_posts').insert(minimal).select('id').single();
   }
   if(inserted.error)throw new Error('Файл загружен, но запись в общей ленте не создана: '+inserted.error.message+'.');
-  $('postForm').reset();toast((isVideo?'Видео':'Фото')+' опубликовано для всех участников!');await loadPosts();
+  $('postForm').reset();toast((isVideo?'Видео':'Фото')+' опубликовано для всех участников!');await loadPosts();window.__snowClosePostComposer?.();
  }catch(error){
   if(uploadedPath){const cleanup=await sb.storage.from(bucketName).remove([uploadedPath]);if(cleanup.error)console.warn('Не удалось убрать незавершённую загрузку:',cleanup.error);}
   console.error('Publish post failed:',error);toast(error?.message||'Не удалось опубликовать файл.');
