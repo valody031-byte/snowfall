@@ -1,0 +1,78 @@
+/* SNOWATMOSFER — React Bits x Awesome Design / Snow Neon */
+:root{
+ --snow-accent:#8bd8ff;--snow-accent-2:#9bafff;--snow-glow:rgba(104,195,255,.22);
+ --snow-border:rgba(167,218,255,.19);
+}
+::selection{background:rgba(113,195,255,.35);color:inherit}
+:where(button,a,[role="button"],.btn,.tab,.navbtn,.game,.feature,.card,.panel){
+ -webkit-tap-highlight-color:transparent;
+}
+:where(button,a,.btn,.tab,.navbtn,.game,.feature,.card,.panel){
+ transition-property:background-color,border-color,box-shadow,transform,color,opacity;
+ transition-duration:.22s;
+ transition-timing-function:cubic-bezier(.2,.75,.25,1);
+}
+:where(button,a,.btn,.tab,.navbtn):focus-visible{
+ outline:2px solid var(--snow-accent,#8bd8ff);outline-offset:3px;
+}
+:where(.btn,.primary,.send,.play,.mini-action,.friendadd button){
+ box-shadow:0 7px 22px rgba(80,177,242,.16),inset 0 1px 0 rgba(255,255,255,.45);
+}
+:where(.btn,.primary,.send,.play,.mini-action,.friendadd button):hover{
+ box-shadow:0 11px 28px rgba(80,177,242,.25),inset 0 1px 0 rgba(255,255,255,.5);
+ filter:saturate(1.08);
+}
+:where(.panel,.game,.feature,.download-panel,.cta,.sidebox,.post,.card){
+ border-color:var(--snow-border);
+ box-shadow:0 16px 42px rgba(0,8,24,.18),inset 0 1px 0 rgba(255,255,255,.045);
+}
+:where(.game,.feature,.sidebox,.post,.card):hover{
+ border-color:rgba(143,215,255,.38);
+ box-shadow:0 20px 48px rgba(0,10,30,.24),0 0 0 1px rgba(143,215,255,.06);
+}
+:where(.brandmark,.mark,.useravatar,.avatar,.friendpic){
+ box-shadow:0 5px 18px rgba(100,190,255,.18);
+}
+:where(.eyebrow,.kicker){text-shadow:0 0 18px rgba(111,202,255,.24)}
+:where(.game-art,.art,.town){isolation:isolate}
+:where(.game-art,.town)::before{pointer-events:none}
+:where(.game-art .emoji){filter:drop-shadow(0 10px 18px rgba(0,20,45,.28))}
+:where(.tab.active,.navbtn.active){
+ box-shadow:inset 0 0 0 1px rgba(156,220,255,.08),0 5px 18px rgba(77,169,231,.09);
+}
+:where(.composer textarea,.field,.friendadd input,.profile-tools input){
+ transition:border-color .2s,box-shadow .2s,background-color .2s;
+}
+:where(.composer textarea,.field,.friendadd input,.profile-tools input):focus{
+ border-color:rgba(139,216,255,.72)!important;
+ box-shadow:0 0 0 3px rgba(117,198,255,.12)!important;
+}
+:where(.bubble,.post,.game,.feature,.sidebox,.download-panel,.cta){
+ position:relative;
+}
+:where(.bubble,.post,.game,.feature,.sidebox)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(125deg,rgba(255,255,255,.045),transparent 34%,transparent 72%,rgba(126,199,255,.025));
+}
+:where(.hero,.hero-copy){position:relative}
+:where(.hero-copy h1,.hero h1){text-wrap:balance}
+:where(.lead,.hero p,.sub,.game-desc){text-wrap:pretty}
+:where(.brandmark,.mark){position:relative;overflow:hidden}
+:where(.brandmark,.mark)::after{
+ content:"";position:absolute;inset:-60% auto -60% -55%;width:45%;
+ transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+ animation:snowLogoShine 7s ease-in-out infinite;
+}
+@keyframes snowLogoShine{0%,72%,100%{left:-55%}84%{left:130%}}
+@media(hover:hover) and (pointer:fine){
+ :where(.game,.feature,.sidebox,.post,.card){transform:translateZ(0)}
+ :where(.game,.feature,.sidebox,.post,.card):hover{transform:translateY(-3px)}
+ :where(.navbtn):hover{transform:translateX(3px)}
+}
+@media(max-width:700px){
+ :where(.game,.feature,.sidebox,.post,.card):hover{transform:none}
+ :where(.panel,.game,.feature,.sidebox,.post,.card){box-shadow:0 9px 24px rgba(0,8,24,.15)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
