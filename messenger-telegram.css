@@ -129,3 +129,22 @@ html,body{overflow-x:hidden}
  #snowTelegram .tg-compose .tg-iconbtn{width:44px;height:44px;flex-basis:44px}
  #snowTelegram .tg-head-actions .tg-iconbtn{width:40px;height:40px;min-width:40px}
 }
+
+/* Accessible AI composer and responsive empty/loading states */
+#snowTelegram .tg-ai-panel{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0}
+#snowTelegram .tg-ai-chips{display:flex;gap:7px;flex-wrap:wrap}
+#snowTelegram .tg-chip{min-height:40px;padding:8px 11px;border:1px solid var(--tg-line);border-radius:18px;background:var(--tg-panel2);color:var(--tg-text);text-align:left;font-size:12px}
+#snowTelegram .tg-chip:hover{border-color:var(--tg-accent)}
+#snowTelegram .tg-ai-form{display:flex;align-items:flex-end;gap:8px}
+#snowTelegram .tg-ai-form textarea{flex:1;min-width:0;min-height:44px;max-height:120px;resize:none;font:inherit;font-size:16px}
+#snowTelegram .tg-ai-error{padding:10px;border:1px solid #b75a5a;border-radius:10px;color:#ffb5b5;background:#6c252522}
+#snowTelegram .tg-ai-error button{margin-left:8px}
+#snowTelegram .tg-ai-bubble:empty:after{content:"";display:inline-block;width:28px;height:7px;border-radius:8px;background:currentColor;opacity:.35;animation:tgPulse 1s infinite alternate}
+@keyframes tgPulse{to{opacity:.12}}
+#snowTelegram .tg-state{overflow-wrap:anywhere}
+#snowTelegram .tg-chatlist[role=list]{outline:none}
+#snowTelegram .tg-chatrow:focus-visible{outline-offset:-2px}
+#snowTelegram .tg-main-head{flex:0 0 auto}
+#snowTelegram .tg-composer-wrap{flex:0 0 auto}
+@media(max-width:760px){#snowTelegram .tg-ai-panel{padding:12px}#snowTelegram .tg-ai-form{padding-bottom:env(safe-area-inset-bottom)}#snowTelegram .tg-ai-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}}
+@media(min-width:761px){#snowTelegram .tg-ai-panel{max-width:none}}
