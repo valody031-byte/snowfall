@@ -82,3 +82,30 @@ html[data-ui-mode="light"] #snowTelegram .tg-compose textarea,html[data-ui-mode=
  #snowTelegram .tg-compose .tg-iconbtn{width:34px;height:38px;flex-basis:34px}
  #snowTelegram .tg-msg{max-width:96%}
 }
+
+#snowTelegram .tg-pin-mark{display:inline-flex;vertical-align:middle;margin-right:3px;color:var(--tg-muted)}
+#snowTelegram .tg-pin-mark svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+#snowTelegram .tg-iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+#snowTelegram .tg-ai-panel{min-height:0}
+#snowTelegram .tg-ai-log{flex:1;min-height:160px;overflow:auto;overscroll-behavior:contain}
+#snowTelegram .tg-msg-actions button{min-height:36px}
+#snowTelegram .tg-compose textarea{max-width:100%;overflow-y:auto;resize:none}
+@media(min-width:761px) and (max-width:900px){
+ #snowTelegram{grid-template-columns:290px minmax(0,1fr);width:calc(100% - 20px)}
+ #snowTelegram .tg-side-head{padding:12px}
+ #snowTelegram .tg-main-head{padding-inline:12px}
+ #snowTelegram .tg-msg{max-width:88%}
+}
+@media(max-width:760px){
+ #snowTelegram{width:100%;margin:0;border:0;border-radius:0;height:100dvh;min-height:100svh}
+ #snowTelegram .tg-main{height:100%;min-height:0}
+ #snowTelegram .tg-content{min-height:0}
+ #snowTelegram .tg-side-foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:320px){
+ #snowTelegram .tg-nav button{font-size:9px}
+ #snowTelegram .tg-brand{font-size:14px}
+ #snowTelegram .tg-chatrow{gap:7px;padding-inline:5px}
+ #snowTelegram .tg-avatar{width:40px;height:40px;flex-basis:40px}
+ #snowTelegram .tg-head-title{font-size:13px}
+}
