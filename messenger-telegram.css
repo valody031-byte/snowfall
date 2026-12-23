@@ -228,3 +228,5 @@ html,body{overflow-x:hidden}
 .reel-bottom-searchbox svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
 .reel-bottom-searchbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:16px}
 .reels-bottom-search button{flex:0 0 auto;padding:0 12px}
+
+#snowTelegram [data-snow-react] svg{width:16px;height:16px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}#snowTelegram [data-snow-react][aria-pressed=true]{color:#79d4ff}
