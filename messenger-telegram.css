@@ -109,3 +109,9 @@ html[data-ui-mode="light"] #snowTelegram .tg-compose textarea,html[data-ui-mode=
  #snowTelegram .tg-avatar{width:40px;height:40px;flex-basis:40px}
  #snowTelegram .tg-head-title{font-size:13px}
 }
+
+.tg-legacy-shell-hidden{display:none!important}
+#snowTelegram{margin:14px auto;height:calc(100dvh - 28px);min-height:520px}
+#snowTelegram .tg-brand-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#snowTelegram .tg-brand-actions .tg-iconbtn{width:36px;height:36px}
+@media(max-width:760px){#snowTelegram{height:100dvh;min-height:100svh;margin:0}}
