@@ -172,6 +172,19 @@ html,body{overflow-x:hidden}
   <noscript>Для работы SNOW MESSENGER необходимо включить JavaScript.</noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    (() => {
+      const url = "https://veymprtsfnrhbfkcuhcs.supabase.co";
+      const key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo";
+      if (window.supabase?.createClient) {
+        window.snowatmosferSupabase = window.supabase.createClient(url, key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+      } else {
+        window.snowatmosferSupabase = null;
+      }
+    })();
+  </script>
+  <script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
