@@ -31,3 +31,18 @@ html[data-ui-mode="light"] #snowTelegram .tg-notice{background:#fff;color:#19344
 html[data-ui-mode="light"] #snowTelegram .tg-nav button[aria-current=page]{background:#dceefa;color:#145078;border-color:#b7d9ec}
 html[data-ui-mode="light"] #snowTelegram .tg-filters button.active{background:#dceefa;color:#145078}
 html[data-ui-mode="light"] #snowTelegram .tg-local-note{color:#647f92}
+
+/* Scope controls above legacy site-wide button rules. */
+#snowTelegram button{font-family:inherit!important;text-shadow:none!important;filter:none!important;letter-spacing:normal}
+#snowTelegram .tg-iconbtn{background:#102b40!important;background-image:none!important;color:#d9efff!important;border:1px solid var(--tg-line)!important;box-shadow:none!important;border-radius:11px!important}
+#snowTelegram .tg-primary{background:linear-gradient(135deg,#36b5f3,#1479c5)!important;background-image:linear-gradient(135deg,#36b5f3,#1479c5)!important;color:#fff!important;border:1px solid #53b9f4!important;box-shadow:0 4px 12px #087bd333!important;border-radius:11px!important}
+#snowTelegram .tg-nav button{background:transparent!important;background-image:none!important;color:var(--tg-muted)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:10px!important}
+#snowTelegram .tg-nav button[aria-current=page]{background:#153a55!important;color:#fff!important;border-color:#28628a!important}
+#snowTelegram .tg-filters button{background:transparent!important;background-image:none!important;color:var(--tg-muted)!important;border:1px solid transparent!important;box-shadow:none!important}
+#snowTelegram .tg-filters button.active{background:#183c57!important;color:#e9f7ff!important}
+#snowTelegram .tg-compose textarea,#snowTelegram .tg-input,#snowTelegram .tg-search input{background:#071827!important;color:var(--tg-text)!important;border:1px solid #31516a!important;box-shadow:none!important}
+#snowTelegram .tg-emoji button{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html[data-ui-mode="light"] #snowTelegram .tg-iconbtn{background:#edf5fa!important;color:#23465e!important;border-color:#cadce8!important}
+html[data-ui-mode="light"] #snowTelegram .tg-primary{background:linear-gradient(135deg,#36a9e5,#1977b8)!important;color:#fff!important}
+html[data-ui-mode="light"] #snowTelegram .tg-nav button[aria-current=page]{background:#dceefa!important;color:#145078!important;border-color:#b7d9ec!important}
+html[data-ui-mode="light"] #snowTelegram .tg-compose textarea,html[data-ui-mode="light"] #snowTelegram .tg-input,html[data-ui-mode="light"] #snowTelegram .tg-search input{background:#fff!important;color:#193448!important;border-color:#cadce8!important}
