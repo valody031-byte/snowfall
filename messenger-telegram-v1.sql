@@ -8,14 +8,13 @@ alter table public.community_private_messages
   add column if not exists attachment_url text;
 alter table public.community_private_messages
   add column if not exists attachment_type text;
-update storage.buckets
-set file_size_limit=52428800,
-    allowed_mime_types=array[
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('community-chat-media','community-chat-media',true,52428800,array[
       'image/jpeg','image/png','image/webp',
       'video/mp4','video/webm','video/quicktime',
       'audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac'
-    ]
-where id='community-chat-media';
+    ])
+on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 
 create or replace function public.snow_mark_private_messages_read(p_sender_id uuid)
 returns integer language plpgsql security definer
@@ -70,6 +69,7 @@ set search_path=public,pg_temp as $$
 declare target_id uuid; prior record; last_request timestamptz;
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
+ perform pg_advisory_xact_lock(hashtext(auth.uid()::text));
  if p_public_id is null or length(trim(p_public_id)) not between 3 and 32 then raise exception 'Invalid public ID'; end if;
  select user_id into target_id from public.community_profiles
  where lower(public_id)=lower(trim(p_public_id)) limit 1;
