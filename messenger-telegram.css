@@ -7,3 +7,27 @@
 .tg-panel{padding:20px;overflow:auto}.tg-panel h2{margin:0 0 12px;font-size:21px}.tg-card{padding:14px;margin:10px 0;border:1px solid var(--tg-line);border-radius:14px;background:#0e263a}.tg-row{display:flex;align-items:center;gap:10px}.tg-row+.tg-row{margin-top:10px}.tg-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--tg-line);border-radius:10px;background:#071827;color:var(--tg-text)}.tg-muted{color:var(--tg-muted);font-size:12px}.tg-post{margin:0 auto 14px;max-width:680px;padding:14px;border:1px solid var(--tg-line);border-radius:16px;background:#10283b}.tg-post img,.tg-post video{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:11px;margin-top:10px}.tg-story-list{display:flex;gap:14px;overflow:auto;padding:8px}.tg-story{flex:0 0 82px;text-align:center;border:0;background:transparent;color:var(--tg-text);font-size:11px}.tg-story .tg-avatar{width:66px;height:66px;margin:auto auto 6px;border:3px solid #42b6f3}.tg-notice{padding:13px;border:1px solid var(--tg-line);border-radius:13px;background:#10283b;margin-bottom:9px}.tg-profile{display:grid;grid-template-columns:90px 1fr;gap:16px;align-items:center}.tg-profile .tg-avatar{width:86px;height:86px;font-size:26px}.tg-ai-log{display:flex;flex-direction:column;gap:9px;max-width:800px;margin:0 auto 12px}.tg-ai-bubble{padding:11px 14px;border-radius:14px;background:#102c43;max-width:85%;white-space:pre-wrap}.tg-ai-bubble.user{align-self:flex-end;background:#18527a}.tg-hidden{display:none!important}.tg-loading{padding:25px;text-align:center;color:var(--tg-muted)}.tg-error{color:#ffaaaa}.tg-local-note{padding:9px 12px;border-top:1px solid var(--tg-line);color:#93adc2;font-size:10px;text-align:center}
 @media(max-width:760px){#snowTelegram{width:100%;height:calc(100dvh - 62px);min-height:0;margin:0;border-radius:0;border:0;grid-template-columns:minmax(0,1fr)}#snowTelegram .tg-side{grid-column:1;grid-row:1;border:0}#snowTelegram .tg-main{display:none;grid-column:1;grid-row:1}#snowTelegram.tg-chat-open .tg-side{display:none}#snowTelegram.tg-chat-open .tg-main{display:flex}.tg-side-head{padding:12px}.tg-chatlist{padding-bottom:85px}.tg-main-head{min-height:60px;padding:8px 11px}.tg-back{display:grid}.tg-messages{padding:12px 10px}.tg-msg{max-width:91%}.tg-composer-wrap{padding:8px 9px max(9px,env(safe-area-inset-bottom))}.tg-compose{gap:5px}.tg-compose .tg-iconbtn{width:36px;height:36px;flex-basis:36px}.tg-compose textarea{min-height:42px;padding:10px}.tg-panel{padding:14px}.tg-local-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#snowTelegram *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+body:has(#snowTelegram) .messenger-bottom,
+body:has(#snowTelegram) #snowFeedPublishFab,
+body:has(#snowTelegram) #snowPostComposer{display:none!important}
+html[data-ui-mode="light"] #snowTelegram{--tg-bg:#edf4f9;--tg-panel:#fff;--tg-panel2:#e8f1f7;--tg-line:#d0dfe9;--tg-text:#193448;--tg-muted:#607b90;--tg-own:#d6edfc;--tg-shadow:0 12px 35px #24445b22;background:#edf4f9;color:#193448}
+html[data-ui-mode="light"] #snowTelegram .tg-side{background:#f6fafd}
+html[data-ui-mode="light"] #snowTelegram .tg-main{background:radial-gradient(ellipse at 50% 0%,#dceefa 0,transparent 58%),#edf4f9}
+html[data-ui-mode="light"] #snowTelegram .tg-main-head,
+html[data-ui-mode="light"] #snowTelegram .tg-composer-wrap{background:#f7fbfe}
+html[data-ui-mode="light"] #snowTelegram .tg-chatrow{color:#193448}
+html[data-ui-mode="light"] #snowTelegram .tg-chatrow:hover{background:#e8f2f8}
+html[data-ui-mode="light"] #snowTelegram .tg-chatrow.active{background:#dceef9}
+html[data-ui-mode="light"] #snowTelegram .tg-bubble{background:#fff;border-color:#d6e3ec;color:#193448}
+html[data-ui-mode="light"] #snowTelegram .tg-msg.mine .tg-bubble{background:#d8edfb;border-color:#b9dced}
+html[data-ui-mode="light"] #snowTelegram .tg-compose textarea,
+html[data-ui-mode="light"] #snowTelegram .tg-search,
+html[data-ui-mode="light"] #snowTelegram .tg-input{background:#fff;color:#193448;border-color:#cadce8}
+html[data-ui-mode="light"] #snowTelegram .tg-iconbtn{background:#edf5fa;color:#23465e;border-color:#cadce8}
+html[data-ui-mode="light"] #snowTelegram .tg-card,
+html[data-ui-mode="light"] #snowTelegram .tg-post,
+html[data-ui-mode="light"] #snowTelegram .tg-notice{background:#fff;color:#193448;border-color:#d2e0e9}
+html[data-ui-mode="light"] #snowTelegram .tg-nav button[aria-current=page]{background:#dceefa;color:#145078;border-color:#b7d9ec}
+html[data-ui-mode="light"] #snowTelegram .tg-filters button.active{background:#dceefa;color:#145078}
+html[data-ui-mode="light"] #snowTelegram .tg-local-note{color:#647f92}
