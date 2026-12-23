@@ -211,3 +211,13 @@ html,body{overflow-x:hidden}
 @media(max-width:600px){.reels-top{gap:7px;padding-left:9px;padding-right:9px}.reels-brand{font-size:12px}.reels-tabs{gap:8px}.reels-tabs button{font-size:10px}.reel-live-count{display:none}.reel-side-actions{right:7px;gap:10px}.reel-caption{left:10px;right:68px}.reel-bottom-nav button{font-size:9px}}
 @media(max-width:360px){.reels-brand{display:none}.reels-tabs{justify-content:space-around}.reels-tabs button{font-size:9px}.reel-side-actions{gap:6px}.reel-side-actions button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.reel-heart-pop{animation:none}.reel-scroll{scroll-behavior:auto}}
+
+
+#snowTelegram{background:var(--tg-custom-bg,var(--tg-bg))!important}
+#snowTelegram .tg-side,#snowTelegram .tg-main{background:transparent}
+#snowTelegram .tg-bg-presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#snowTelegram .tg-bg-presets button{min-height:40px;padding:7px 12px;border:1px solid var(--tg-line);border-radius:18px;background:var(--tg-panel2);color:var(--tg-text)}
+#snowTelegram #tgBgBlur,#snowTelegram #tgBgDim{width:100%;accent-color:var(--tg-accent)}
+#snowTelegram .tg-voice-preview{flex-wrap:wrap}
+#snowTelegram .tg-voice-preview .tg-primary{min-height:40px}
+.reel-doubletap{position:absolute;inset:22% 22% 24% 8%;z-index:2;pointer-events:none}
