@@ -221,3 +221,10 @@ html,body{overflow-x:hidden}
 #snowTelegram .tg-voice-preview{flex-wrap:wrap}
 #snowTelegram .tg-voice-preview .tg-primary{min-height:40px}
 .reel-doubletap{position:absolute;inset:22% 22% 24% 8%;z-index:2;pointer-events:none}
+
+#snowTelegram .tg-side,#snowTelegram .tg-main{background:rgba(4,14,24,var(--tg-bg-dim,.28));backdrop-filter:blur(var(--tg-bg-blur,6px));-webkit-backdrop-filter:blur(var(--tg-bg-blur,6px))}
+.reels-bottom-search{align-items:center}
+.reels-bottom-search .reel-bottom-searchbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #ffffff3a;border-radius:22px;background:#08121dbb;color:#fff}
+.reel-bottom-searchbox svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.reel-bottom-searchbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:16px}
+.reels-bottom-search button{flex:0 0 auto;padding:0 12px}
