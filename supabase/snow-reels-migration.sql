@@ -32,7 +32,7 @@ create table if not exists public.snow_reel_comments (
 );
 -- Repair an older installation where post_id was previously created as UUID.
 -- UUID post references cannot be converted to BIGINT; recreate this column.
-do $
+do $$
 begin
   if exists (
     select 1
@@ -49,7 +49,7 @@ begin
       add column post_id bigint not null
       references public.community_posts(id) on delete cascade;
   end if;
-end $;
+end $$;
 
 create index if not exists snow_reel_comments_post_created_idx on public.snow_reel_comments(post_id, created_at);
 
