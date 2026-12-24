@@ -367,3 +367,6 @@ html,body{overflow-x:hidden}
 .tg-notification-enable{display:inline-flex;align-items:center;min-height:32px;margin:6px 0 0 8px;padding:4px 10px;border:1px solid #68bff0;border-radius:8px;background:#123d5c;color:#f2faff;font-size:12px;font-weight:700}
 .tg-notification-enable:disabled{opacity:.7;cursor:default}
 [data-ui-mode="light"] .tg-notification-enable{background:#e5f4ff;color:#12344b;border-color:#579bc4}
+
+#snowTelegram .tg-local-note{color:#c1d5e5;font-size:12px;line-height:1.45}
+[data-ui-mode="light"] #snowTelegram .tg-local-note{color:#34566e}
