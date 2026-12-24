@@ -1,5 +1,5 @@
 -- SNOW REELS: run once in Supabase SQL Editor.
--- Assumes community_posts.id and community_profiles.user_id are UUIDs.
+-- community_posts.id is BIGINT; auth user IDs are UUIDs.
 alter table public.community_posts
   add column if not exists storage_path text,
   add column if not exists media_type text not null default 'image',
@@ -16,7 +16,7 @@ create table if not exists public.snow_reel_follows (
 create index if not exists snow_reel_follows_following_idx on public.snow_reel_follows(following_id);
 
 create table if not exists public.snow_reel_likes (
-  post_id uuid not null references public.community_posts(id) on delete cascade,
+  post_id bigint not null references public.community_posts(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (post_id, user_id)
