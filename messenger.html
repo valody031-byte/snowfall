@@ -7,7 +7,7 @@
   <meta name="description" content="SNOWATMOSFER Messenger — чаты, друзья, лента и истории.">
   <meta name="color-scheme" content="dark light">
   <title>SNOW MESSENGER</title>
-  <link rel="stylesheet" href="messenger-telegram.css?v=18">
+  <link rel="stylesheet" href="messenger-telegram.css?v=19">
   <style>
     *{box-sizing:border-box}
     html,body{width:100%;height:100%;margin:0;overflow:hidden}
@@ -18,20 +18,37 @@
 </head>
 <body>
   <noscript>Для работы SNOW MESSENGER необходимо включить JavaScript.</noscript>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div id="snowBootNotice" role="status" aria-live="polite" hidden></div>
   <script>
     (() => {
       const url = "https://veymprtsfnrhbfkcuhcs.supabase.co";
-      const key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleW1wcnRzZm5yaGJma2N1aGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo";
-      if (window.supabase?.createClient) {
-        window.snowatmosferSupabase = window.supabase.createClient(url, key, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
-      } else {
-        window.snowatmosferSupabase = null;
-      }
+      const key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoIiwicmVmIjoidmV5bXBydHNmbnJoYmZrY3VodGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjgyNTQsImV4cCI6MjExMjc0NDI1NH0.pVyljx6v3dHaD4fYcXYwZWP5Wsm4NR-6KjEHmAR81mo";
+      const notice = document.getElementById("snowBootNotice");
+      const load = src => new Promise((resolve, reject) => {
+        const s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("CDN unavailable")); document.head.appendChild(s);
+      });
+      (async () => {
+        try {
+          try { await load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); }
+          catch { await load("https://unpkg.com/@supabase/supabase-js@2"); }
+          if (window.supabase?.createClient) {
+            window.snowatmosferSupabase = window.supabase.createClient(url, key, {
+              auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+            });
+          } else throw new Error("Supabase SDK did not initialize");
+        } catch (error) {
+          window.snowatmosferSupabase = null;
+          notice.hidden = false;
+          notice.textContent = "Нет связи с библиотекой Supabase. Мессенджер откроется в локальном режиме; сообщения не синхронизируются.";
+          console.error("SNOW Supabase bootstrap:", error);
+        } finally {
+          const app = document.createElement("script");
+          app.src = "messenger-telegram.js?v=24";
+          app.onerror = () => { notice.hidden = false; notice.textContent = "Не удалось загрузить код мессенджера. Обнови страницу позже."; };
+          document.body.appendChild(app);
+        }
+      })();
     })();
   </script>
-  <script src="messenger-telegram.js?v=23"></script>
 </body>
 </html>
