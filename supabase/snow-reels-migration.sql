@@ -118,3 +118,74 @@ begin
   alter publication supabase_realtime add table public.snow_reel_comments;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Repair SNOW REELS likes table even if it was first created with CREATE TABLE AS.
+alter table public.snow_reel_likes
+  alter column post_id set not null,
+  alter column user_id set not null;
+
+create unique index if not exists snow_reel_likes_post_user_uidx
+  on public.snow_reel_likes(post_id, user_id);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'snow_reel_likes_post_id_fkey'
+      and conrelid = 'public.snow_reel_likes'::regclass
+  ) then
+    alter table public.snow_reel_likes
+      add constraint snow_reel_likes_post_id_fkey
+      foreign key (post_id) references public.community_posts(id) on delete cascade;
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'snow_reel_likes_user_id_fkey'
+      and conrelid = 'public.snow_reel_likes'::regclass
+  ) then
+    alter table public.snow_reel_likes
+      add constraint snow_reel_likes_user_id_fkey
+      foreign key (user_id) references auth.users(id) on delete cascade;
+  end if;
+end $$;
+
+alter table public.snow_reel_likes enable row level security;
+alter table public.snow_reel_comments enable row level security;
+alter table public.snow_reel_follows enable row level security;
+
+grant select, insert, delete on public.snow_reel_likes to authenticated;
+grant select on public.snow_reel_likes to anon;
+grant select, insert, delete on public.snow_reel_comments to authenticated;
+grant select on public.snow_reel_comments to anon;
+grant select, insert, delete on public.snow_reel_follows to authenticated;
+grant select on public.snow_reel_follows to anon;
+
+drop policy if exists snow_reel_likes_read on public.snow_reel_likes;
+create policy snow_reel_likes_read on public.snow_reel_likes
+  for select to anon, authenticated using (true);
+drop policy if exists snow_reel_likes_insert on public.snow_reel_likes;
+create policy snow_reel_likes_insert on public.snow_reel_likes
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists snow_reel_likes_delete on public.snow_reel_likes;
+create policy snow_reel_likes_delete on public.snow_reel_likes
+  for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists snow_reel_comments_read on public.snow_reel_comments;
+create policy snow_reel_comments_read on public.snow_reel_comments
+  for select to anon, authenticated using (true);
+drop policy if exists snow_reel_comments_insert on public.snow_reel_comments;
+create policy snow_reel_comments_insert on public.snow_reel_comments
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists snow_reel_follows_read on public.snow_reel_follows;
+create policy snow_reel_follows_read on public.snow_reel_follows
+  for select to anon, authenticated using (true);
+drop policy if exists snow_reel_follows_insert on public.snow_reel_follows;
+create policy snow_reel_follows_insert on public.snow_reel_follows
+  for insert to authenticated with check (auth.uid() = follower_id and follower_id <> following_id);
+drop policy if exists snow_reel_follows_delete on public.snow_reel_follows;
+create policy snow_reel_follows_delete on public.snow_reel_follows
+  for delete to authenticated using (auth.uid() = follower_id);
+
+notify pgrst, 'reload schema';
