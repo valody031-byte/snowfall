@@ -25,7 +25,7 @@ create index if not exists snow_reel_likes_user_idx on public.snow_reel_likes(us
 
 create table if not exists public.snow_reel_comments (
   id uuid primary key default gen_random_uuid(),
-  post_id uuid not null references public.community_posts(id) on delete cascade,
+  post_id bigint not null references public.community_posts(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 500),
   created_at timestamptz not null default now()
