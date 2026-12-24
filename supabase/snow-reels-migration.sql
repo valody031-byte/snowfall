@@ -30,6 +30,27 @@ create table if not exists public.snow_reel_comments (
   body text not null check (char_length(body) between 1 and 500),
   created_at timestamptz not null default now()
 );
+-- Repair an older installation where post_id was previously created as UUID.
+-- UUID post references cannot be converted to BIGINT; recreate this column.
+do $
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'snow_reel_comments'
+      and column_name = 'post_id'
+      and data_type = 'uuid'
+  ) then
+    alter table public.snow_reel_comments
+      drop constraint if exists snow_reel_comments_post_id_fkey;
+    alter table public.snow_reel_comments drop column post_id;
+    alter table public.snow_reel_comments
+      add column post_id bigint not null
+      references public.community_posts(id) on delete cascade;
+  end if;
+end $;
+
 create index if not exists snow_reel_comments_post_created_idx on public.snow_reel_comments(post_id, created_at);
 
 alter table public.community_posts enable row level security;
