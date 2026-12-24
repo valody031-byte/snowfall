@@ -370,3 +370,7 @@ html,body{overflow-x:hidden}
 
 #snowTelegram .tg-local-note{color:#c1d5e5;font-size:12px;line-height:1.45}
 [data-ui-mode="light"] #snowTelegram .tg-local-note{color:#34566e}
+
+.reel-load-more{display:flex;justify-content:center;padding:18px 12px 32px}
+.reel-load-more button{min-height:42px;padding:9px 18px;border:1px solid #438db8;border-radius:12px;background:#123d5c;color:#f2faff;font-weight:750}
+.reel-load-more button:disabled{opacity:.65}
