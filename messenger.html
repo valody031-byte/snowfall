@@ -43,7 +43,7 @@
           console.error("SNOW Supabase bootstrap:", error);
         } finally {
           const app = document.createElement("script");
-          app.src = "messenger-telegram.js?v=25";
+          app.src = "messenger-telegram.js?v=26";
           app.onerror = () => { notice.hidden = false; notice.textContent = "Не удалось загрузить код мессенджера. Обнови страницу позже."; };
           document.body.appendChild(app);
         }
